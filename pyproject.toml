@@ -1,0 +1,19 @@
+[project]
+name = "memorygamelingo"
+version = "1.0.0"
+description = "Juego de memoria humano contra IA (Robokob) con animales, imágenes y sonidos."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "flet==0.80.5",
+    "flet-audio==0.80.5",
+]
+
+[tool.flet]
+product = "El Rincón de Olga Lucia"
+org = "com.r2retu"
+company = "R2retu"
+copyright = "Copyright (c) 2026 R2retu"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

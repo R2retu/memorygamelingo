@@ -15,11 +15,19 @@ def safe_main(page: ft.Page):
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", "8080"))
-    print(f"🚀 Starting Flet on port {port}...")
-    ft.run(
-        safe_main,
-        assets_dir="assets",
-        host="0.0.0.0",
-        port=port,
-    )
+    if "PORT" in os.environ:
+        # Cloud Run: modo servidor web (sin cambios)
+        port = int(os.environ["PORT"])
+        print(f"🚀 Starting Flet on port {port}...")
+        ft.run(
+            safe_main,
+            assets_dir="assets",
+            host="0.0.0.0",
+            port=port,
+        )
+    else:
+        # App empaquetada (escritorio/móvil): modo app normal
+        ft.run(
+            safe_main,
+            assets_dir="assets",
+        )

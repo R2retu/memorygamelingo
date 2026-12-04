@@ -1,2 +1,3 @@
 flet==0.80.5
-flet-audio
+flet-audio==0.80.5
+fastapi==0.134.0
