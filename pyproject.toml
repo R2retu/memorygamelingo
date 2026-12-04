@@ -6,7 +6,17 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "flet==0.80.5",
     "flet-audio==0.80.5",
+    # Explícitas porque el cargador de Flet en móvil (bootstrap) hace
+    # `import certifi` antes de arrancar la app, y flet importa httpx.
+    # En el APK del 2026-12-03 faltaba libpythonsitepackages.so y la app
+    # moría con ModuleNotFoundError: No module named 'certifi'.
+    "httpx==0.29.0",
+    "certifi==2026.11.20",
 ]
+
+[tool.flet.app]
+# No empaquetar el venv ni .git dentro de app.zip (antes ocupaban ~143 MB).
+exclude = [".venv", ".git"]
 
 [tool.flet]
 product = "El Rincón de Olga Lucia"
