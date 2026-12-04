@@ -1,0 +1,84 @@
+# Build iOS (unsigned IPA) — Memory Game Lingo
+#
+# Compila el IPA en un runner macOS de GitHub Actions, SIN firma.
+#
+# Por qué sin firma: todavía no existe cuenta de desarrollador de Apple
+# (ni certificado ni provisioning profile), así que `flet build ipa`
+# pasa `--no-codesign` automáticamente cuando no hay provisioning
+# profile configurado (flet-cli 0.80.5, build.py:90-99).
+#
+# Qué valida este build: que el proyecto iOS compila completo en macOS
+# (Swift, CocoaPods, assets, ícono, empaquetado de Python).
+#
+# Qué NO permite: un IPA sin firmar NO se puede instalar en un iPhone
+# real ni subir a TestFlight/App Store Connect. Para eso hace falta la
+# cuenta de desarrollador de Apple ($99/año) y la firma — ver README-IOS.md.
+#
+# Costo: $0. El repo es público y los runners estándar de GitHub Actions
+# (incluido macOS) son gratuitos en repositorios públicos.
+#
+# Cómo probarlo:
+#   1. Subir este archivo a GitHub (rama master).
+#   2. En GitHub: Actions -> "Build iOS (unsigned IPA)" -> Run workflow.
+#   3. Al terminar, descargar el artefacto "memorygamelingo-unsigned-ipa".
+
+name: Build iOS (unsigned IPA)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    name: Build unsigned IPA
+    runs-on: macos-15
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Flutter 3.38.7
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.7"
+          channel: stable
+          cache: true
+
+      - name: Select Xcode 16.4 (if installed)
+        run: |
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+          fi
+          xcodebuild -version
+          flutter doctor -v
+
+      - name: Install Flet 0.80.5
+        run: pip install flet==0.80.5
+
+      - name: Build unsigned IPA
+        # Sin --ios-provisioning-profile, flet pasa --no-codesign solo.
+        run: flet build ipa --yes -vv
+
+      - name: Locate IPA
+        id: ipa
+        run: |
+          IPA=$(find build/ios/ipa -name '*.ipa' -print -quit)
+          if [ -z "$IPA" ]; then
+            echo "No IPA found under build/ios/ipa"
+            find build/ios -maxdepth 2 -type d | head -20
+            exit 1
+          fi
+          echo "path=$IPA" >> "$GITHUB_OUTPUT"
+          ls -lh "$IPA"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: memorygamelingo-unsigned-ipa
+          path: ${{ steps.ipa.outputs.path }}
+          retention-days: 7
