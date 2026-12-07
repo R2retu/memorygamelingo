@@ -7,6 +7,7 @@ from models.game_state import GameState
 from services.asset_service import AssetService
 from services.audio_service import AudioService
 from controllers.robokob_controller import RobokobController
+from shared.language import audio_duration
 
 
 class GameController:
@@ -149,7 +150,10 @@ class GameController:
 
         # 1) primera carta
         self._flip_for_robokob(a_id)
-        await asyncio.sleep(1.0)
+        # Esperar a que termine el sonido de la primera carta antes de
+        # voltear la segunda: los clips duran 1.2-2.6 s y el hueco fijo
+        # de 1.0 s montaba los sonidos. +0.3 s de respiro.
+        await asyncio.sleep(audio_duration(self.state.cards[a_id].audio_src) + 0.3)
 
         # 2) segunda carta
         self._flip_for_robokob(b_id)

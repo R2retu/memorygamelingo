@@ -212,32 +212,15 @@ class HomeView(ft.View):
         )
 
         # --------- UI ----------
-        banner = ft.Container(
+        # Real banner image sent by Arturo ("Smart Choices by Olga Lucia",
+        # #WalmartPartner). 1892x635 (~3:1), full width, moderate fixed
+        # height so it does not dominate the screen.
+        banner = ft.Image(
+            src="images/banner.jpg",
             width=340,
-            height=96,
-            border_radius=16,
-            gradient=ft.LinearGradient(
-                begin=ft.Alignment(-1, -1),
-                end=ft.Alignment(1, 1),
-                colors=["#1A237E", "#6A1B9A", "#B45309"],
-            ),
-            padding=ft.padding.symmetric(horizontal=14, vertical=10),
-            content=ft.Row(
-                [
-                    ft.Image(src="icon.png", width=56, height=56, fit="contain"),
-                    ft.Column(
-                        [
-                            ft.Text("Smart Choices", size=21, weight=ft.FontWeight.BOLD, color=ft.Colors.WHITE),
-                            ft.Text("by Olga Lucia", size=13, color=ft.Colors.WHITE),
-                            ft.Text("#WalmartPartner", size=11, color=ft.Colors.WHITE70),
-                        ],
-                        spacing=1,
-                        alignment=ft.MainAxisAlignment.CENTER,
-                    ),
-                ],
-                spacing=12,
-                alignment=ft.MainAxisAlignment.START,
-            ),
+            height=114,
+            fit="cover",
+            border_radius=ft.border_radius.all(16),
         )
 
         title = ft.Text(

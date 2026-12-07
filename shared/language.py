@@ -41,3 +41,45 @@ def audio_path_for(key: str, language: str) -> str:
     if language in ("es", "fr"):
         return f"audio/{language}/{key}.mp3"
     return f"audio/{key}.mp3"
+
+
+# Exact durations (seconds, measured with ffprobe) of every spoken clip.
+# The game uses them so one sound finishes before the next one starts
+# (Robokob waits for the first card's sound before flipping the second).
+AUDIO_DURATIONS = {
+    "audio/cat.mp3": 1.45,
+    "audio/dolphin.mp3": 1.55,
+    "audio/duck.mp3": 1.70,
+    "audio/eagle.mp3": 1.48,
+    "audio/hummingbird.mp3": 1.88,
+    "audio/leopard.mp3": 1.48,
+    "audio/panda.mp3": 1.68,
+    "audio/parrot.mp3": 1.65,
+    "audio/rabbit.mp3": 1.44,
+    "audio/turtles.mp3": 1.63,
+    "audio/es/cat.mp3": 1.80,
+    "audio/es/dolphin.mp3": 1.84,
+    "audio/es/duck.mp3": 1.80,
+    "audio/es/eagle.mp3": 1.92,
+    "audio/es/hummingbird.mp3": 2.08,
+    "audio/es/leopard.mp3": 2.44,
+    "audio/es/panda.mp3": 1.92,
+    "audio/es/parrot.mp3": 1.72,
+    "audio/es/rabbit.mp3": 2.00,
+    "audio/es/turtles.mp3": 2.60,
+    "audio/fr/cat.mp3": 1.36,
+    "audio/fr/dolphin.mp3": 1.48,
+    "audio/fr/duck.mp3": 1.48,
+    "audio/fr/eagle.mp3": 1.44,
+    "audio/fr/hummingbird.mp3": 1.56,
+    "audio/fr/leopard.mp3": 2.00,
+    "audio/fr/panda.mp3": 1.24,
+    "audio/fr/parrot.mp3": 1.60,
+    "audio/fr/rabbit.mp3": 1.36,
+    "audio/fr/turtles.mp3": 1.88,
+}
+
+
+def audio_duration(src: str) -> float:
+    """Duration in seconds of a spoken clip (2.0 s fallback if unknown)."""
+    return AUDIO_DURATIONS.get(src, 2.0)

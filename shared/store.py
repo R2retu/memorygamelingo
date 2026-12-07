@@ -1,9 +1,8 @@
 """Walmart Creator store link for the "Smart Choices by Olga Lucia" banner.
 
-TODO (Arturo): paste here the link to the Walmart Creator store
-("Smart Choices by Olga Lucia") when Arturo sends it. Until then the
-"Link" button on the results screen shows that the link is coming soon
-and does not open anything.
+Arturo's store: https://walmrt.us/4foTBuE (official Walmart short link,
+sent by Arturo on 2026-12-07). The "Link" button on the results screen
+opens it in the browser.
 """
 
-STORE_URL = ""  # placeholder — poner aquí el enlace de la tienda cuando Arturo lo pase
+STORE_URL = "https://walmrt.us/4foTBuE"
