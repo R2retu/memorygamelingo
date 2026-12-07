@@ -11,6 +11,7 @@ class GameState:
     # routing/game meta
     route: str = "/"
     difficulty: str = "1"  # 1=random, 2=memory partial, 3=memory full
+    language: str = "en"  # language being learned: "en" | "fr" | "es"
 
     # gameplay
     deck: Optional[Deck] = None

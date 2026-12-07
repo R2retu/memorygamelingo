@@ -1,35 +1,42 @@
 import flet as ft
 
+from services.local_results import save_result
+from shared.store import STORE_URL
+
 
 class ResultsView(ft.View):
-    def __init__(self, state, on_play_again, on_home):
+    def __init__(self, state, on_play_again):
         super().__init__(route="/results", bgcolor=ft.Colors.BLACK)
 
         self.state = state
         self._on_play_again = on_play_again
-        self._on_home = on_home
 
-        # Determinar ganador
+        # Determine the winner
         if self.state.human_score > self.state.robokob_score:
-            title = "¡Ganaste!"
+            winner = "human"
+            winner_text = "You won!"
             title_color = ft.Colors.GREEN
         elif self.state.human_score < self.state.robokob_score:
-            title = "Robokob ganó"
+            winner = "robokob"
+            winner_text = "Robokob won"
             title_color = ft.Colors.RED
         else:
-            title = "Empate"
+            winner = "tie"
+            winner_text = "It's a tie"
             title_color = ft.Colors.AMBER
+        self._winner = winner
 
-        title_txt = ft.Text(title, size=34, color=title_color, weight=ft.FontWeight.BOLD)
+        title_txt = ft.Text("Great job!", size=34, color=title_color, weight=ft.FontWeight.BOLD)
+        winner_txt = ft.Text(winner_text, size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
         score_txt = ft.Text(
-            f"Humano: {self.state.human_score}    Robokob: {self.state.robokob_score}",
+            f"Human: {self.state.human_score}  ·  Robokob: {self.state.robokob_score}",
             size=20,
             color=ft.Colors.WHITE,
             weight=ft.FontWeight.BOLD,
         )
 
         play_again_btn = ft.ElevatedButton(
-            "Jugar otra vez",
+            "Play again",
             on_click=lambda _: self._on_play_again(),
             bgcolor=ft.Colors.BLUE,
             color=ft.Colors.WHITE,
@@ -37,25 +44,145 @@ class ResultsView(ft.View):
             height=48,
         )
 
-        home_btn = ft.OutlinedButton(
-            "Inicio",
-            on_click=lambda _: self._on_home(),
+        # ---- Save with email (optional, local only) ----
+        self._email_field = ft.TextField(
+            label="Email (optional)",
+            width=260,
+            keyboard_type=ft.KeyboardType.EMAIL,
+        )
+        self._save_note = ft.Text("", size=13, color=ft.Colors.GREEN)
+
+        def save_click(_):
+            email = (self._email_field.value or "").strip()
+            if "@" not in email or "." not in email.split("@")[-1]:
+                self._save_note.value = "Enter a valid email to save it (optional)."
+                self._save_note.color = ft.Colors.AMBER
+            else:
+                save_result(
+                    self.page,
+                    email,
+                    self.state.human_score,
+                    self.state.robokob_score,
+                    self._winner,
+                )
+                self._save_note.value = "Saved on this device. No email was sent."
+                self._save_note.color = ft.Colors.GREEN
+            try:
+                self.update()
+            except Exception:
+                pass
+
+        save_inner_btn = ft.ElevatedButton(
+            "Save",
+            on_click=save_click,
+            bgcolor=ft.Colors.GREEN,
+            color=ft.Colors.WHITE,
             width=260,
             height=44,
+        )
+
+        self._save_area = ft.Column(
+            [self._email_field, save_inner_btn, self._save_note],
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=8,
+            visible=False,
+        )
+
+        # ---- "Not now" -> creator store message ----
+        self._link_note = ft.Text("", size=13, color=ft.Colors.WHITE70)
+
+        async def link_click(_):
+            if STORE_URL:
+                await self.page.launch_url(STORE_URL)
+            else:
+                self._link_note.value = "The store link is coming soon."
+                try:
+                    self.update()
+                except Exception:
+                    pass
+
+        self._store_area = ft.Column(
+            [
+                ft.Container(
+                    width=280,
+                    padding=14,
+                    border_radius=14,
+                    bgcolor=ft.Colors.GREY_900,
+                    content=ft.Text(
+                        "Before you go, discover Olga Lucia's favorites in her "
+                        "creator store. They might help with your next challenge.",
+                        size=14,
+                        color=ft.Colors.WHITE,
+                        text_align=ft.TextAlign.CENTER,
+                    ),
+                ),
+                ft.Text("#WalmartPartner", size=13, color=ft.Colors.WHITE70, weight=ft.FontWeight.BOLD),
+                ft.OutlinedButton(
+                    "Link",
+                    on_click=link_click,
+                    width=260,
+                    height=44,
+                ),
+                self._link_note,
+            ],
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=10,
+            visible=False,
+        )
+
+        def show_save(_):
+            self._save_area.visible = True
+            self._store_area.visible = False
+            self.update()
+
+        def show_store(_):
+            self._store_area.visible = True
+            self._save_area.visible = False
+            self.update()
+
+        save_btn = ft.OutlinedButton(
+            "Save with email (optional)",
+            on_click=show_save,
+            width=260,
+            height=44,
+        )
+
+        not_now_btn = ft.OutlinedButton(
+            "Not now",
+            on_click=show_store,
+            width=260,
+            height=44,
+        )
+
+        footer = ft.Text(
+            "Smart Choices by Olga Lucia",
+            size=12,
+            color=ft.Colors.WHITE70,
+            text_align=ft.TextAlign.CENTER,
         )
 
         self.controls = [
             ft.SafeArea(
                 ft.Column(
                     [
-                        ft.Container(height=40),
-                        title_txt,
-                        ft.Container(height=14),
-                        score_txt,
                         ft.Container(height=30),
+                        title_txt,
+                        ft.Container(height=8),
+                        winner_txt,
+                        ft.Container(height=6),
+                        score_txt,
+                        ft.Container(height=26),
                         play_again_btn,
                         ft.Container(height=10),
-                        home_btn,
+                        save_btn,
+                        ft.Container(height=10),
+                        not_now_btn,
+                        ft.Container(height=14),
+                        self._save_area,
+                        self._store_area,
+                        ft.Container(expand=True),
+                        footer,
+                        ft.Container(height=10),
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,

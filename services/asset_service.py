@@ -2,6 +2,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import List
 
+from shared.language import animal_name, audio_path_for
+
 
 IMAGES = [
     "imagesp/parrot.png", "imagesp/dolphin.png", "imagesp/panda.png",
@@ -10,19 +12,6 @@ IMAGES = [
     "imagesp/leopard.png",
 ]
 CARD_BACK = "imagesp/card_back.png"
-
-AUDIO_MAP = {
-    "parrot": "audio/parrot.mp3",
-    "dolphin": "audio/dolphin.mp3",
-    "panda": "audio/panda.mp3",
-    "turtles": "audio/turtles.mp3",
-    "hummingbird": "audio/hummingbird.mp3",
-    "rabbit": "audio/rabbit.mp3",
-    "duck": "audio/duck.mp3",
-    "eagle": "audio/eagle.mp3",
-    "cat": "audio/cat.mp3",
-    "leopard": "audio/leopard.mp3",
-}
 
 
 @dataclass(frozen=True)
@@ -38,7 +27,7 @@ class AssetService:
     def get_categories(self) -> List[str]:
         raise NotImplementedError
 
-    def get_items(self, category: str) -> List[AssetItem]:
+    def get_items(self, category: str, language: str = "en") -> List[AssetItem]:
         raise NotImplementedError
 
     def get_card_back(self) -> str:
@@ -48,20 +37,19 @@ class AssetService:
 class LocalAssetService(AssetService):
     def __init__(self):
         self._card_back = CARD_BACK
-        self._animals = self._build_animals()
+        self._animals = self._build_animals("en")
 
-    def _build_animals(self) -> List[AssetItem]:
+    def _build_animals(self, language: str = "en") -> List[AssetItem]:
         items: List[AssetItem] = []
         for path in IMAGES:
             key = path.split("/")[-1].replace(".png", "")
-            audio = AUDIO_MAP.get(key, "")
             items.append(
                 AssetItem(
                     category="animals",
                     key=key,
-                    label=key.capitalize(),
+                    label=animal_name(key, language),
                     image_src=path,
-                    audio_src=audio,
+                    audio_src=audio_path_for(key, language),
                 )
             )
         return items
@@ -69,9 +57,9 @@ class LocalAssetService(AssetService):
     def get_categories(self) -> List[str]:
         return ["animals"]  # listo para agregar "body_parts" luego
 
-    def get_items(self, category: str) -> List[AssetItem]:
+    def get_items(self, category: str, language: str = "en") -> List[AssetItem]:
         if category == "animals":
-            return list(self._animals)
+            return list(self._build_animals(language))
         return []
 
     def get_card_back(self) -> str:

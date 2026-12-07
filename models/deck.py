@@ -19,8 +19,8 @@ class Deck:
         cards: List[Card] = []
         cid = 0
         for it in items:
-            cards.append(Card(id=cid, key=it.key, image_src=it.image_src, audio_src=it.audio_src)); cid += 1
-            cards.append(Card(id=cid, key=it.key, image_src=it.image_src, audio_src=it.audio_src)); cid += 1
+            cards.append(Card(id=cid, key=it.key, image_src=it.image_src, audio_src=it.audio_src, label=it.label)); cid += 1
+            cards.append(Card(id=cid, key=it.key, image_src=it.image_src, audio_src=it.audio_src, label=it.label)); cid += 1
 
         random.shuffle(cards)
 

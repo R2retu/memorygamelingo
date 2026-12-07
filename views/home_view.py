@@ -1,5 +1,7 @@
 import flet as ft
 
+from shared.language import LANGUAGES
+
 TOPIC_IMAGES = [
     ("parrot", "imagesp/parrot.png"),
     ("dolphin", "imagesp/dolphin.png"),
@@ -13,17 +15,24 @@ TOPIC_IMAGES = [
     ("leopard", "imagesp/leopard.png"),
 ]
 
+DIFFICULTIES = [
+    ("Easy", "1"),
+    ("Medium", "2"),
+    ("Hard", "3"),
+]
+
 
 class HomeView(ft.View):
     def __init__(self, on_start, on_exit):
-        super().__init__(route="/", bgcolor=ft.Colors.BLACK)
+        super().__init__(route="/", bgcolor=ft.Colors.BLACK, scroll=ft.ScrollMode.AUTO)
 
         self._on_start = on_start
         self._on_exit = on_exit
 
         self.difficulty = "1"
+        self.language = "en"
 
-        # paginación de temas (4 por página)
+        # topic pagination (4 per page)
         self.page_start = 0
         self.page_size = 4
 
@@ -32,7 +41,7 @@ class HomeView(ft.View):
 
         # --------- helpers ----------
         def start_click(_):
-            self._on_start(self.difficulty)
+            self._on_start(self.difficulty, self.language)
 
         def _set_dialog_open(v: bool):
             try:
@@ -45,75 +54,99 @@ class HomeView(ft.View):
         def help_click(_):
             self.page.dialog = ft.AlertDialog(
                 modal=True,
-                title=ft.Text("Ayuda", weight=ft.FontWeight.BOLD),
+                title=ft.Text("Help", weight=ft.FontWeight.BOLD),
                 content=ft.Text(
-                    "• Elige dificultad\n"
-                    "• Usa ◀ ▶ para ver temas (4 por página)\n"
-                    "• Selecciona un tema\n"
-                    "• Encuentra las parejas\n"
-                    "• Si fallas, juega el Robot AI"
+                    "• Choose a language and difficulty\n"
+                    "• Use ◀ ▶ to see topics (4 per page)\n"
+                    "• Select a topic\n"
+                    "• Find the pairs\n"
+                    "• If you miss, Robokob plays"
                 ),
-                actions=[ft.TextButton("Cerrar", on_click=lambda __: _set_dialog_open(False))],
+                actions=[ft.TextButton("Close", on_click=lambda __: _set_dialog_open(False))],
             )
             self.page.dialog.open = True
             self.page.update()
 
-        # --------- difficulty circles (pequeños) ----------
-        def set_difficulty(v: str):
-            self.difficulty = v
+        # --------- pill selectors (language + difficulty) ----------
+        def pill(label: str, value: str, active: bool, on_pick, width: int = 92):
+            txt = ft.Text(
+                label,
+                color=ft.Colors.BLACK if active else ft.Colors.WHITE,
+                size=13,
+                weight=ft.FontWeight.BOLD,
+            )
+            box = ft.Container(
+                width=width,
+                height=38,
+                alignment=ft.Alignment(0, 0),
+                border_radius=19,
+                bgcolor=ft.Colors.WHITE if active else ft.Colors.GREY_800,
+                border=ft.border.all(1, ft.Colors.WHITE24),
+                content=txt,
+                on_click=lambda _: on_pick(value),
+            )
+            return box, txt
 
-            easy_box.bgcolor = ft.Colors.GREEN if v == "1" else ft.Colors.GREY_800
-            mid_box.bgcolor = ft.Colors.AMBER if v == "2" else ft.Colors.GREY_800
-            hard_box.bgcolor = ft.Colors.RED if v == "3" else ft.Colors.GREY_800
+        self._lang_pills = {}
+        self._diff_pills = {}
 
-            easy_txt.color = ft.Colors.BLACK if v == "1" else ft.Colors.WHITE
-            mid_txt.color = ft.Colors.BLACK if v == "2" else ft.Colors.WHITE
-            hard_txt.color = ft.Colors.BLACK if v == "3" else ft.Colors.WHITE
+        def refresh_pills(pills, current):
+            for value, (box, txt) in pills.items():
+                active = (value == current)
+                box.bgcolor = ft.Colors.WHITE if active else ft.Colors.GREY_800
+                txt.color = ft.Colors.BLACK if active else ft.Colors.WHITE
 
+        def set_language(v: str):
+            self.language = v
+            refresh_pills(self._lang_pills, v)
             try:
                 self.update()
             except Exception:
                 pass
 
-        def diff_circle(label: str, value: str, active_color: str):
-            txt = ft.Text(label, color=ft.Colors.WHITE, size=10, weight=ft.FontWeight.BOLD)
-            box = ft.Container(
-                width=54,
-                height=54,
-                alignment=ft.Alignment(0, 0),
-                border_radius=999,
-                bgcolor=active_color if self.difficulty == value else ft.Colors.GREY_800,
-                border=ft.border.all(2, ft.Colors.WHITE24),
-                content=txt,
-                on_click=lambda _: set_difficulty(value),
-            )
-            return box, txt
+        def set_difficulty(v: str):
+            self.difficulty = v
+            refresh_pills(self._diff_pills, v)
+            try:
+                self.update()
+            except Exception:
+                pass
 
-        easy_box, easy_txt = diff_circle("Fácil", "1", ft.Colors.GREEN)
-        mid_box, mid_txt = diff_circle("Medio", "2", ft.Colors.AMBER)
-        hard_box, hard_txt = diff_circle("Difícil", "3", ft.Colors.RED)
+        for code, label in LANGUAGES:
+            self._lang_pills[code] = pill(label, code, code == self.language, set_language)
+        for label, value in DIFFICULTIES:
+            self._diff_pills[value] = pill(label, value, value == self.difficulty, set_difficulty)
 
-        # --------- topics (4 por página) ----------
+        lang_row = ft.Row(
+            [box for box, _ in self._lang_pills.values()],
+            alignment=ft.MainAxisAlignment.CENTER, spacing=8, wrap=True,
+        )
+        diff_row = ft.Row(
+            [box for box, _ in self._diff_pills.values()],
+            alignment=ft.MainAxisAlignment.CENTER, spacing=8, wrap=True,
+        )
+
+        # --------- topics (4 per page) ----------
         selected_text = ft.Text(
-            f"Tema seleccionado: {self.selected_topic_key.capitalize()}",
+            f"Selected topic: {self.selected_topic_key.capitalize()}",
             color=ft.Colors.WHITE70,
             size=12,
         )
 
-        topics_row = ft.Row(spacing=10, alignment=ft.MainAxisAlignment.CENTER)
+        topics_row = ft.Row(spacing=6, alignment=ft.MainAxisAlignment.CENTER)
 
         def make_topic_tile(idx: int, key: str, img_src: str):
-            label = ft.Text(key.capitalize(), color=ft.Colors.WHITE70, size=11)
-            img = ft.Image(src=img_src, width=56, height=56, fit="contain")
+            label = ft.Text(key.capitalize(), color=ft.Colors.WHITE70, size=10)
+            img = ft.Image(src=img_src, width=40, height=40, fit="contain")
             selected = (idx == self.selected_index)
 
             return ft.Container(
-                width=88,
-                padding=8,
-                border_radius=14,
+                width=62,
+                padding=6,
+                border_radius=12,
                 bgcolor=ft.Colors.GREY_900,
                 border=ft.border.all(2, ft.Colors.GREEN if selected else ft.Colors.WHITE24),
-                content=ft.Column([img, label], horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=6),
+                content=ft.Column([img, label], horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=4),
                 on_click=lambda _: select_topic(idx),
             )
 
@@ -125,12 +158,12 @@ class HomeView(ft.View):
                 topics_row.controls.append(make_topic_tile(i, k, src))
 
             while len(topics_row.controls) < self.page_size:
-                topics_row.controls.append(ft.Container(width=88, height=88))
+                topics_row.controls.append(ft.Container(width=62, height=62))
 
         def select_topic(i: int):
             self.selected_index = i
             self.selected_topic_key = TOPIC_IMAGES[i][0]
-            selected_text.value = f"Tema seleccionado: {self.selected_topic_key.capitalize()}"
+            selected_text.value = f"Selected topic: {self.selected_topic_key.capitalize()}"
             rebuild_topics_page()
             try:
                 self.update()
@@ -156,70 +189,101 @@ class HomeView(ft.View):
 
         arrow_left = ft.IconButton(
             icon=ft.Icons.CHEVRON_LEFT,
+            icon_size=24,
             icon_color=ft.Colors.WHITE,
-            tooltip="Anterior",
+            tooltip="Previous",
             on_click=prev_page,
         )
         arrow_right = ft.IconButton(
             icon=ft.Icons.CHEVRON_RIGHT,
+            icon_size=24,
             icon_color=ft.Colors.WHITE,
-            tooltip="Siguiente",
+            tooltip="Next",
             on_click=next_page,
         )
 
         rebuild_topics_page()
 
         carousel = ft.Row(
-            [arrow_left, ft.Container(width=400, content=topics_row), arrow_right],
+            [arrow_left, topics_row, arrow_right],
             alignment=ft.MainAxisAlignment.CENTER,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
-            spacing=2,
+            spacing=0,
         )
 
         # --------- UI ----------
+        banner = ft.Container(
+            width=340,
+            height=96,
+            border_radius=16,
+            gradient=ft.LinearGradient(
+                begin=ft.Alignment(-1, -1),
+                end=ft.Alignment(1, 1),
+                colors=["#1A237E", "#6A1B9A", "#B45309"],
+            ),
+            padding=ft.padding.symmetric(horizontal=14, vertical=10),
+            content=ft.Row(
+                [
+                    ft.Image(src="icon.png", width=56, height=56, fit="contain"),
+                    ft.Column(
+                        [
+                            ft.Text("Smart Choices", size=21, weight=ft.FontWeight.BOLD, color=ft.Colors.WHITE),
+                            ft.Text("by Olga Lucia", size=13, color=ft.Colors.WHITE),
+                            ft.Text("#WalmartPartner", size=11, color=ft.Colors.WHITE70),
+                        ],
+                        spacing=1,
+                        alignment=ft.MainAxisAlignment.CENTER,
+                    ),
+                ],
+                spacing=12,
+                alignment=ft.MainAxisAlignment.START,
+            ),
+        )
+
         title = ft.Text(
-            "Juego de Memoria & Curso de Ingles",
-            size=24,
+            "Language Memory Game",
+            size=22,
             color=ft.Colors.WHITE,
             weight=ft.FontWeight.BOLD,
             text_align=ft.TextAlign.CENTER,
         )
         subtitle = ft.Text(
-            "Humano vs AI Robot",
-            size=16,
+            "Human vs Robokob",
+            size=15,
             color=ft.Colors.WHITE70,
             text_align=ft.TextAlign.CENTER,
         )
 
-        diff_title = ft.Text("Dificultad", size=16, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
-        topics_title = ft.Text("TEMA", size=16, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
+        lang_title = ft.Text("Language you want to learn", size=14, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
+        diff_title = ft.Text("Difficulty", size=14, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
+        topics_title = ft.Text("Topic", size=14, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
 
         start_btn = ft.ElevatedButton(
-            "Empezar",
+            "Start",
             on_click=start_click,
             bgcolor=ft.Colors.BLUE,
             color=ft.Colors.WHITE,
-            width=220,
-            height=42,
+            width=260,
+            height=48,
         )
 
         exit_btn = ft.OutlinedButton(
-            "Salir",
+            "Exit",
             on_click=lambda _: self._on_exit(),
-            width=220,
+            width=260,
             height=38,
         )
 
-        # Help + copyright centrados
+        # Help + copyright
         footer = ft.Row(
             [
                 ft.IconButton(
                     icon=ft.Icons.HELP_OUTLINE,
                     icon_color=ft.Colors.WHITE,
-                    tooltip="Ayuda",
+                    tooltip="Help",
                     on_click=help_click,
                 ),
-                ft.Text("El Rincon de Olga Lucia © 2026", color=ft.Colors.WHITE70, size=12),
+                ft.Text("El Rincón de Olga Lucia © 2026", color=ft.Colors.WHITE70, size=12),
             ],
             alignment=ft.MainAxisAlignment.CENTER,
             spacing=10,
@@ -229,30 +293,36 @@ class HomeView(ft.View):
             ft.SafeArea(
                 ft.Column(
                     [
-                        ft.Container(height=8),
+                        ft.Container(height=10),
+                        banner,
+                        ft.Container(height=12),
                         title,
-                        ft.Container(height=4),
+                        ft.Container(height=2),
                         subtitle,
 
-                        ft.Container(height=14),
-                        diff_title,
-                        ft.Container(height=8),
-                        ft.Row([easy_box, mid_box, hard_box],
-                               alignment=ft.MainAxisAlignment.CENTER, spacing=10, wrap=True),
+                        ft.Container(height=12),
+                        lang_title,
+                        ft.Container(height=6),
+                        lang_row,
 
-                        ft.Container(height=14),
+                        ft.Container(height=12),
+                        diff_title,
+                        ft.Container(height=6),
+                        diff_row,
+
+                        ft.Container(height=12),
                         topics_title,
                         selected_text,
                         ft.Container(height=6),
                         carousel,
 
-                        ft.Container(height=14),
+                        ft.Container(height=16),
                         start_btn,
 
                         ft.Container(expand=True),
 
                         exit_btn,
-                        ft.Container(height=18),
+                        ft.Container(height=14),
                         footer,
                         ft.Container(height=10),
                     ],
@@ -263,4 +333,5 @@ class HomeView(ft.View):
             )
         ]
 
+        set_language("en")
         set_difficulty("1")

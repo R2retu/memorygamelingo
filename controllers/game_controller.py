@@ -26,15 +26,16 @@ class GameController:
 
         self._task: Optional[asyncio.Task] = None
 
-    def start_game(self, difficulty: str):
+    def start_game(self, difficulty: str, language: str = "en"):
         self.state.difficulty = str(difficulty)
+        self.state.language = str(language)
         self.state.reset_scores()
         self.state.turn = "human"
         self.state.locked = False
         self.state.clear_flips()
         self.robokob.reset()
 
-        items = self.assets.get_items("animals")
+        items = self.assets.get_items("animals", language=self.state.language)
         self.state.deck = Deck.build_from_items(items)
 
         for c in self.state.cards:
@@ -44,7 +45,7 @@ class GameController:
         self.state.notify()
 
     def reset_game(self):
-        self.start_game(self.state.difficulty)
+        self.start_game(self.state.difficulty, self.state.language)
         self.navigate("/")
 
     def on_card_click(self, card_id: int):

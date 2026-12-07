@@ -38,19 +38,17 @@ def main(page: ft.Page):
         if r == "/":
             page.views.append(
                 HomeView(
-                    on_start=lambda difficulty: (controller.start_game(difficulty), page.go("/game")),
-                    on_exit=lambda: None,  # el botón Salir maneja el cierre en HomeView
+                    on_start=lambda difficulty, language: (controller.start_game(difficulty, language), page.go("/game")),
+                    on_exit=lambda: None,  # the Exit button handles closing in HomeView
                 )
             )
 
         elif r == "/game":
             page.views.append(
                 GameView(
-                    page=page,  # ✅ necesario para el layout responsivo del tablero (como original)
+                    page=page,  # ✅ needed for the responsive board layout (as original)
                     state=state,
                     controller=controller,
-                    on_home=lambda: page.go("/"),
-                    on_reset=lambda: controller.reset_game(),
                 )
             )
 
@@ -58,8 +56,7 @@ def main(page: ft.Page):
             page.views.append(
                 ResultsView(
                     state=state,
-                    on_play_again=lambda: (controller.start_game(state.difficulty), page.go("/game")),
-                    on_home=lambda: page.go("/"),
+                    on_play_again=lambda: (controller.start_game(state.difficulty, state.language), page.go("/game")),
                 )
             )
 
