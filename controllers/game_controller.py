@@ -142,6 +142,11 @@ class GameController:
 
         await asyncio.sleep(0.2)
 
+        # Esperar a que termine el sonido anterior (el de la última
+        # carta del humano): sin esto, el sonido de la primera carta
+        # de Robokob se saltaría por la regla de no solapar.
+        await self.audio.wait_idle()
+
         pair = self.robokob.pick_pair(self.state)
         if pair is None:
             a_id, b_id = self.robokob.pick_random_two(self.state)
