@@ -131,9 +131,15 @@ class HomeView(ft.View):
             alignment=ft.MainAxisAlignment.CENTER, spacing=8, wrap=True,
         )
         self._diff_row = diff_row
+        # Topic selector: horizontally scrollable row (Arturo,
+        # 2026-12-08: "que los topics se deslicen"). Six pills at
+        # 86px + spacing overflow the 330px row, so the next pill
+        # peeks cut off at the right edge as a scroll hint; swipe
+        # sideways to reach Nature / Food / Home.
         topic_row = ft.Row(
             [box for box, _ in self._topic_pills.values()],
-            alignment=ft.MainAxisAlignment.CENTER, spacing=8, wrap=True,
+            alignment=ft.MainAxisAlignment.START, spacing=8,
+            scroll=ft.ScrollMode.AUTO, width=330,
         )
         self._topic_row = topic_row
 
@@ -243,7 +249,7 @@ class HomeView(ft.View):
         # Banner, title, language, difficulty, topic, decorative
         # figures of the chosen topic, Start, Exit and help. The
         # topic selector came back on 2026-12-08 (Animals / Fruits /
-        # Vehicles); to make room, the banner went 288x96 -> 270x90
+        # Vehicles, later Nature/Food/Home in a scrollable row);
         # and the decorative figures 56 -> 48px. The expanding
         # spacer absorbs leftover space and keeps Exit + help at
         # the bottom.
@@ -267,7 +273,7 @@ class HomeView(ft.View):
                         ft.Container(height=4),
                         diff_row,
 
-                        # Topic selector (Animals / Fruits / Vehicles)
+                        # Topic selector (6 topics, scrollable row)
                         ft.Container(height=8),
                         topic_title,
                         ft.Container(height=4),

@@ -76,10 +76,16 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector is back (Arturo, 2026-12-08): label + 3 pills
+    # Topic selector (Arturo, 2026-12-08): label + 6 pills in a
+    # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
-    for label in ("Animals", "Fruits", "Vehicles"):
+    for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
+                  "Home"):
         assert label in texts, texts
+    assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
+                                       "nature", "food", "home"]
+    assert home._topic_row.scroll == ft.ScrollMode.AUTO
+    assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
     assert home.topic == "animals"
     assert home._topic_pills["animals"][0].bgcolor == Theme.GOLD
@@ -346,6 +352,11 @@ def test_home_figures_follow_selected_topic():
     srcs = [img.src for img in home._animal_images]
     assert len(set(srcs)) == 6, srcs
     assert set(srcs) <= VEHICLE_SRCS, srcs
+    for topic in ("nature", "food", "home"):
+        home._topic_pills[topic][0].on_click(None)
+        srcs = [img.src for img in home._animal_images]
+        assert len(set(srcs)) == 6, srcs
+        assert all(s.startswith(f"imagesp/{topic}/") for s in srcs), srcs
     # Rows sit between the topic row and the Start button
     column = home.controls[0].content
     items = column.controls
@@ -365,7 +376,8 @@ def test_all_topic_assets_resolve():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     assets = os.path.join(root, "assets")
     service = LocalAssetService()
-    assert service.get_categories() == ["animals", "fruits", "vehicles"]
+    assert service.get_categories() == ["animals", "fruits", "vehicles",
+                                        "nature", "food", "home"]
     for topic, data in TOPICS.items():
         assert len(data["items"]) == 10
         for language in ("en", "es", "fr"):
@@ -406,6 +418,17 @@ def test_start_game_uses_selected_topic():
                for c in state.cards)
     labels = {c.label for c in state.cards}
     assert "Cohete" in labels and "Bicicleta" in labels
+    # A new topic (Home, in French) also deals its own 10 pairs
+    controller.start_game("3", "fr", "home")
+    assert state.topic == "home"
+    assert len(state.cards) == 20
+    assert {c.key for c in state.cards} == {
+        "house", "door", "window", "table", "chair", "bed",
+        "kitchen", "garden", "lamp", "key"}
+    assert all(c.audio_src.startswith("audio/fr/home/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert "Maison" in labels and "Clé" in labels
     # Animals still the default topic
     controller.start_game("2", "en")
     assert state.topic == "animals"
