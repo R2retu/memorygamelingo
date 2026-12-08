@@ -1,6 +1,7 @@
 import flet as ft
 
 from models.game_state import GameState
+from services.app_exit import exit_app
 from services.asset_service import LocalAssetService
 from services.audio_service import AudioService
 
@@ -31,6 +32,12 @@ def main(page: ft.Page):
         navigate=lambda path: page.go(path),
     )
 
+    # Both Exit buttons (home + results circle) close the app through
+    # the same handler: on mobile it ends the process for real, on
+    # desktop/web it asks the window to close.
+    async def do_exit():
+        await exit_app(page)
+
     def render_route(route: str):
         r = route or "/"
         page.views.clear()
@@ -39,7 +46,7 @@ def main(page: ft.Page):
             page.views.append(
                 HomeView(
                     on_start=lambda difficulty, language: (controller.start_game(difficulty, language), page.go("/game")),
-                    on_exit=lambda: None,  # the Exit button handles closing in HomeView
+                    on_exit=do_exit,
                 )
             )
 

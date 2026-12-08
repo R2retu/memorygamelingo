@@ -252,9 +252,15 @@ class HomeView(ft.View):
             height=40,
         )
 
+        # on_exit is an async callable (see app.py: do_exit) and must
+        # be awaited: a sync lambda returning the coroutine would
+        # never run it and the app would not close.
+        async def exit_click(_):
+            await self._on_exit()
+
         exit_btn = ft.OutlinedButton(
             "Exit",
-            on_click=lambda _: self._on_exit(),
+            on_click=exit_click,
             width=260,
             height=32,
         )

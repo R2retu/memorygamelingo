@@ -1,5 +1,6 @@
 import flet as ft
 
+from services.app_exit import exit_app
 from services.local_results import save_result
 from shared.store import STORE_URL
 
@@ -165,15 +166,12 @@ class ResultsView(ft.View):
         )
 
         # ---- EXIT circle: closes the application ----
-        # Window.close() is async in Flet 0.80.5, so the handler must
-        # be async too (same pattern as link_click above); calling it
-        # from a sync handler would return an un-awaited coroutine
-        # and the app would not close.
+        # window.close() alone does NOT close the app on Android (the
+        # mobile client has no window to close), so this goes through
+        # services.app_exit.exit_app, which ends the process on
+        # mobile and asks the window to close on desktop/web.
         async def exit_click(_):
-            try:
-                await self.page.window.close()
-            except Exception:
-                pass
+            await exit_app(self.page)
 
         exit_circle = ft.Container(
             width=72,
