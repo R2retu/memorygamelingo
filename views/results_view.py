@@ -164,6 +164,33 @@ class ResultsView(ft.View):
             text_align=ft.TextAlign.CENTER,
         )
 
+        # ---- EXIT circle: closes the application ----
+        # Window.close() is async in Flet 0.80.5, so the handler must
+        # be async too (same pattern as link_click above); calling it
+        # from a sync handler would return an un-awaited coroutine
+        # and the app would not close.
+        async def exit_click(_):
+            try:
+                await self.page.window.close()
+            except Exception:
+                pass
+
+        exit_circle = ft.Container(
+            width=72,
+            height=72,
+            border_radius=36,
+            bgcolor=ft.Colors.RED_300,  # soft red
+            alignment=ft.Alignment(0, 0),
+            content=ft.Text(
+                "EXIT",
+                size=16,
+                color=ft.Colors.WHITE,
+                weight=ft.FontWeight.BOLD,
+            ),
+            on_click=exit_click,
+        )
+        self._exit_circle = exit_circle
+
         # Compact vertical rhythm so the whole results screen — even
         # with the store area revealed — fits without scrolling and
         # the Link button stays visible.
@@ -186,6 +213,8 @@ class ResultsView(ft.View):
                         ft.Container(height=10),
                         self._save_area,
                         self._store_area,
+                        ft.Container(height=10),
+                        exit_circle,
                         ft.Container(expand=True),
                         footer,
                         ft.Container(height=8),
