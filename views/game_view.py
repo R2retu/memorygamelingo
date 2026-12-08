@@ -34,7 +34,11 @@ class GameView(ft.View):
                         self.score_text,
                         self.turn_text,
                         ft.Row([], alignment=ft.MainAxisAlignment.CENTER),  # grid goes here
+                        # Air around the footer so it never sticks to
+                        # the board or to the bottom edge.
+                        ft.Container(height=18),
                         self.footer_text,
+                        ft.Container(height=18),
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -118,9 +122,24 @@ class GameView(ft.View):
 
     # ---------- UI refresh ----------
     def refresh(self):
-        # texts
-        self.score_text.value = f"Human: {self.state.human_score}    Robokob: {self.state.robokob_score}"
-        self.turn_text.value = f"Turn: {'Player' if self.state.turn == 'human' else 'Robokob'}"
+        # Score with turn colors: the player whose turn it is shows in
+        # GREEN, the other in RED. The turn indicator is green too.
+        human_turn = self.state.turn == "human"
+        human_color = ft.Colors.GREEN if human_turn else ft.Colors.RED
+        robo_color = ft.Colors.RED if human_turn else ft.Colors.GREEN
+        self.score_text.spans = [
+            ft.TextSpan(
+                f"Human: {self.state.human_score}",
+                ft.TextStyle(color=human_color, size=28, weight=ft.FontWeight.BOLD),
+            ),
+            ft.TextSpan("    "),
+            ft.TextSpan(
+                f"Robokob: {self.state.robokob_score}",
+                ft.TextStyle(color=robo_color, size=28, weight=ft.FontWeight.BOLD),
+            ),
+        ]
+        self.turn_text.value = f"Turn: {'Player' if human_turn else 'Robokob'}"
+        self.turn_text.color = ft.Colors.GREEN
 
         # build grid if it does not exist yet or the deck changed
         if self.state.deck and (self.grid is None or len(self.card_controls) != len(self.state.cards)):

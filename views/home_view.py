@@ -294,12 +294,14 @@ class HomeView(ft.View):
                         ft.Container(height=4),
                         lang_row,
 
-                        ft.Container(height=6),
+                        # Air between the language and difficulty sections
+                        ft.Container(height=16),
                         diff_title,
                         ft.Container(height=4),
                         diff_row,
 
-                        ft.Container(height=6),
+                        # Air between the difficulty and topic sections
+                        ft.Container(height=16),
                         topics_title,
                         selected_text,
                         ft.Container(height=4),
@@ -307,6 +309,10 @@ class HomeView(ft.View):
 
                         ft.Container(height=8),
                         start_btn,
+
+                        # Air between Start and Exit (guaranteed even
+                        # when the expanding spacer below collapses).
+                        ft.Container(height=14),
 
                         ft.Container(expand=True),
 

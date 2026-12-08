@@ -56,7 +56,9 @@ def main(page: ft.Page):
             page.views.append(
                 ResultsView(
                     state=state,
-                    on_play_again=lambda: (controller.start_game(state.difficulty, state.language), page.go("/game")),
+                    # "Play again" goes back to home so the player
+                    # picks language / difficulty / topic again.
+                    on_play_again=lambda: page.go("/"),
                 )
             )
 

@@ -6,7 +6,10 @@ from shared.store import STORE_URL
 
 class ResultsView(ft.View):
     def __init__(self, state, on_play_again):
-        super().__init__(route="/results", bgcolor=ft.Colors.BLACK)
+        # Scroll AUTO is only a safety net on very short screens; the
+        # compact layout below is meant to fit without scrolling so
+        # the Link button is always visible.
+        super().__init__(route="/results", bgcolor=ft.Colors.BLACK, scroll=ft.ScrollMode.AUTO)
 
         self.state = state
         self._on_play_again = on_play_again
@@ -26,11 +29,11 @@ class ResultsView(ft.View):
             title_color = ft.Colors.AMBER
         self._winner = winner
 
-        title_txt = ft.Text("Great job!", size=34, color=title_color, weight=ft.FontWeight.BOLD)
-        winner_txt = ft.Text(winner_text, size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
+        title_txt = ft.Text("Great job!", size=26, color=title_color, weight=ft.FontWeight.BOLD)
+        winner_txt = ft.Text(winner_text, size=17, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
         score_txt = ft.Text(
             f"Human: {self.state.human_score}  ·  Robokob: {self.state.robokob_score}",
-            size=20,
+            size=17,
             color=ft.Colors.WHITE,
             weight=ft.FontWeight.BOLD,
         )
@@ -41,7 +44,7 @@ class ResultsView(ft.View):
             bgcolor=ft.Colors.BLUE,
             color=ft.Colors.WHITE,
             width=260,
-            height=48,
+            height=42,
         )
 
         # ---- Save with email (optional, local only) ----
@@ -78,13 +81,13 @@ class ResultsView(ft.View):
             bgcolor=ft.Colors.GREEN,
             color=ft.Colors.WHITE,
             width=260,
-            height=44,
+            height=38,
         )
 
         self._save_area = ft.Column(
             [self._email_field, save_inner_btn, self._save_note],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            spacing=8,
+            spacing=6,
             visible=False,
         )
 
@@ -105,28 +108,28 @@ class ResultsView(ft.View):
             [
                 ft.Container(
                     width=280,
-                    padding=14,
+                    padding=10,
                     border_radius=14,
                     bgcolor=ft.Colors.GREY_900,
                     content=ft.Text(
                         "Before you go, discover Olga Lucia's favorites in her "
                         "creator store. They might help with your next challenge.",
-                        size=14,
+                        size=13,
                         color=ft.Colors.WHITE,
                         text_align=ft.TextAlign.CENTER,
                     ),
                 ),
-                ft.Text("#WalmartPartner", size=13, color=ft.Colors.WHITE70, weight=ft.FontWeight.BOLD),
+                ft.Text("#WalmartPartner", size=12, color=ft.Colors.WHITE70, weight=ft.FontWeight.BOLD),
                 ft.OutlinedButton(
                     "Link",
                     on_click=link_click,
                     width=260,
-                    height=44,
+                    height=38,
                 ),
                 self._link_note,
             ],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            spacing=10,
+            spacing=6,
             visible=False,
         )
 
@@ -144,14 +147,14 @@ class ResultsView(ft.View):
             "Save with email (optional)",
             on_click=show_save,
             width=260,
-            height=44,
+            height=38,
         )
 
         not_now_btn = ft.OutlinedButton(
             "Not now",
             on_click=show_store,
             width=260,
-            height=44,
+            height=38,
         )
 
         footer = ft.Text(
@@ -161,32 +164,40 @@ class ResultsView(ft.View):
             text_align=ft.TextAlign.CENTER,
         )
 
+        # Compact vertical rhythm so the whole results screen — even
+        # with the store area revealed — fits without scrolling and
+        # the Link button stays visible.
         self.controls = [
             ft.SafeArea(
                 ft.Column(
                     [
-                        ft.Container(height=30),
+                        ft.Container(height=12),
                         title_txt,
-                        ft.Container(height=8),
-                        winner_txt,
                         ft.Container(height=6),
+                        winner_txt,
+                        ft.Container(height=4),
                         score_txt,
-                        ft.Container(height=26),
-                        play_again_btn,
-                        ft.Container(height=10),
-                        save_btn,
-                        ft.Container(height=10),
-                        not_now_btn,
                         ft.Container(height=14),
+                        play_again_btn,
+                        ft.Container(height=8),
+                        save_btn,
+                        ft.Container(height=8),
+                        not_now_btn,
+                        ft.Container(height=10),
                         self._save_area,
                         self._store_area,
                         ft.Container(expand=True),
                         footer,
-                        ft.Container(height=10),
+                        ft.Container(height=8),
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    spacing=0,
                     expand=True,
                 )
             )
         ]
+
+        # (Column spacing is 0 on purpose: the vertical rhythm comes
+        # only from the explicit Container spacers above, so the total
+        # height stays under one phone screen.)
