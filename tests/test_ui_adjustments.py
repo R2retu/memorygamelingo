@@ -150,27 +150,25 @@ def test_home_space_between_animals_and_start():
     assert fixed >= 24, fixed
 
 
-def test_home_exit_is_red_circle():
+def test_home_exit_is_red_start_style_button():
     calls = []
     home = HomeView(on_start=lambda d, l: None,
                     on_exit=lambda: calls.append(True))
-    circle = home._exit_circle
-    # Round, soft red, same look as the results EXIT circle
-    assert circle.width == 72 and circle.height == 72
-    assert circle.border_radius == 36
-    assert circle.bgcolor == ft.Colors.RED_300
-    label = circle.content
-    assert isinstance(label, ft.Text)
-    assert label.value == "EXIT"
-    assert label.color == ft.Colors.WHITE
-    assert label.weight == ft.FontWeight.BOLD
-    # Old plain "Exit" button is gone; EXIT is on screen
+    btn = home._exit_btn
+    # Same button type, size and style as Start, but red
+    assert isinstance(btn, ft.ElevatedButton)
+    assert btn.width == home._start_btn.width == 260
+    assert btn.height == home._start_btn.height == 40
+    assert btn.bgcolor == ft.Colors.RED
+    assert btn.color == ft.Colors.WHITE
+    # "Exit" label; the ronda-3 EXIT circle is gone from page 1
+    assert getattr(home, "_exit_circle", None) is None
     texts = visible_texts(home)
-    assert "EXIT" in texts
-    assert "Exit" not in texts
+    assert "Exit" in texts
+    assert "EXIT" not in texts
     # Tapping it runs the same synchronous exit callback
-    assert circle.on_click is not None
-    circle.on_click(None)
+    assert btn.on_click is not None
+    btn.on_click(None)
     assert calls == [True]
 
 

@@ -242,7 +242,7 @@ class HomeView(ft.View):
         # Real banner image sent by Arturo ("Smart Choices by Olga Lucia",
         # #WalmartPartner). 1892x635 (~3:1). Shown at 288x96 (same
         # ratio) so the home stays compact and fits without scrolling
-        # even with the EXIT circle below (2026-12-08, ronda 3).
+        # (2026-12-08, ronda 3).
         banner = ft.Image(
             src="images/banner.jpg",
             width=288,
@@ -284,23 +284,19 @@ class HomeView(ft.View):
         def exit_click(_):
             self._on_exit()
 
-        # EXIT circle, same as the results page (Arturo, 2026-12-08
-        # ronda 3): round, soft red, white bold EXIT, centered.
-        exit_circle = ft.Container(
-            width=72,
-            height=72,
-            border_radius=36,
-            bgcolor=ft.Colors.RED_300,  # soft red
-            alignment=ft.Alignment(0, 0),
-            content=ft.Text(
-                "EXIT",
-                size=16,
-                color=ft.Colors.WHITE,
-                weight=ft.FontWeight.BOLD,
-            ),
+        # Exit button just like Start (same size and style) but red
+        # (Arturo, 2026-12-08: he did not like the round EXIT circle
+        # from ronda 3 on this page; the results page keeps its
+        # circle).
+        exit_btn = ft.ElevatedButton(
+            "Exit",
             on_click=exit_click,
+            bgcolor=ft.Colors.RED,
+            color=ft.Colors.WHITE,
+            width=260,
+            height=40,
         )
-        self._exit_circle = exit_circle
+        self._exit_btn = exit_btn
 
         # Help button only (the "El Rincón de Olga Lucia" line was
         # removed from this screen on 2026-12-08).
@@ -318,15 +314,14 @@ class HomeView(ft.View):
         )
 
         # Compact vertical rhythm (small spacers) so the whole home
-        # fits in one phone screen with no scroll (~590px fixed).
+        # fits in one phone screen with no scroll (~558px fixed).
         # Banner, title, language, difficulty, decorative animals,
-        # Start, EXIT circle and help. (Subtitle, topic selector and
+        # Start, Exit and help. (Subtitle, topic selector and
         # the "El Rincón de Olga Lucia" line were removed on
         # 2026-12-08; the expanding spacer below absorbs the freed
-        # space and keeps the EXIT circle + help at the bottom. The
+        # space and keeps Exit + help at the bottom. The
         # animals shrank 64->56px and the banner 300x100->288x96 in
-        # ronda 3 to make room for the EXIT circle and the space
-        # before Start.)
+        # ronda 3; those sizes stay.)
         self.controls = [
             ft.SafeArea(
                 ft.Column(
@@ -358,14 +353,14 @@ class HomeView(ft.View):
                         ft.Container(height=30),
                         start_btn,
 
-                        # Air between Start and the EXIT circle
+                        # Air between Start and Exit
                         # (guaranteed even when the expanding spacer
                         # below collapses).
                         ft.Container(height=10),
 
                         ft.Container(expand=True),
 
-                        exit_circle,
+                        exit_btn,
                         ft.Container(height=6),
                         footer,
                         ft.Container(height=6),
