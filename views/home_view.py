@@ -68,18 +68,20 @@ class HomeView(ft.View):
             self.page.update()
 
         # --------- pill selectors (language + difficulty) ----------
-        def pill(label: str, value: str, active: bool, on_pick, width: int = 92):
+        # Compact pills (30 px high) so the whole home fits on one
+        # phone screen without scrolling.
+        def pill(label: str, value: str, active: bool, on_pick, width: int = 86):
             txt = ft.Text(
                 label,
                 color=ft.Colors.BLACK if active else ft.Colors.WHITE,
-                size=13,
+                size=12,
                 weight=ft.FontWeight.BOLD,
             )
             box = ft.Container(
                 width=width,
-                height=38,
+                height=30,
                 alignment=ft.Alignment(0, 0),
-                border_radius=19,
+                border_radius=15,
                 bgcolor=ft.Colors.WHITE if active else ft.Colors.GREY_800,
                 border=ft.border.all(1, ft.Colors.WHITE24),
                 content=txt,
@@ -130,23 +132,23 @@ class HomeView(ft.View):
         selected_text = ft.Text(
             f"Selected topic: {self.selected_topic_key.capitalize()}",
             color=ft.Colors.WHITE70,
-            size=12,
+            size=11,
         )
 
         topics_row = ft.Row(spacing=6, alignment=ft.MainAxisAlignment.CENTER)
 
         def make_topic_tile(idx: int, key: str, img_src: str):
-            label = ft.Text(key.capitalize(), color=ft.Colors.WHITE70, size=10)
-            img = ft.Image(src=img_src, width=40, height=40, fit="contain")
+            label = ft.Text(key.capitalize(), color=ft.Colors.WHITE70, size=9)
+            img = ft.Image(src=img_src, width=30, height=30, fit="contain")
             selected = (idx == self.selected_index)
 
             return ft.Container(
-                width=62,
-                padding=6,
+                width=54,
+                padding=4,
                 border_radius=12,
                 bgcolor=ft.Colors.GREY_900,
                 border=ft.border.all(2, ft.Colors.GREEN if selected else ft.Colors.WHITE24),
-                content=ft.Column([img, label], horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=4),
+                content=ft.Column([img, label], horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=3),
                 on_click=lambda _: select_topic(idx),
             )
 
@@ -158,7 +160,7 @@ class HomeView(ft.View):
                 topics_row.controls.append(make_topic_tile(i, k, src))
 
             while len(topics_row.controls) < self.page_size:
-                topics_row.controls.append(ft.Container(width=62, height=62))
+                topics_row.controls.append(ft.Container(width=54, height=54))
 
         def select_topic(i: int):
             self.selected_index = i
@@ -189,14 +191,14 @@ class HomeView(ft.View):
 
         arrow_left = ft.IconButton(
             icon=ft.Icons.CHEVRON_LEFT,
-            icon_size=24,
+            icon_size=20,
             icon_color=ft.Colors.WHITE,
             tooltip="Previous",
             on_click=prev_page,
         )
         arrow_right = ft.IconButton(
             icon=ft.Icons.CHEVRON_RIGHT,
-            icon_size=24,
+            icon_size=20,
             icon_color=ft.Colors.WHITE,
             tooltip="Next",
             on_click=next_page,
@@ -213,33 +215,33 @@ class HomeView(ft.View):
 
         # --------- UI ----------
         # Real banner image sent by Arturo ("Smart Choices by Olga Lucia",
-        # #WalmartPartner). 1892x635 (~3:1), full width, moderate fixed
-        # height so it does not dominate the screen.
+        # #WalmartPartner). 1892x635 (~3:1). Shown at 300x100 (same
+        # ratio) so the home stays compact and fits without scrolling.
         banner = ft.Image(
             src="images/banner.jpg",
-            width=340,
-            height=114,
+            width=300,
+            height=100,
             fit="cover",
             border_radius=ft.border_radius.all(16),
         )
 
         title = ft.Text(
             "Language Memory Game",
-            size=22,
+            size=18,
             color=ft.Colors.WHITE,
             weight=ft.FontWeight.BOLD,
             text_align=ft.TextAlign.CENTER,
         )
         subtitle = ft.Text(
             "Human vs Robokob",
-            size=15,
+            size=13,
             color=ft.Colors.WHITE70,
             text_align=ft.TextAlign.CENTER,
         )
 
-        lang_title = ft.Text("Language you want to learn", size=14, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
-        diff_title = ft.Text("Difficulty", size=14, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
-        topics_title = ft.Text("Topic", size=14, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
+        lang_title = ft.Text("Language you want to learn", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
+        diff_title = ft.Text("Difficulty", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
+        topics_title = ft.Text("Topic", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
 
         start_btn = ft.ElevatedButton(
             "Start",
@@ -247,14 +249,14 @@ class HomeView(ft.View):
             bgcolor=ft.Colors.BLUE,
             color=ft.Colors.WHITE,
             width=260,
-            height=48,
+            height=40,
         )
 
         exit_btn = ft.OutlinedButton(
             "Exit",
             on_click=lambda _: self._on_exit(),
             width=260,
-            height=38,
+            height=32,
         )
 
         # Help + copyright
@@ -266,51 +268,56 @@ class HomeView(ft.View):
                     tooltip="Help",
                     on_click=help_click,
                 ),
-                ft.Text("El Rincón de Olga Lucia © 2026", color=ft.Colors.WHITE70, size=12),
+                ft.Text("El Rincón de Olga Lucia © 2026", color=ft.Colors.WHITE70, size=11),
             ],
             alignment=ft.MainAxisAlignment.CENTER,
             spacing=10,
         )
 
+        # Compact vertical rhythm (small spacers) so the whole home
+        # fits in one phone screen (~560 px usable) with no scroll.
+        # Nothing was removed: banner, language, difficulty, topic,
+        # Start, Exit and footer are all still here.
         self.controls = [
             ft.SafeArea(
                 ft.Column(
                     [
-                        ft.Container(height=10),
+                        ft.Container(height=6),
                         banner,
-                        ft.Container(height=12),
+                        ft.Container(height=6),
                         title,
                         ft.Container(height=2),
                         subtitle,
 
-                        ft.Container(height=12),
-                        lang_title,
                         ft.Container(height=6),
+                        lang_title,
+                        ft.Container(height=4),
                         lang_row,
 
-                        ft.Container(height=12),
-                        diff_title,
                         ft.Container(height=6),
+                        diff_title,
+                        ft.Container(height=4),
                         diff_row,
 
-                        ft.Container(height=12),
+                        ft.Container(height=6),
                         topics_title,
                         selected_text,
-                        ft.Container(height=6),
+                        ft.Container(height=4),
                         carousel,
 
-                        ft.Container(height=16),
+                        ft.Container(height=8),
                         start_btn,
 
                         ft.Container(expand=True),
 
                         exit_btn,
-                        ft.Container(height=14),
+                        ft.Container(height=6),
                         footer,
-                        ft.Container(height=10),
+                        ft.Container(height=6),
                     ],
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     alignment=ft.MainAxisAlignment.START,
+                    spacing=0,
                     expand=True,
                 )
             )
