@@ -1,6 +1,7 @@
 import flet as ft
 
 from shared.language import LANGUAGES
+from shared.theme import Theme
 
 TOPIC_IMAGES = [
     ("parrot", "imagesp/parrot.png"),
@@ -57,8 +58,6 @@ class HomeView(ft.View):
                 title=ft.Text("Help", weight=ft.FontWeight.BOLD),
                 content=ft.Text(
                     "• Choose a language and difficulty\n"
-                    "• Use ◀ ▶ to see topics (4 per page)\n"
-                    "• Select a topic\n"
                     "• Find the pairs\n"
                     "• If you miss, Robokob plays"
                 ),
@@ -73,7 +72,7 @@ class HomeView(ft.View):
         def pill(label: str, value: str, active: bool, on_pick, width: int = 86):
             txt = ft.Text(
                 label,
-                color=ft.Colors.BLACK if active else ft.Colors.WHITE,
+                color=Theme.GOLD_TEXT if active else ft.Colors.WHITE,
                 size=12,
                 weight=ft.FontWeight.BOLD,
             )
@@ -82,7 +81,8 @@ class HomeView(ft.View):
                 height=30,
                 alignment=ft.Alignment(0, 0),
                 border_radius=15,
-                bgcolor=ft.Colors.WHITE if active else ft.Colors.GREY_800,
+                # Selected pill: gold like the "Smart Choices" letters
+                bgcolor=Theme.GOLD if active else ft.Colors.GREY_800,
                 border=ft.border.all(1, ft.Colors.WHITE24),
                 content=txt,
                 on_click=lambda _: on_pick(value),
@@ -95,8 +95,8 @@ class HomeView(ft.View):
         def refresh_pills(pills, current):
             for value, (box, txt) in pills.items():
                 active = (value == current)
-                box.bgcolor = ft.Colors.WHITE if active else ft.Colors.GREY_800
-                txt.color = ft.Colors.BLACK if active else ft.Colors.WHITE
+                box.bgcolor = Theme.GOLD if active else ft.Colors.GREY_800
+                txt.color = Theme.GOLD_TEXT if active else ft.Colors.WHITE
 
         def set_language(v: str):
             self.language = v
@@ -226,22 +226,19 @@ class HomeView(ft.View):
         )
 
         title = ft.Text(
-            "Language Memory Game",
+            "Memory Game",
             size=18,
             color=ft.Colors.WHITE,
             weight=ft.FontWeight.BOLD,
             text_align=ft.TextAlign.CENTER,
         )
-        subtitle = ft.Text(
-            "Human vs Robokob",
-            size=13,
-            color=ft.Colors.WHITE70,
-            text_align=ft.TextAlign.CENTER,
-        )
 
-        lang_title = ft.Text("Language you want to learn", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
+        lang_title = ft.Text("Language", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
         diff_title = ft.Text("Difficulty", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
-        topics_title = ft.Text("Topic", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
+        # NOTE: the topic selector (tiles, pagination, selected_text
+        # above) is kept in code for a future version, but it is no
+        # longer shown on the home screen (Arturo, 2026-12-08). The
+        # game plays with the default topic as before.
 
         start_btn = ft.ElevatedButton(
             "Start",
@@ -267,7 +264,8 @@ class HomeView(ft.View):
             height=32,
         )
 
-        # Help + copyright
+        # Help button only (the "El Rincón de Olga Lucia" line was
+        # removed from this screen on 2026-12-08).
         footer = ft.Row(
             [
                 ft.IconButton(
@@ -276,16 +274,17 @@ class HomeView(ft.View):
                     tooltip="Help",
                     on_click=help_click,
                 ),
-                ft.Text("El Rincón de Olga Lucia © 2026", color=ft.Colors.WHITE70, size=11),
             ],
             alignment=ft.MainAxisAlignment.CENTER,
             spacing=10,
         )
 
         # Compact vertical rhythm (small spacers) so the whole home
-        # fits in one phone screen (~560 px usable) with no scroll.
-        # Nothing was removed: banner, language, difficulty, topic,
-        # Start, Exit and footer are all still here.
+        # fits in one phone screen with no scroll. Banner, title,
+        # language, difficulty, Start, Exit and help. (Subtitle,
+        # topic selector and the "El Rincón de Olga Lucia" line were
+        # removed on 2026-12-08; the expanding spacer below absorbs
+        # the freed space and keeps Exit + help at the bottom.)
         self.controls = [
             ft.SafeArea(
                 ft.Column(
@@ -294,10 +293,8 @@ class HomeView(ft.View):
                         banner,
                         ft.Container(height=6),
                         title,
-                        ft.Container(height=2),
-                        subtitle,
 
-                        ft.Container(height=6),
+                        ft.Container(height=10),
                         lang_title,
                         ft.Container(height=4),
                         lang_row,
@@ -308,14 +305,7 @@ class HomeView(ft.View):
                         ft.Container(height=4),
                         diff_row,
 
-                        # Air between the difficulty and topic sections
                         ft.Container(height=16),
-                        topics_title,
-                        selected_text,
-                        ft.Container(height=4),
-                        carousel,
-
-                        ft.Container(height=8),
                         start_btn,
 
                         # Air between Start and Exit (guaranteed even

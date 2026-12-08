@@ -64,7 +64,7 @@ def main(page: ft.Page):
                 ResultsView(
                     state=state,
                     # "Play again" goes back to home so the player
-                    # picks language / difficulty / topic again.
+                    # picks language / difficulty again.
                     on_play_again=lambda: page.go("/"),
                 )
             )

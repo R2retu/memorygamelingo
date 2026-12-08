@@ -1,8 +1,11 @@
 import flet as ft
 
 from services.app_exit import exit_app
-from services.local_results import save_result
 from shared.store import STORE_URL
+from shared.theme import Theme
+
+# Difficulty value stored in the game state -> label shown on results
+LEVEL_LABELS = {"1": "Easy", "2": "Medium", "3": "Hard"}
 
 
 class ResultsView(ft.View):
@@ -32,6 +35,23 @@ class ResultsView(ft.View):
 
         title_txt = ft.Text("Great job!", size=26, color=title_color, weight=ft.FontWeight.BOLD)
         winner_txt = ft.Text(winner_text, size=17, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
+
+        # Level played, as a small pill under the winner message
+        level_label = LEVEL_LABELS.get(str(getattr(self.state, "difficulty", "1")), "Easy")
+        level_pill = ft.Container(
+            padding=ft.padding.symmetric(horizontal=14, vertical=4),
+            border_radius=12,
+            bgcolor=ft.Colors.GREY_900,
+            border=ft.border.all(1, Theme.GOLD),
+            content=ft.Text(
+                f"Level: {level_label}",
+                size=13,
+                color=ft.Colors.WHITE,
+                weight=ft.FontWeight.BOLD,
+            ),
+        )
+        self._level_pill = level_pill
+
         score_txt = ft.Text(
             f"Human: {self.state.human_score}  ·  Robokob: {self.state.robokob_score}",
             size=17,
@@ -48,51 +68,10 @@ class ResultsView(ft.View):
             height=42,
         )
 
-        # ---- Save with email (optional, local only) ----
-        self._email_field = ft.TextField(
-            label="Email (optional)",
-            width=260,
-            keyboard_type=ft.KeyboardType.EMAIL,
-        )
-        self._save_note = ft.Text("", size=13, color=ft.Colors.GREEN)
-
-        def save_click(_):
-            email = (self._email_field.value or "").strip()
-            if "@" not in email or "." not in email.split("@")[-1]:
-                self._save_note.value = "Enter a valid email to save it (optional)."
-                self._save_note.color = ft.Colors.AMBER
-            else:
-                save_result(
-                    self.page,
-                    email,
-                    self.state.human_score,
-                    self.state.robokob_score,
-                    self._winner,
-                )
-                self._save_note.value = "Saved on this device. No email was sent."
-                self._save_note.color = ft.Colors.GREEN
-            try:
-                self.update()
-            except Exception:
-                pass
-
-        save_inner_btn = ft.ElevatedButton(
-            "Save",
-            on_click=save_click,
-            bgcolor=ft.Colors.GREEN,
-            color=ft.Colors.WHITE,
-            width=260,
-            height=38,
-        )
-
-        self._save_area = ft.Column(
-            [self._email_field, save_inner_btn, self._save_note],
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            spacing=6,
-            visible=False,
-        )
-
-        # ---- "Not now" -> creator store message ----
+        # ---- Creator store block (always visible) ----
+        # The old "Save with email" / "Not now" step was removed on
+        # 2026-12-08: the store sign and the gold Link button now show
+        # directly, below Play again and above the EXIT circle.
         self._link_note = ft.Text("", size=13, color=ft.Colors.WHITE70)
 
         async def link_click(_):
@@ -105,57 +84,53 @@ class ResultsView(ft.View):
                 except Exception:
                     pass
 
-        self._store_area = ft.Column(
-            [
-                ft.Container(
-                    width=280,
-                    padding=10,
-                    border_radius=14,
-                    bgcolor=ft.Colors.GREY_900,
-                    content=ft.Text(
-                        "Before you go, discover Olga Lucia's favorites in her "
-                        "creator store. They might help with your next challenge.",
+        store_card = ft.Container(
+            width=280,
+            padding=12,
+            border_radius=14,
+            bgcolor=ft.Colors.GREY_900,
+            content=ft.Column(
+                [
+                    ft.Text(
+                        "Smart Choices by Olga Lucia",
+                        size=15,
+                        color=Theme.GOLD,
+                        weight=ft.FontWeight.BOLD,
+                        text_align=ft.TextAlign.CENTER,
+                    ),
+                    ft.Text(
+                        "Visit our store",
                         size=13,
                         color=ft.Colors.WHITE,
                         text_align=ft.TextAlign.CENTER,
                     ),
-                ),
-                ft.Text("#WalmartPartner", size=12, color=ft.Colors.WHITE70, weight=ft.FontWeight.BOLD),
-                ft.OutlinedButton(
-                    "Link",
-                    on_click=link_click,
-                    width=260,
-                    height=38,
-                ),
-                self._link_note,
-            ],
+                    ft.Text(
+                        "#WalmartPartner",
+                        size=12,
+                        color=ft.Colors.WHITE70,
+                        weight=ft.FontWeight.BOLD,
+                        text_align=ft.TextAlign.CENTER,
+                    ),
+                ],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                spacing=4,
+            ),
+        )
+
+        link_btn = ft.ElevatedButton(
+            "Link",
+            on_click=link_click,
+            bgcolor=Theme.GOLD,
+            color=Theme.GOLD_TEXT,
+            width=260,
+            height=42,
+        )
+        self._link_btn = link_btn
+
+        self._store_area = ft.Column(
+            [store_card, link_btn, self._link_note],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            spacing=6,
-            visible=False,
-        )
-
-        def show_save(_):
-            self._save_area.visible = True
-            self._store_area.visible = False
-            self.update()
-
-        def show_store(_):
-            self._store_area.visible = True
-            self._save_area.visible = False
-            self.update()
-
-        save_btn = ft.OutlinedButton(
-            "Save with email (optional)",
-            on_click=show_save,
-            width=260,
-            height=38,
-        )
-
-        not_now_btn = ft.OutlinedButton(
-            "Not now",
-            on_click=show_store,
-            width=260,
-            height=38,
+            spacing=8,
         )
 
         footer = ft.Text(
@@ -190,9 +165,10 @@ class ResultsView(ft.View):
         )
         self._exit_circle = exit_circle
 
-        # Compact vertical rhythm so the whole results screen — even
-        # with the store area revealed — fits without scrolling and
-        # the Link button stays visible.
+        # Compact vertical rhythm so the whole results screen fits
+        # without scrolling and the Link button stays visible.
+        # (Column spacing is 0 on purpose: the vertical rhythm comes
+        # only from the explicit Container spacers below.)
         self.controls = [
             ft.SafeArea(
                 ft.Column(
@@ -201,18 +177,15 @@ class ResultsView(ft.View):
                         title_txt,
                         ft.Container(height=6),
                         winner_txt,
-                        ft.Container(height=4),
+                        ft.Container(height=6),
+                        level_pill,
+                        ft.Container(height=8),
                         score_txt,
                         ft.Container(height=14),
                         play_again_btn,
-                        ft.Container(height=8),
-                        save_btn,
-                        ft.Container(height=8),
-                        not_now_btn,
-                        ft.Container(height=10),
-                        self._save_area,
+                        ft.Container(height=14),
                         self._store_area,
-                        ft.Container(height=10),
+                        ft.Container(height=12),
                         exit_circle,
                         ft.Container(expand=True),
                         footer,
@@ -225,7 +198,3 @@ class ResultsView(ft.View):
                 )
             )
         ]
-
-        # (Column spacing is 0 on purpose: the vertical rhythm comes
-        # only from the explicit Container spacers above, so the total
-        # height stays under one phone screen.)

@@ -18,6 +18,16 @@ class GameView(ft.View):
             color=ft.Colors.WHITE70,
             text_align=ft.TextAlign.CENTER,
         )
+        # Turn asterisk under the footer: GREEN on the human's turn,
+        # RED on Robokob's (updated in refresh(), together with the
+        # score/turn colors).
+        self.turn_asterisk = ft.Text(
+            "*",
+            size=30,
+            color=ft.Colors.GREEN,
+            weight=ft.FontWeight.BOLD,
+            text_align=ft.TextAlign.CENTER,
+        )
 
         # Grid + cards
         self.grid: ft.GridView | None = None
@@ -32,16 +42,25 @@ class GameView(ft.View):
                 ft.Column(
                     [
                         self.score_text,
+                        ft.Container(height=4),
                         self.turn_text,
+                        ft.Container(height=8),
                         ft.Row([], alignment=ft.MainAxisAlignment.CENTER),  # grid goes here
                         # Air around the footer so it never sticks to
                         # the board or to the bottom edge.
                         ft.Container(height=18),
                         self.footer_text,
-                        ft.Container(height=18),
+                        ft.Container(height=2),
+                        self.turn_asterisk,
+                        ft.Container(height=10),
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    # spacing=0 on purpose: the rhythm comes only
+                    # from the explicit spacers (the 10 px default
+                    # would inflate the column and push the footer
+                    # and asterisk off short screens).
+                    spacing=0,
                 )
             )
         ]
@@ -71,7 +90,8 @@ class GameView(ft.View):
 
         side_padding = 16
         top_area_estimate = 150
-        bottom_area_estimate = 60
+        # Footer + turn asterisk under the board need ~110 px
+        bottom_area_estimate = 110
 
         spacing = int(max(6, min(14, w * 0.02)))
         available_w = max(200, w - (side_padding * 2))
@@ -140,6 +160,8 @@ class GameView(ft.View):
         ]
         self.turn_text.value = f"Turn: {'Player' if human_turn else 'Robokob'}"
         self.turn_text.color = ft.Colors.GREEN
+        # Turn asterisk: green = human, red = Robokob
+        self.turn_asterisk.color = ft.Colors.GREEN if human_turn else ft.Colors.RED
 
         # build grid if it does not exist yet or the deck changed
         if self.state.deck and (self.grid is None or len(self.card_controls) != len(self.state.cards)):
@@ -163,7 +185,8 @@ class GameView(ft.View):
                     container.border = ft.border.all(1, ft.Colors.WHITE24)
 
         # make sure the grid is inserted centered
-        row_holder: ft.Row = self.controls[0].content.controls[2]  # SafeArea -> Column -> Row
+        column = self.controls[0].content  # SafeArea -> Column
+        row_holder: ft.Row = next(c for c in column.controls if isinstance(c, ft.Row))
         if self.grid and (len(row_holder.controls) == 0 or row_holder.controls[0] is not self.grid):
             row_holder.controls = [self.grid]
 
