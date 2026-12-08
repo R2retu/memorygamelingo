@@ -137,6 +137,43 @@ def test_home_animals_rerolled_each_time():
     assert len(picks) > 1
 
 
+def test_home_space_between_animals_and_start():
+    home = make_home()
+    column = home.controls[0].content
+    items = column.controls
+    # An open space sits between the second animal row and Start
+    row_idx = items.index(home._animal_rows[1])
+    start_idx = items.index(home._start_btn)
+    assert start_idx > row_idx
+    fixed = sum((c.height or 0) for c in items[row_idx + 1:start_idx]
+                if isinstance(c, ft.Container))
+    assert fixed >= 24, fixed
+
+
+def test_home_exit_is_red_circle():
+    calls = []
+    home = HomeView(on_start=lambda d, l: None,
+                    on_exit=lambda: calls.append(True))
+    circle = home._exit_circle
+    # Round, soft red, same look as the results EXIT circle
+    assert circle.width == 72 and circle.height == 72
+    assert circle.border_radius == 36
+    assert circle.bgcolor == ft.Colors.RED_300
+    label = circle.content
+    assert isinstance(label, ft.Text)
+    assert label.value == "EXIT"
+    assert label.color == ft.Colors.WHITE
+    assert label.weight == ft.FontWeight.BOLD
+    # Old plain "Exit" button is gone; EXIT is on screen
+    texts = visible_texts(home)
+    assert "EXIT" in texts
+    assert "Exit" not in texts
+    # Tapping it runs the same synchronous exit callback
+    assert circle.on_click is not None
+    circle.on_click(None)
+    assert calls == [True]
+
+
 # ---------------- Board ----------------
 
 def make_game():
