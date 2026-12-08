@@ -45,7 +45,7 @@ def main(page: ft.Page):
         if r == "/":
             page.views.append(
                 HomeView(
-                    on_start=lambda difficulty, language: (controller.start_game(difficulty, language), page.go("/game")),
+                    on_start=lambda difficulty, language, topic: (controller.start_game(difficulty, language, topic), page.go("/game")),
                     on_exit=do_exit,
                 )
             )

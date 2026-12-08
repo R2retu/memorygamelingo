@@ -2,21 +2,15 @@ import random
 
 import flet as ft
 
-from shared.language import LANGUAGES
+from shared.language import LANGUAGES, TOPICS, image_path_for
 from shared.theme import Theme
 
-TOPIC_IMAGES = [
-    ("parrot", "imagesp/parrot.jpg"),
-    ("dolphin", "imagesp/dolphin.jpg"),
-    ("panda", "imagesp/panda.jpg"),
-    ("turtles", "imagesp/turtles.jpg"),
-    ("hummingbird", "imagesp/hummingbird.jpg"),
-    ("rabbit", "imagesp/rabbit.jpg"),
-    ("duck", "imagesp/duck.jpg"),
-    ("eagle", "imagesp/eagle.jpg"),
-    ("cat", "imagesp/cat.jpg"),
-    ("leopard", "imagesp/leopard.jpg"),
-]
+# Decorative figures per topic (6 of the topic's 10, picked at
+# random each time page 1 is shown or the topic changes).
+TOPIC_IMAGES = {
+    topic: [(key, image_path_for(topic, key)) for key in data["items"]]
+    for topic, data in TOPICS.items()
+}
 
 DIFFICULTIES = [
     ("Easy", "1"),
@@ -34,17 +28,11 @@ class HomeView(ft.View):
 
         self.difficulty = "1"
         self.language = "en"
-
-        # topic pagination (4 per page)
-        self.page_start = 0
-        self.page_size = 4
-
-        self.selected_index = 0
-        self.selected_topic_key = TOPIC_IMAGES[self.selected_index][0]
+        self.topic = "animals"
 
         # --------- helpers ----------
         def start_click(_):
-            self._on_start(self.difficulty, self.language)
+            self._on_start(self.difficulty, self.language, self.topic)
 
         def _set_dialog_open(v: bool):
             try:
@@ -59,7 +47,7 @@ class HomeView(ft.View):
                 modal=True,
                 title=ft.Text("Help", weight=ft.FontWeight.BOLD),
                 content=ft.Text(
-                    "• Choose a language and difficulty\n"
+                    "• Choose a topic, language and difficulty\n"
                     "• Find the pairs\n"
                     "• If you miss, Robokob plays"
                 ),
@@ -93,6 +81,7 @@ class HomeView(ft.View):
 
         self._lang_pills = {}
         self._diff_pills = {}
+        self._topic_pills = {}
 
         def refresh_pills(pills, current):
             for value, (box, txt) in pills.items():
@@ -116,10 +105,22 @@ class HomeView(ft.View):
             except Exception:
                 pass
 
+        def set_topic(v: str):
+            self.topic = v
+            refresh_pills(self._topic_pills, v)
+            refresh_figures()
+            try:
+                self.update()
+            except Exception:
+                pass
+
         for code, label in LANGUAGES:
             self._lang_pills[code] = pill(label, code, code == self.language, set_language)
         for label, value in DIFFICULTIES:
             self._diff_pills[value] = pill(label, value, value == self.difficulty, set_difficulty)
+        for topic_key, data in TOPICS.items():
+            self._topic_pills[topic_key] = pill(
+                data["label"], topic_key, topic_key == self.topic, set_topic)
 
         lang_row = ft.Row(
             [box for box, _ in self._lang_pills.values()],
@@ -130,17 +131,22 @@ class HomeView(ft.View):
             alignment=ft.MainAxisAlignment.CENTER, spacing=8, wrap=True,
         )
         self._diff_row = diff_row
+        topic_row = ft.Row(
+            [box for box, _ in self._topic_pills.values()],
+            alignment=ft.MainAxisAlignment.CENTER, spacing=8, wrap=True,
+        )
+        self._topic_row = topic_row
 
-        # --------- decorative animals (Arturo, 2026-12-08) ----------
-        # Two rows of three animal figures between the difficulty
-        # buttons and Start: 6 picked at random (no repeats) from
-        # the 10 animals in assets/imagesp/. Purely decorative (no
-        # on_click). HomeView is rebuilt on every route render, so
-        # the pick is re-rolled each time page 1 is shown.
-        picked = random.sample(TOPIC_IMAGES, 6)
+        # --------- decorative figures (Arturo, 2026-12-08) ----------
+        # Two rows of three figures between the topic selector and
+        # Start: 6 picked at random (no repeats) from the chosen
+        # topic's 10 figures. Purely decorative (no on_click).
+        # HomeView is rebuilt on every route render, so the pick is
+        # re-rolled each time page 1 is shown, and again whenever
+        # the topic changes.
         self._animal_images = [
-            ft.Image(src=src, width=56, height=56, fit="contain")
-            for _key, src in picked
+            ft.Image(src="", width=48, height=48, fit="contain")
+            for _ in range(6)
         ]
         self._animal_rows = [
             ft.Row(
@@ -153,100 +159,22 @@ class HomeView(ft.View):
             ),
         ]
 
-        # --------- topics (4 per page) ----------
-        selected_text = ft.Text(
-            f"Selected topic: {self.selected_topic_key.capitalize()}",
-            color=ft.Colors.WHITE70,
-            size=11,
-        )
+        def refresh_figures():
+            picked = random.sample(TOPIC_IMAGES[self.topic], 6)
+            for img, (_key, src) in zip(self._animal_images, picked):
+                img.src = src
 
-        topics_row = ft.Row(spacing=6, alignment=ft.MainAxisAlignment.CENTER)
-
-        def make_topic_tile(idx: int, key: str, img_src: str):
-            label = ft.Text(key.capitalize(), color=ft.Colors.WHITE70, size=9)
-            img = ft.Image(src=img_src, width=30, height=30, fit="contain")
-            selected = (idx == self.selected_index)
-
-            return ft.Container(
-                width=54,
-                padding=4,
-                border_radius=12,
-                bgcolor=ft.Colors.GREY_900,
-                border=ft.border.all(2, ft.Colors.GREEN if selected else ft.Colors.WHITE24),
-                content=ft.Column([img, label], horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=3),
-                on_click=lambda _: select_topic(idx),
-            )
-
-        def rebuild_topics_page():
-            topics_row.controls.clear()
-            end = min(len(TOPIC_IMAGES), self.page_start + self.page_size)
-            for i in range(self.page_start, end):
-                k, src = TOPIC_IMAGES[i]
-                topics_row.controls.append(make_topic_tile(i, k, src))
-
-            while len(topics_row.controls) < self.page_size:
-                topics_row.controls.append(ft.Container(width=54, height=54))
-
-        def select_topic(i: int):
-            self.selected_index = i
-            self.selected_topic_key = TOPIC_IMAGES[i][0]
-            selected_text.value = f"Selected topic: {self.selected_topic_key.capitalize()}"
-            rebuild_topics_page()
-            try:
-                self.update()
-            except Exception:
-                pass
-
-        def prev_page(_):
-            self.page_start = max(0, self.page_start - self.page_size)
-            if not (self.page_start <= self.selected_index < self.page_start + self.page_size):
-                select_topic(self.page_start)
-            else:
-                rebuild_topics_page()
-                self.update()
-
-        def next_page(_):
-            max_start = max(0, len(TOPIC_IMAGES) - self.page_size)
-            self.page_start = min(max_start, self.page_start + self.page_size)
-            if not (self.page_start <= self.selected_index < self.page_start + self.page_size):
-                select_topic(self.page_start)
-            else:
-                rebuild_topics_page()
-                self.update()
-
-        arrow_left = ft.IconButton(
-            icon=ft.Icons.CHEVRON_LEFT,
-            icon_size=20,
-            icon_color=ft.Colors.WHITE,
-            tooltip="Previous",
-            on_click=prev_page,
-        )
-        arrow_right = ft.IconButton(
-            icon=ft.Icons.CHEVRON_RIGHT,
-            icon_size=20,
-            icon_color=ft.Colors.WHITE,
-            tooltip="Next",
-            on_click=next_page,
-        )
-
-        rebuild_topics_page()
-
-        carousel = ft.Row(
-            [arrow_left, topics_row, arrow_right],
-            alignment=ft.MainAxisAlignment.CENTER,
-            vertical_alignment=ft.CrossAxisAlignment.CENTER,
-            spacing=0,
-        )
+        refresh_figures()
 
         # --------- UI ----------
         # Real banner image sent by Arturo ("Smart Choices by Olga Lucia",
-        # #WalmartPartner). 1892x635 (~3:1). Shown at 288x96 (same
+        # #WalmartPartner). 1892x635 (~3:1). Shown at 270x90 (same
         # ratio) so the home stays compact and fits without scrolling
-        # (2026-12-08, ronda 3).
+        # with the topic selector back (2026-12-08, temas).
         banner = ft.Image(
             src="images/banner.jpg",
-            width=288,
-            height=96,
+            width=270,
+            height=90,
             fit="cover",
             border_radius=ft.border_radius.all(16),
         )
@@ -261,10 +189,7 @@ class HomeView(ft.View):
 
         lang_title = ft.Text("Language", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
         diff_title = ft.Text("Difficulty", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
-        # NOTE: the topic selector (tiles, pagination, selected_text
-        # above) is kept in code for a future version, but it is no
-        # longer shown on the home screen (Arturo, 2026-12-08). The
-        # game plays with the default topic as before.
+        topic_title = ft.Text("Topic", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
 
         start_btn = ft.ElevatedButton(
             "Start",
@@ -314,14 +239,14 @@ class HomeView(ft.View):
         )
 
         # Compact vertical rhythm (small spacers) so the whole home
-        # fits in one phone screen with no scroll (~558px fixed).
-        # Banner, title, language, difficulty, decorative animals,
-        # Start, Exit and help. (Subtitle, topic selector and
-        # the "El Rincón de Olga Lucia" line were removed on
-        # 2026-12-08; the expanding spacer below absorbs the freed
-        # space and keeps Exit + help at the bottom. The
-        # animals shrank 64->56px and the banner 300x100->288x96 in
-        # ronda 3; those sizes stay.)
+        # fits in one phone screen with no scroll (~590px fixed).
+        # Banner, title, language, difficulty, topic, decorative
+        # figures of the chosen topic, Start, Exit and help. The
+        # topic selector came back on 2026-12-08 (Animals / Fruits /
+        # Vehicles); to make room, the banner went 288x96 -> 270x90
+        # and the decorative figures 56 -> 48px. The expanding
+        # spacer absorbs leftover space and keeps Exit + help at
+        # the bottom.
         self.controls = [
             ft.SafeArea(
                 ft.Column(
@@ -337,20 +262,26 @@ class HomeView(ft.View):
                         lang_row,
 
                         # Air between the language and difficulty sections
-                        ft.Container(height=12),
+                        ft.Container(height=8),
                         diff_title,
                         ft.Container(height=4),
                         diff_row,
 
-                        # Decorative animals: two rows of three,
-                        # between Difficulty and Start
-                        ft.Container(height=10),
+                        # Topic selector (Animals / Fruits / Vehicles)
+                        ft.Container(height=8),
+                        topic_title,
+                        ft.Container(height=4),
+                        topic_row,
+
+                        # Decorative figures of the chosen topic:
+                        # two rows of three, between Topic and Start
+                        ft.Container(height=8),
                         self._animal_rows[0],
                         ft.Container(height=6),
                         self._animal_rows[1],
                         # Open space between the figures and Start
                         # (Arturo, 2026-12-08 ronda 3)
-                        ft.Container(height=30),
+                        ft.Container(height=24),
                         start_btn,
 
                         # Air between Start and Exit

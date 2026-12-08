@@ -43,7 +43,7 @@ def visible_texts(view):
 
 
 def make_home():
-    return HomeView(on_start=lambda d, l: None, on_exit=lambda: None)
+    return HomeView(on_start=lambda d, l, t: None, on_exit=lambda: None)
 
 
 def make_results(difficulty="1", human=6, robo=4):
@@ -73,9 +73,24 @@ def test_home_language_label_only():
     assert "Difficulty" in texts
 
 
-def test_home_no_topic_selector():
-    texts = visible_texts(make_home())
-    assert not any("topic" in t.lower() for t in texts), texts
+def test_home_topic_selector_pills():
+    home = make_home()
+    texts = visible_texts(home)
+    # Topic selector is back (Arturo, 2026-12-08): label + 3 pills
+    assert "Topic" in texts
+    for label in ("Animals", "Fruits", "Vehicles"):
+        assert label in texts, texts
+    # Animals selected by default, gold like Language/Difficulty
+    assert home.topic == "animals"
+    assert home._topic_pills["animals"][0].bgcolor == Theme.GOLD
+    assert home._topic_pills["animals"][1].color == Theme.GOLD_TEXT
+    assert home._topic_pills["fruits"][0].bgcolor == ft.Colors.GREY_800
+    assert home._topic_pills["vehicles"][0].bgcolor == ft.Colors.GREY_800
+    # Tapping another topic moves the gold
+    home._topic_pills["fruits"][0].on_click(None)
+    assert home.topic == "fruits"
+    assert home._topic_pills["fruits"][0].bgcolor == Theme.GOLD
+    assert home._topic_pills["animals"][0].bgcolor == ft.Colors.GREY_800
 
 
 def test_home_no_rincon_line():
@@ -152,7 +167,7 @@ def test_home_space_between_animals_and_start():
 
 def test_home_exit_is_red_start_style_button():
     calls = []
-    home = HomeView(on_start=lambda d, l: None,
+    home = HomeView(on_start=lambda d, l, t: None,
                     on_exit=lambda: calls.append(True))
     btn = home._exit_btn
     # Same button type, size and style as Start, but red
@@ -297,6 +312,106 @@ def test_results_spacing_round2():
                 if isinstance(c, ft.Container))
     assert fixed >= 24, fixed
     assert view._footer.value == "Smart Choices by Olga Lucia"
+
+
+
+
+
+# ---------------- Topics (Fruits / Vehicles, 2026-12-08) ----------------
+
+FRUIT_SRCS = {
+    "imagesp/fruits/apple.jpg", "imagesp/fruits/banana.jpg",
+    "imagesp/fruits/orange.jpg", "imagesp/fruits/grapes.jpg",
+    "imagesp/fruits/strawberry.jpg", "imagesp/fruits/pineapple.jpg",
+    "imagesp/fruits/watermelon.jpg", "imagesp/fruits/lemon.jpg",
+    "imagesp/fruits/pear.jpg", "imagesp/fruits/mango.jpg",
+}
+VEHICLE_SRCS = {
+    "imagesp/vehicles/car.jpg", "imagesp/vehicles/bus.jpg",
+    "imagesp/vehicles/train.jpg", "imagesp/vehicles/airplane.jpg",
+    "imagesp/vehicles/boat.jpg", "imagesp/vehicles/bicycle.jpg",
+    "imagesp/vehicles/motorcycle.jpg", "imagesp/vehicles/truck.jpg",
+    "imagesp/vehicles/helicopter.jpg", "imagesp/vehicles/rocket.jpg",
+}
+
+
+def test_home_figures_follow_selected_topic():
+    home = make_home()
+    assert {img.src for img in home._animal_images} <= ANIMAL_SRCS
+    home._topic_pills["fruits"][0].on_click(None)
+    srcs = [img.src for img in home._animal_images]
+    assert len(set(srcs)) == 6, srcs
+    assert set(srcs) <= FRUIT_SRCS, srcs
+    home._topic_pills["vehicles"][0].on_click(None)
+    srcs = [img.src for img in home._animal_images]
+    assert len(set(srcs)) == 6, srcs
+    assert set(srcs) <= VEHICLE_SRCS, srcs
+    # Rows sit between the topic row and the Start button
+    column = home.controls[0].content
+    items = column.controls
+    topic_idx = items.index(home._topic_row)
+    start_idx = items.index(home._start_btn)
+    for row in home._animal_rows:
+        assert topic_idx < items.index(row) < start_idx
+
+
+def test_all_topic_assets_resolve():
+    # Every item of every topic, in every language: figure and
+    # audio files exist under assets/ and the clip duration is
+    # registered (Robokob timing depends on it).
+    from services.asset_service import LocalAssetService
+    from shared.language import AUDIO_DURATIONS, TOPICS
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    assets = os.path.join(root, "assets")
+    service = LocalAssetService()
+    assert service.get_categories() == ["animals", "fruits", "vehicles"]
+    for topic, data in TOPICS.items():
+        assert len(data["items"]) == 10
+        for language in ("en", "es", "fr"):
+            items = service.get_items(topic, language=language)
+            assert len(items) == 10
+            assert {it.key for it in items} == set(data["items"])
+            for it in items:
+                assert it.label, (topic, it.key, language)
+                assert os.path.isfile(os.path.join(assets, it.image_src)), it
+                assert os.path.isfile(os.path.join(assets, it.audio_src)), it
+                assert it.audio_src in AUDIO_DURATIONS, it
+
+
+def test_start_game_uses_selected_topic():
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+
+    state = GameState()
+    controller = GameController(
+        state=state,
+        asset_service=LocalAssetService(),
+        audio_service=SimpleNamespace(),
+        robokob=RobokobController(),
+        navigate=lambda path: None,
+    )
+    controller.start_game("1", "es", "vehicles")
+    assert state.topic == "vehicles"
+    assert len(state.cards) == 20
+    keys = {c.key for c in state.cards}
+    assert keys == {"car", "bus", "train", "airplane", "boat",
+                    "bicycle", "motorcycle", "truck", "helicopter",
+                    "rocket"}
+    # Each key exactly twice (10 pairs), Spanish labels and audios
+    for key in keys:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/es/vehicles/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert "Cohete" in labels and "Bicicleta" in labels
+    # Animals still the default topic
+    controller.start_game("2", "en")
+    assert state.topic == "animals"
+    assert {c.key for c in state.cards} == {
+        "cat", "dolphin", "duck", "eagle", "hummingbird", "leopard",
+        "panda", "parrot", "rabbit", "turtles"}
 
 
 if __name__ == "__main__":
