@@ -12,7 +12,7 @@ class ResultsView(ft.View):
     def __init__(self, state, on_play_again):
         # Scroll AUTO is only a safety net on very short screens; the
         # compact layout below is meant to fit without scrolling so
-        # the Link button is always visible.
+        # the storefront button is always visible.
         super().__init__(route="/results", bgcolor=ft.Colors.BLACK, scroll=ft.ScrollMode.AUTO)
 
         self.state = state
@@ -71,8 +71,12 @@ class ResultsView(ft.View):
 
         # ---- Creator store block (always visible) ----
         # The old "Save with email" / "Not now" step was removed on
-        # 2026-12-08: the store sign and the gold Link button now show
-        # directly, below Play again and above the EXIT circle.
+        # 2026-12-08: the store sign and the gold storefront button
+        # now show directly, below Play again and above the EXIT
+        # circle. Walmart Creator compliance (2026-12-08): the
+        # button says where it leads, the Ad disclosure sits right
+        # next to it, and a disclaimer states Walmart does not
+        # create or endorse the game.
         self._link_note = ft.Text("", size=13, color=ft.Colors.WHITE70)
 
         async def link_click(_):
@@ -107,31 +111,52 @@ class ResultsView(ft.View):
                         text_align=ft.TextAlign.CENTER,
                     ),
                     self._visit_text,
-                    ft.Text(
-                        "#WalmartPartner",
-                        size=12,
-                        color=ft.Colors.WHITE70,
-                        weight=ft.FontWeight.BOLD,
-                        text_align=ft.TextAlign.CENTER,
-                    ),
                 ],
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 spacing=4,
             ),
         )
 
+        # Descriptive label so the button does not obscure where it
+        # leads (Walmart Creator terms); widened so the text fits
+        # on one line.
         link_btn = ft.ElevatedButton(
-            "Link",
+            "Shop my Walmart storefront",
             on_click=link_click,
             bgcolor=Theme.GOLD,
             color=Theme.GOLD_TEXT,
-            width=260,
+            width=300,
             height=42,
         )
         self._link_btn = link_btn
 
+        # Ad disclosure right next to the button; carries the
+        # #WalmartPartner hashtag (the loose hashtag line that used
+        # to sit in the card was replaced by this full line).
+        self._disclosure_text = ft.Text(
+            "Ad · #WalmartPartner — I may earn a commission",
+            size=12,
+            color=ft.Colors.WHITE70,
+            text_align=ft.TextAlign.CENTER,
+        )
+
+        # Disclaimer under the store block: no implied Walmart
+        # sponsorship or endorsement of the game.
+        self._disclaimer_text = ft.Text(
+            "This game is not created or endorsed by Walmart.",
+            size=11,
+            color=ft.Colors.GREY_500,
+            text_align=ft.TextAlign.CENTER,
+        )
+
         self._store_area = ft.Column(
-            [store_card, link_btn, self._link_note],
+            [
+                store_card,
+                link_btn,
+                self._disclosure_text,
+                self._disclaimer_text,
+                self._link_note,
+            ],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=8,
         )
@@ -170,7 +195,7 @@ class ResultsView(ft.View):
         self._exit_circle = exit_circle
 
         # Compact vertical rhythm so the whole results screen fits
-        # without scrolling and the Link button stays visible.
+        # without scrolling and the storefront button stays visible.
         # (Column spacing is 0 on purpose: the vertical rhythm comes
         # only from the explicit Container spacers below.)
         self.controls = [
@@ -190,7 +215,7 @@ class ResultsView(ft.View):
                         # Air after Play again (Arturo, 2026-12-08)
                         ft.Container(height=24),
                         self._store_area,
-                        # Air after the Link button
+                        # Air after the storefront button
                         ft.Container(height=24),
                         exit_circle,
                         # The "Smart Choices by Olga Lucia" footer sign

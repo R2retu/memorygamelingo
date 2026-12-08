@@ -223,16 +223,41 @@ def test_results_store_block_visible_with_gold_link():
     view = make_results()
     texts = visible_texts(view)
     assert "Smart Choices by Olga Lucia" in texts
-    assert "#WalmartPartner" in texts
+    assert any("#WalmartPartner" in t for t in texts), texts
     assert "Visit our store" in texts
-    assert "Link" in texts
+    # Descriptive storefront button (Walmart Creator compliance);
+    # the old generic "Link" label is gone
+    assert "Shop my Walmart storefront" in texts
+    assert "Link" not in texts
     # Store block is visible right away (no reveal step)
     assert view._store_area.visible in (True, None)
-    # Link button is gold with dark text and wired to open the store
+    # Button is gold with dark text, wide enough for its label on
+    # one line, and wired to open the store
     assert view._link_btn.bgcolor == Theme.GOLD
     assert view._link_btn.color == Theme.GOLD_TEXT
+    assert view._link_btn.width >= 290
     assert view._link_btn.on_click is not None
     assert STORE_URL == "https://walmrt.us/4foTBuE"
+
+
+def test_results_walmart_compliance_texts():
+    view = make_results()
+    texts = visible_texts(view)
+    # Ad disclosure with the hashtag, right next to the button
+    disclosure = "Ad · #WalmartPartner — I may earn a commission"
+    assert disclosure in texts
+    assert view._disclosure_text.value == disclosure
+    # Disclaimer: no implied Walmart sponsorship/endorsement
+    disclaimer = "This game is not created or endorsed by Walmart."
+    assert disclaimer in texts
+    assert view._disclaimer_text.value == disclaimer
+    assert view._disclaimer_text.color == ft.Colors.GREY_500
+    # Order inside the store block: card, button, disclosure,
+    # disclaimer (disclosure pegada al botón, descargo debajo)
+    items = view._store_area.controls
+    assert items.index(view._link_btn) < items.index(view._disclosure_text)
+    assert items.index(view._disclosure_text) < items.index(
+        view._disclaimer_text)
 
 
 def test_results_play_again_and_exit_kept():
