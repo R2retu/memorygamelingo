@@ -6,16 +6,16 @@ from shared.language import LANGUAGES
 from shared.theme import Theme
 
 TOPIC_IMAGES = [
-    ("parrot", "imagesp/parrot.png"),
-    ("dolphin", "imagesp/dolphin.png"),
-    ("panda", "imagesp/panda.png"),
-    ("turtles", "imagesp/turtles.png"),
-    ("hummingbird", "imagesp/hummingbird.png"),
-    ("rabbit", "imagesp/rabbit.png"),
-    ("duck", "imagesp/duck.png"),
-    ("eagle", "imagesp/eagle.png"),
-    ("cat", "imagesp/cat.png"),
-    ("leopard", "imagesp/leopard.png"),
+    ("parrot", "imagesp/parrot.jpg"),
+    ("dolphin", "imagesp/dolphin.jpg"),
+    ("panda", "imagesp/panda.jpg"),
+    ("turtles", "imagesp/turtles.jpg"),
+    ("hummingbird", "imagesp/hummingbird.jpg"),
+    ("rabbit", "imagesp/rabbit.jpg"),
+    ("duck", "imagesp/duck.jpg"),
+    ("eagle", "imagesp/eagle.jpg"),
+    ("cat", "imagesp/cat.jpg"),
+    ("leopard", "imagesp/leopard.jpg"),
 ]
 
 DIFFICULTIES = [

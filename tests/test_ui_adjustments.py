@@ -102,10 +102,10 @@ def test_home_selected_pills_are_gold():
 
 
 ANIMAL_SRCS = {
-    "imagesp/cat.png", "imagesp/dolphin.png", "imagesp/duck.png",
-    "imagesp/eagle.png", "imagesp/hummingbird.png",
-    "imagesp/leopard.png", "imagesp/panda.png", "imagesp/parrot.png",
-    "imagesp/rabbit.png", "imagesp/turtles.png",
+    "imagesp/cat.jpg", "imagesp/dolphin.jpg", "imagesp/duck.jpg",
+    "imagesp/eagle.jpg", "imagesp/hummingbird.jpg",
+    "imagesp/leopard.jpg", "imagesp/panda.jpg", "imagesp/parrot.jpg",
+    "imagesp/rabbit.jpg", "imagesp/turtles.jpg",
 }
 
 

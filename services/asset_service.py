@@ -6,12 +6,12 @@ from shared.language import animal_name, audio_path_for
 
 
 IMAGES = [
-    "imagesp/parrot.png", "imagesp/dolphin.png", "imagesp/panda.png",
-    "imagesp/turtles.png", "imagesp/hummingbird.png", "imagesp/rabbit.png",
-    "imagesp/duck.png", "imagesp/eagle.png", "imagesp/cat.png",
-    "imagesp/leopard.png",
+    "imagesp/parrot.jpg", "imagesp/dolphin.jpg", "imagesp/panda.jpg",
+    "imagesp/turtles.jpg", "imagesp/hummingbird.jpg", "imagesp/rabbit.jpg",
+    "imagesp/duck.jpg", "imagesp/eagle.jpg", "imagesp/cat.jpg",
+    "imagesp/leopard.jpg",
 ]
-CARD_BACK = "imagesp/card_back.png"
+CARD_BACK = "imagesp/card_back.jpg"
 
 
 @dataclass(frozen=True)
@@ -42,7 +42,7 @@ class LocalAssetService(AssetService):
     def _build_animals(self, language: str = "en") -> List[AssetItem]:
         items: List[AssetItem] = []
         for path in IMAGES:
-            key = path.split("/")[-1].replace(".png", "")
+            key = path.split("/")[-1].replace(".jpg", "")
             items.append(
                 AssetItem(
                     category="animals",

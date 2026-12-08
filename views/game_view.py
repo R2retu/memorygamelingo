@@ -175,7 +175,7 @@ class GameView(ft.View):
                 img: ft.Image = col.controls[0]  # type: ignore
                 label: ft.Text = col.controls[1]  # type: ignore
                 face_up = card.is_face_up or card.is_matched
-                img.src = card.image_src if face_up else "imagesp/card_back.png"
+                img.src = card.image_src if face_up else "imagesp/card_back.jpg"
                 label.value = card.label if face_up else ""
 
                 # green border if matched (as original)
@@ -218,7 +218,7 @@ class GameView(ft.View):
             def make_on_click(card_id: int):
                 return lambda e: self.controller.on_card_click(card_id)
 
-            img = ft.Image(src="imagesp/card_back.png", fit=ft.BoxFit.CONTAIN, width=88, height=74)
+            img = ft.Image(src="imagesp/card_back.jpg", fit=ft.BoxFit.CONTAIN, width=88, height=74)
             label = ft.Text("", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD,
                             text_align=ft.TextAlign.CENTER)
             face = ft.Column(
