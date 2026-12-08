@@ -33,10 +33,10 @@ def main(page: ft.Page):
     )
 
     # Both Exit buttons (home + results circle) close the app through
-    # the same handler: on mobile it ends the process for real, on
-    # desktop/web it asks the window to close.
-    async def do_exit():
-        await exit_app(page)
+    # the same handler: synchronous on purpose (see services/app_exit)
+    # so nothing can hang waiting for the client.
+    def do_exit():
+        exit_app(page)
 
     def render_route(route: str):
         r = route or "/"

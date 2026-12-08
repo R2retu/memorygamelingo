@@ -166,12 +166,13 @@ class ResultsView(ft.View):
         )
 
         # ---- EXIT circle: closes the application ----
-        # window.close() alone does NOT close the app on Android (the
-        # mobile client has no window to close), so this goes through
-        # services.app_exit.exit_app, which ends the process on
-        # mobile and asks the window to close on desktop/web.
-        async def exit_click(_):
-            await exit_app(self.page)
+        # Synchronous on purpose (see services/app_exit.py): awaiting
+        # window.close() hangs forever on Android because the mobile
+        # client never answers it, so the exit goes through
+        # exit_app, which ends the process on mobile and asks the
+        # window to close on desktop/web.
+        def exit_click(_):
+            exit_app(self.page)
 
         exit_circle = ft.Container(
             width=72,

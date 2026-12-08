@@ -252,11 +252,13 @@ class HomeView(ft.View):
             height=40,
         )
 
-        # on_exit is an async callable (see app.py: do_exit) and must
-        # be awaited: a sync lambda returning the coroutine would
-        # never run it and the app would not close.
-        async def exit_click(_):
-            await self._on_exit()
+        # on_exit is the synchronous services.app_exit.exit_app
+        # (see app.py: do_exit). It must stay synchronous: an async
+        # handler here would await page.window.close(), which hangs
+        # forever on Android because the mobile client never answers
+        # it, and the app would never close.
+        def exit_click(_):
+            self._on_exit()
 
         exit_btn = ft.OutlinedButton(
             "Exit",
