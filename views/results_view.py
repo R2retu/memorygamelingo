@@ -67,6 +67,7 @@ class ResultsView(ft.View):
             width=260,
             height=42,
         )
+        self._play_again_btn = play_again_btn
 
         # ---- Creator store block (always visible) ----
         # The old "Save with email" / "Not now" step was removed on
@@ -84,6 +85,13 @@ class ResultsView(ft.View):
                 except Exception:
                     pass
 
+        self._visit_text = ft.Text(
+            "Visit our store",
+            size=13,
+            color=ft.Colors.RED,
+            text_align=ft.TextAlign.CENTER,
+        )
+
         store_card = ft.Container(
             width=280,
             padding=12,
@@ -98,12 +106,7 @@ class ResultsView(ft.View):
                         weight=ft.FontWeight.BOLD,
                         text_align=ft.TextAlign.CENTER,
                     ),
-                    ft.Text(
-                        "Visit our store",
-                        size=13,
-                        color=ft.Colors.WHITE,
-                        text_align=ft.TextAlign.CENTER,
-                    ),
+                    self._visit_text,
                     ft.Text(
                         "#WalmartPartner",
                         size=12,
@@ -139,6 +142,7 @@ class ResultsView(ft.View):
             color=ft.Colors.WHITE70,
             text_align=ft.TextAlign.CENTER,
         )
+        self._footer = footer
 
         # ---- EXIT circle: closes the application ----
         # Synchronous on purpose (see services/app_exit.py): awaiting
@@ -183,10 +187,17 @@ class ResultsView(ft.View):
                         score_txt,
                         ft.Container(height=14),
                         play_again_btn,
-                        ft.Container(height=14),
+                        # Air after Play again (Arturo, 2026-12-08)
+                        ft.Container(height=24),
                         self._store_area,
-                        ft.Container(height=12),
+                        # Air after the Link button
+                        ft.Container(height=24),
                         exit_circle,
+                        # The "Smart Choices by Olga Lucia" footer sign
+                        # sits 3 spaces lower: guaranteed extra
+                        # separation from the store block (the
+                        # expanding spacer keeps it at the bottom).
+                        ft.Container(height=28),
                         ft.Container(expand=True),
                         footer,
                         ft.Container(height=8),

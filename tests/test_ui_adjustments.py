@@ -101,6 +101,42 @@ def test_home_selected_pills_are_gold():
     assert home._diff_pills["1"][0].bgcolor == ft.Colors.GREY_800
 
 
+ANIMAL_SRCS = {
+    "imagesp/cat.png", "imagesp/dolphin.png", "imagesp/duck.png",
+    "imagesp/eagle.png", "imagesp/hummingbird.png",
+    "imagesp/leopard.png", "imagesp/panda.png", "imagesp/parrot.png",
+    "imagesp/rabbit.png", "imagesp/turtles.png",
+}
+
+
+def test_home_six_random_animals_between_difficulty_and_start():
+    home = make_home()
+    # Two rows of three, 6 figures, no repeats, from the 10 animals
+    assert len(home._animal_rows) == 2
+    assert all(len(row.controls) == 3 for row in home._animal_rows)
+    srcs = [img.src for img in home._animal_images]
+    assert len(srcs) == 6
+    assert len(set(srcs)) == 6, srcs
+    assert set(srcs) <= ANIMAL_SRCS, srcs
+    # Decorative only: no click handler
+    assert all(getattr(img, "on_click", None) is None
+               for img in home._animal_images)
+    # Rows sit between the difficulty row and the Start button
+    column = home.controls[0].content
+    assert column.spacing == 0
+    items = column.controls
+    diff_idx = items.index(home._diff_row)
+    start_idx = items.index(home._start_btn)
+    for row in home._animal_rows:
+        assert diff_idx < items.index(row) < start_idx
+
+
+def test_home_animals_rerolled_each_time():
+    picks = {tuple(sorted(img.src for img in make_home()._animal_images))
+             for _ in range(20)}
+    assert len(picks) > 1
+
+
 # ---------------- Board ----------------
 
 def make_game():
@@ -170,6 +206,37 @@ def test_results_play_again_and_exit_kept():
     assert "Play again" in texts
     assert "EXIT" in texts
     assert view._exit_circle.on_click is not None
+
+
+def test_results_visit_our_store_is_red():
+    view = make_results()
+    assert view._visit_text.value == "Visit our store"
+    assert view._visit_text.color == ft.Colors.RED
+
+
+def _spacer_height_after(items, control):
+    nxt = items[items.index(control) + 1]
+    assert isinstance(nxt, ft.Container)
+    return nxt.height or 0
+
+
+def test_results_spacing_round2():
+    view = make_results()
+    column = view.controls[0].content
+    assert column.spacing == 0
+    items = column.controls
+    # A space after Play again and another after the Link/store block
+    assert _spacer_height_after(items, view._play_again_btn) >= 20
+    assert _spacer_height_after(items, view._store_area) >= 20
+    # Footer sign sits lower: at least ~3 spaces (24px) of fixed
+    # separation between the EXIT circle and the footer
+    exit_idx = items.index(view._exit_circle)
+    footer_idx = items.index(view._footer)
+    assert footer_idx > exit_idx
+    fixed = sum((c.height or 0) for c in items[exit_idx + 1:footer_idx]
+                if isinstance(c, ft.Container))
+    assert fixed >= 24, fixed
+    assert view._footer.value == "Smart Choices by Olga Lucia"
 
 
 if __name__ == "__main__":

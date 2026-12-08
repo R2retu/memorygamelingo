@@ -16,7 +16,10 @@ dependencies = [
 
 [tool.flet.app]
 # No empaquetar el venv ni .git dentro de app.zip (antes ocupaban ~143 MB).
-exclude = [".venv", ".git"]
+# Tampoco APKs sueltos en la raíz del repo: el 2026-12-08 el APK fechado
+# anterior (91 MB) se empaquetó dentro del nuevo y lo duplicó a 182 MB.
+# Los APK fechados se guardan fuera del repo (~/workspace/memorygamelingo-apks/).
+exclude = [".venv", ".git", "*.apk"]
 
 [tool.flet]
 product = "El Rincón de Olga Lucia"

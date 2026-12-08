@@ -1,3 +1,5 @@
+import random
+
 import flet as ft
 
 from shared.language import LANGUAGES
@@ -127,6 +129,29 @@ class HomeView(ft.View):
             [box for box, _ in self._diff_pills.values()],
             alignment=ft.MainAxisAlignment.CENTER, spacing=8, wrap=True,
         )
+        self._diff_row = diff_row
+
+        # --------- decorative animals (Arturo, 2026-12-08) ----------
+        # Two rows of three animal figures between the difficulty
+        # buttons and Start: 6 picked at random (no repeats) from
+        # the 10 animals in assets/imagesp/. Purely decorative (no
+        # on_click). HomeView is rebuilt on every route render, so
+        # the pick is re-rolled each time page 1 is shown.
+        picked = random.sample(TOPIC_IMAGES, 6)
+        self._animal_images = [
+            ft.Image(src=src, width=64, height=64, fit="contain")
+            for _key, src in picked
+        ]
+        self._animal_rows = [
+            ft.Row(
+                self._animal_images[0:3],
+                alignment=ft.MainAxisAlignment.CENTER, spacing=10,
+            ),
+            ft.Row(
+                self._animal_images[3:6],
+                alignment=ft.MainAxisAlignment.CENTER, spacing=10,
+            ),
+        ]
 
         # --------- topics (4 per page) ----------
         selected_text = ft.Text(
@@ -248,6 +273,7 @@ class HomeView(ft.View):
             width=260,
             height=40,
         )
+        self._start_btn = start_btn
 
         # on_exit is the synchronous services.app_exit.exit_app
         # (see app.py: do_exit). It must stay synchronous: an async
@@ -281,10 +307,11 @@ class HomeView(ft.View):
 
         # Compact vertical rhythm (small spacers) so the whole home
         # fits in one phone screen with no scroll. Banner, title,
-        # language, difficulty, Start, Exit and help. (Subtitle,
-        # topic selector and the "El Rincón de Olga Lucia" line were
-        # removed on 2026-12-08; the expanding spacer below absorbs
-        # the freed space and keeps Exit + help at the bottom.)
+        # language, difficulty, decorative animals, Start, Exit and
+        # help. (Subtitle, topic selector and the "El Rincón de Olga
+        # Lucia" line were removed on 2026-12-08; the expanding
+        # spacer below absorbs the freed space and keeps Exit + help
+        # at the bottom.)
         self.controls = [
             ft.SafeArea(
                 ft.Column(
@@ -305,7 +332,13 @@ class HomeView(ft.View):
                         ft.Container(height=4),
                         diff_row,
 
-                        ft.Container(height=16),
+                        # Decorative animals: two rows of three,
+                        # between Difficulty and Start
+                        ft.Container(height=12),
+                        self._animal_rows[0],
+                        ft.Container(height=8),
+                        self._animal_rows[1],
+                        ft.Container(height=14),
                         start_btn,
 
                         # Air between Start and Exit (guaranteed even
