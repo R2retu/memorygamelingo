@@ -448,12 +448,13 @@ def test_all_topic_assets_resolve():
                                         "school", "weather", "music",
                                         "phrases", "restaurant", "verbs"]
     for topic, data in TOPICS.items():
-        # Animals, Fruits, Vehicles, Nature, Food, Home and
-        # School pools grew to 20 (2026-12-09); the rest hold 10.
-        # Total: 190 items.
+        # Animals, Fruits, Vehicles, Nature, Food, Home, School,
+        # Weather and Music pools grew to 20 (2026-12-09); the
+        # rest hold 10. Total: 210 items.
         expected = 20 if topic in ("animals", "fruits", "vehicles",
                                    "nature", "food", "home",
-                                   "school") else 10
+                                   "school", "weather",
+                                   "music") else 10
         assert len(data["items"]) == expected
         for language in ("en", "es", "fr"):
             items = service.get_items(topic, language=language)
@@ -523,17 +524,29 @@ def test_start_game_uses_selected_topic():
                       "Canapé", "Miroir", "Horloge", "Télévision",
                       "Réfrigérateur", "Cuisinière", "Douche",
                       "Escalier", "Toit", "Clôture"}
-    # A newest topic (Music, in Spanish) also deals its own 10 pairs
+    # Music pool grew to 20 (2026-12-09): 10 distinct pairs drawn
+    # at random, Spanish labels and audios.
     controller.start_game("2", "es", "music")
     assert state.topic == "music"
     assert len(state.cards) == 20
-    assert {c.key for c in state.cards} == {
-        "guitar", "piano", "violin", "drum", "trumpet", "flute",
-        "harp", "accordion", "maracas", "saxophone"}
+    music_pool = {"guitar", "piano", "violin", "drum", "trumpet",
+                  "flute", "harp", "accordion", "maracas",
+                  "saxophone", "cello", "clarinet", "banjo",
+                  "tambourine", "xylophone", "harmonica",
+                  "microphone", "headphones", "speaker", "marimba"}
+    music_keys = {c.key for c in state.cards}
+    assert len(music_keys) == 10 and music_keys <= music_pool
+    for key in music_keys:
+        assert sum(1 for c in state.cards if c.key == key) == 2
     assert all(c.audio_src.startswith("audio/es/music/")
                for c in state.cards)
     labels = {c.label for c in state.cards}
-    assert "Guitarra" in labels and "Saxofón" in labels
+    assert labels <= {"Guitarra", "Piano", "Violín", "Tambor",
+                      "Trompeta", "Flauta", "Arpa", "Acordeón",
+                      "Maracas", "Saxofón", "Violonchelo",
+                      "Clarinete", "Banjo", "Pandereta", "Xilófono",
+                      "Armónica", "Micrófono", "Auriculares",
+                      "Altavoz", "Marimba"}
     # Phrases deals full-sentence labels in the chosen language
     controller.start_game("1", "fr", "phrases")
     assert state.topic == "phrases"
@@ -675,6 +688,34 @@ def test_animals_pool_draws_vary_between_games():
     for key in drawn:
         assert sum(1 for c in state.cards if c.key == key) == 2
     assert all(c.audio_src.startswith("audio/es/school/")
+               for c in state.cards)
+    # Weather pool also grew to 20: 10 distinct pairs drawn.
+    controller.start_game("1", "fr", "weather")
+    weather_pool = {"rainbow", "storm", "lightning", "cloud",
+                    "wind", "fog", "hail", "frost", "sunrise",
+                    "umbrella", "sunset", "thunder", "snowflake",
+                    "puddle", "blizzard", "drizzle", "thermometer",
+                    "icicle", "aurora", "tornado"}
+    drawn = {c.key for c in state.cards}
+    assert len(state.cards) == 20
+    assert len(drawn) == 10 and drawn <= weather_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/fr/weather/")
+               for c in state.cards)
+    # Music pool also grew to 20: 10 distinct pairs drawn.
+    controller.start_game("1", "en", "music")
+    music_pool = {"guitar", "piano", "violin", "drum", "trumpet",
+                  "flute", "harp", "accordion", "maracas",
+                  "saxophone", "cello", "clarinet", "banjo",
+                  "tambourine", "xylophone", "harmonica",
+                  "microphone", "headphones", "speaker", "marimba"}
+    drawn = {c.key for c in state.cards}
+    assert len(state.cards) == 20
+    assert len(drawn) == 10 and drawn <= music_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/music/")
                for c in state.cards)
 
 
