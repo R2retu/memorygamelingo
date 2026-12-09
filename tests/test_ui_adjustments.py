@@ -448,9 +448,10 @@ def test_all_topic_assets_resolve():
                                         "school", "weather", "music",
                                         "phrases", "restaurant", "verbs"]
     for topic, data in TOPICS.items():
-        # Animals, Fruits and Vehicles pools grew to 20
-        # (2026-12-09); the rest hold 10.
-        expected = 20 if topic in ("animals", "fruits", "vehicles") else 10
+        # Animals, Fruits, Vehicles, Nature and Food pools grew
+        # to 20 (2026-12-09); the rest hold 10. Total: 170 items.
+        expected = 20 if topic in ("animals", "fruits", "vehicles",
+                                   "nature", "food") else 10
         assert len(data["items"]) == expected
         for language in ("en", "es", "fr"):
             items = service.get_items(topic, language=language)
@@ -615,11 +616,30 @@ def test_animals_pool_draws_vary_between_games():
     assert len(drawn) == 10 and drawn <= fruit_pool
     for key in drawn:
         assert sum(1 for c in state.cards if c.key == key) == 2
-    # A 10-item topic still deals its whole pool every time.
+    # Nature pool also grew to 20: 10 distinct pairs drawn.
     controller.start_game("1", "en", "nature")
-    assert {c.key for c in state.cards} == {
-        "beach", "waterfall", "volcano", "island", "flower", "sun",
-        "moon", "rain", "snow", "tree"}
+    nature_pool = {"beach", "waterfall", "volcano", "island", "flower",
+                   "sun", "moon", "rain", "snow", "tree", "desert",
+                   "cave", "star", "leaf", "mountain", "river",
+                   "forest", "glacier", "meadow", "cliff"}
+    drawn = {c.key for c in state.cards}
+    assert len(state.cards) == 20
+    assert len(drawn) == 10 and drawn <= nature_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    # Food pool also grew to 20: 10 distinct pairs drawn.
+    controller.start_game("1", "es", "food")
+    food_pool = {"bread", "cheese", "egg", "cake", "pizza", "soup",
+                 "rice", "salad", "chicken", "fish", "pasta",
+                 "hamburger", "sandwich", "icecream", "chocolate",
+                 "honey", "butter", "yogurt", "pancake", "sausage"}
+    drawn = {c.key for c in state.cards}
+    assert len(state.cards) == 20
+    assert len(drawn) == 10 and drawn <= food_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/es/food/")
+               for c in state.cards)
 
 
 if __name__ == "__main__":
