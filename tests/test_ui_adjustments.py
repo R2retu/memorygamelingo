@@ -100,6 +100,33 @@ def test_home_topic_selector_pills():
     assert home._topic_pills["animals"][0].bgcolor == ft.Colors.GREY_800
 
 
+def test_home_topic_arrows_beside_selector():
+    # Arrow buttons at both sides of the topic row (Arturo,
+    # 2026-12-08: "flechitas para lado y lado"): tapping one
+    # scrolls the row by about two pills; swiping still works.
+    import asyncio
+
+    home = make_home()
+    selector = home._topic_selector
+    assert selector.controls[0] is home._topic_arrow_left
+    assert selector.controls[1] is home._topic_row
+    assert selector.controls[2] is home._topic_arrow_right
+    assert home._topic_arrow_left.icon == ft.Icons.CHEVRON_LEFT
+    assert home._topic_arrow_right.icon == ft.Icons.CHEVRON_RIGHT
+    assert home._topic_arrow_left.width >= 32
+    assert home._topic_arrow_right.width >= 32
+    # Arrows + row keep the selector's old 330px total width
+    assert (home._topic_arrow_left.width + home._topic_row.width
+            + home._topic_arrow_right.width + 2 * selector.spacing) == 330
+    # Tapping an arrow must not crash headless (row not mounted);
+    # on device it awaits scroll_to(delta=+/-188).
+    asyncio.run(home._topic_arrow_left.on_click(None))
+    asyncio.run(home._topic_arrow_right.on_click(None))
+    # The selector (arrows + row) sits in the page column
+    column = home.controls[0].content
+    assert home._topic_selector in column.controls
+
+
 def test_home_no_rincon_line():
     texts = visible_texts(make_home())
     assert not any("Rincón" in t or "Rincon" in t for t in texts), texts
@@ -359,10 +386,10 @@ def test_home_figures_follow_selected_topic():
         srcs = [img.src for img in home._animal_images]
         assert len(set(srcs)) == 6, srcs
         assert all(s.startswith(f"imagesp/{topic}/") for s in srcs), srcs
-    # Rows sit between the topic row and the Start button
+    # Rows sit between the topic selector and the Start button
     column = home.controls[0].content
     items = column.controls
-    topic_idx = items.index(home._topic_row)
+    topic_idx = items.index(home._topic_selector)
     start_idx = items.index(home._start_btn)
     for row in home._animal_rows:
         assert topic_idx < items.index(row) < start_idx

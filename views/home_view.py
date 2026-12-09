@@ -132,16 +132,54 @@ class HomeView(ft.View):
         )
         self._diff_row = diff_row
         # Topic selector: horizontally scrollable row (Arturo,
-        # 2026-12-08: "que los topics se deslicen"). Six pills at
-        # 86px + spacing overflow the 330px row, so the next pill
-        # peeks cut off at the right edge as a scroll hint; swipe
-        # sideways to reach Nature / Food / Home.
+        # 2026-12-08: "que los topics se deslicen"). Pills are 86px
+        # + 8 spacing; the 262px row shows two full pills and the
+        # third peeking cut off at the right edge as a scroll hint.
         topic_row = ft.Row(
             [box for box, _ in self._topic_pills.values()],
             alignment=ft.MainAxisAlignment.START, spacing=8,
-            scroll=ft.ScrollMode.AUTO, width=330,
+            scroll=ft.ScrollMode.AUTO, width=262,
         )
         self._topic_row = topic_row
+
+        # Arrow buttons at both sides of the topic row (Arturo,
+        # 2026-12-08: "flechitas para lado y lado") so the topics
+        # can also be slid by tapping, not only by swiping. Each
+        # tap scrolls about two pills (2 x 94px). scroll_to is a
+        # coroutine in Flet 0.80.5, hence the async handlers (same
+        # pattern as the store link in results_view).
+        def scroll_topics(delta):
+            async def _scroll(_):
+                try:
+                    await topic_row.scroll_to(delta=delta, duration=300)
+                except Exception:
+                    pass
+            return _scroll
+
+        self._topic_arrow_left = ft.IconButton(
+            icon=ft.Icons.CHEVRON_LEFT,
+            icon_color=Theme.GOLD,
+            icon_size=28,
+            width=32,
+            height=36,
+            tooltip="Previous topics",
+            on_click=scroll_topics(-188),
+        )
+        self._topic_arrow_right = ft.IconButton(
+            icon=ft.Icons.CHEVRON_RIGHT,
+            icon_color=Theme.GOLD,
+            icon_size=28,
+            width=32,
+            height=36,
+            tooltip="More topics",
+            on_click=scroll_topics(188),
+        )
+        # Arrows + row keep the selector's old 330px total width
+        # (32 + 2 + 262 + 2 + 32), so the page layout is unchanged.
+        self._topic_selector = ft.Row(
+            [self._topic_arrow_left, topic_row, self._topic_arrow_right],
+            alignment=ft.MainAxisAlignment.CENTER, spacing=2,
+        )
 
         # --------- decorative figures (Arturo, 2026-12-08) ----------
         # Two rows of three figures between the topic selector and
@@ -273,11 +311,12 @@ class HomeView(ft.View):
                         ft.Container(height=4),
                         diff_row,
 
-                        # Topic selector (6 topics, scrollable row)
+                        # Topic selector (9 topics, scrollable row
+                        # with arrow buttons at both sides)
                         ft.Container(height=8),
                         topic_title,
                         ft.Container(height=4),
-                        topic_row,
+                        self._topic_selector,
 
                         # Decorative figures of the chosen topic:
                         # two rows of three, between Topic and Start
