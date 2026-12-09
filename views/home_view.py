@@ -5,7 +5,7 @@ import flet as ft
 from shared.language import LANGUAGES, TOPICS, image_path_for
 from shared.theme import Theme
 
-# Decorative figures per topic (6 of the topic's 10, picked at
+# Decorative figures per topic (6 of the topic's pool, picked at
 # random each time page 1 is shown or the topic changes).
 TOPIC_IMAGES = {
     topic: [(key, image_path_for(topic, key)) for key in data["items"]]

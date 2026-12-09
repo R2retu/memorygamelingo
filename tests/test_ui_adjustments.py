@@ -157,6 +157,11 @@ ANIMAL_SRCS = {
     "imagesp/eagle.jpg", "imagesp/hummingbird.jpg",
     "imagesp/leopard.jpg", "imagesp/panda.jpg", "imagesp/parrot.jpg",
     "imagesp/rabbit.jpg", "imagesp/turtles.jpg",
+    # Second group (2026-12-09): pool of 20, 10 pairs drawn.
+    "imagesp/dog.jpg", "imagesp/horse.jpg", "imagesp/elephant.jpg",
+    "imagesp/lion.jpg", "imagesp/monkey.jpg", "imagesp/frog.jpg",
+    "imagesp/bear.jpg", "imagesp/fox.jpg", "imagesp/owl.jpg",
+    "imagesp/penguin.jpg",
 }
 
 
@@ -431,10 +436,12 @@ def test_all_topic_assets_resolve():
                                         "school", "weather", "music",
                                         "phrases", "restaurant", "verbs"]
     for topic, data in TOPICS.items():
-        assert len(data["items"]) == 10
+        # Animals pool grew to 20 (2026-12-09); the rest hold 10.
+        expected = 20 if topic == "animals" else 10
+        assert len(data["items"]) == expected
         for language in ("en", "es", "fr"):
             items = service.get_items(topic, language=language)
-            assert len(items) == 10
+            assert len(items) == expected
             assert {it.key for it in items} == set(data["items"])
             for it in items:
                 assert it.label, (topic, it.key, language)
@@ -534,12 +541,52 @@ def test_start_game_uses_selected_topic():
     labels = {c.label for c in state.cards}
     assert "manger : je mange, il mange" in labels
     assert "lire : je lis, il lit" in labels
-    # Animals still the default topic
+    # Animals still the default topic; its pool is 20, so a game
+    # draws 10 distinct pairs from it.
     controller.start_game("2", "en")
     assert state.topic == "animals"
+    assert len(state.cards) == 20
+    pool = {"cat", "dolphin", "duck", "eagle", "hummingbird",
+            "leopard", "panda", "parrot", "rabbit", "turtles",
+            "dog", "horse", "elephant", "lion", "monkey", "frog",
+            "bear", "fox", "owl", "penguin"}
+    drawn = {c.key for c in state.cards}
+    assert len(drawn) == 10 and drawn <= pool
+
+
+def test_animals_pool_draws_vary_between_games():
+    # The draw is random: with fixed seeds, two games deal
+    # different sets of 10 pairs from the 20-animal pool.
+    import random as _random
+
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+
+    state = GameState()
+    controller = GameController(
+        state=state,
+        asset_service=LocalAssetService(),
+        audio_service=SimpleNamespace(),
+        robokob=RobokobController(),
+        navigate=lambda path: None,
+    )
+    draws = []
+    for seed in (1, 2):
+        _random.seed(seed)
+        controller.start_game("1", "en", "animals")
+        assert len(state.cards) == 20
+        keys = {c.key for c in state.cards}
+        assert len(keys) == 10
+        for key in keys:
+            assert sum(1 for c in state.cards if c.key == key) == 2
+        draws.append(keys)
+    assert draws[0] != draws[1]
+    # A 10-item topic still deals its whole pool every time.
+    controller.start_game("1", "en", "fruits")
     assert {c.key for c in state.cards} == {
-        "cat", "dolphin", "duck", "eagle", "hummingbird", "leopard",
-        "panda", "parrot", "rabbit", "turtles"}
+        "apple", "banana", "orange", "grapes", "strawberry",
+        "pineapple", "watermelon", "lemon", "pear", "mango"}
 
 
 if __name__ == "__main__":

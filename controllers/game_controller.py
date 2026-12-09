@@ -1,5 +1,6 @@
 from __future__ import annotations
 import asyncio
+import random
 from typing import Callable, Optional
 
 from models.deck import Deck
@@ -38,6 +39,11 @@ class GameController:
         self.robokob.reset()
 
         items = self.assets.get_items(self.state.topic, language=self.state.language)
+        # Topics hold a pool of items (Animals: 20 since 2026-12-09);
+        # each game draws 10 pairs at random. A pool of exactly 10
+        # deals all of them, as before.
+        if len(items) > 10:
+            items = random.sample(items, 10)
         self.state.deck = Deck.build_from_items(items)
 
         for c in self.state.cards:
