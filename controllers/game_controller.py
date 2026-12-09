@@ -28,7 +28,8 @@ class GameController:
 
         self._task: Optional[asyncio.Task] = None
 
-    def start_game(self, difficulty: str, language: str = "en", topic: str = "animals"):
+    def start_game(self, difficulty: str, language: str = "en", topic: str = "animals",
+                   item_keys: Optional[list] = None):
         self.state.difficulty = str(difficulty)
         self.state.language = str(language)
         self.state.topic = str(topic)
@@ -39,11 +40,20 @@ class GameController:
         self.robokob.reset()
 
         items = self.assets.get_items(self.state.topic, language=self.state.language)
-        # Topics hold a pool of items (Animals: 20 since 2026-12-09);
-        # each game draws 10 pairs at random. A pool of exactly 10
-        # deals all of them, as before.
-        if len(items) > 10:
+        if item_keys:
+            # "Same cards": redeal exactly the pairs of the game
+            # that just ended (positions reshuffle in the deck).
+            by_key = {it.key: it for it in items}
+            chosen = [by_key[k] for k in item_keys if k in by_key]
+            if len(chosen) == 10:
+                items = chosen
+            elif len(items) > 10:
+                items = random.sample(items, 10)
+        elif len(items) > 10:
+            # Topics hold a pool of 20 items; each game draws 10
+            # pairs at random. A pool of exactly 10 deals all.
             items = random.sample(items, 10)
+        self.state.last_item_keys = [it.key for it in items]
         self.state.deck = Deck.build_from_items(items)
 
         for c in self.state.cards:
@@ -51,6 +61,16 @@ class GameController:
             c.is_matched = False
 
         self.state.notify()
+
+    def play_again(self, same_cards: bool):
+        """Immediate rematch: same topic/language/difficulty.
+
+        same_cards=True redeals the 10 pairs of the finished game;
+        False draws a new mix from the topic pool.
+        """
+        keys = list(self.state.last_item_keys) if same_cards else None
+        self.start_game(self.state.difficulty, self.state.language,
+                        self.state.topic, item_keys=keys)
 
     def reset_game(self):
         self.start_game(self.state.difficulty, self.state.language, self.state.topic)

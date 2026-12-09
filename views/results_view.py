@@ -9,7 +9,8 @@ LEVEL_LABELS = {"1": "Easy", "2": "Medium", "3": "Hard"}
 
 
 class ResultsView(ft.View):
-    def __init__(self, state, on_play_again):
+    def __init__(self, state, on_play_again=None, on_same_cards=None,
+                 on_new_mix=None, on_home=None):
         # Scroll AUTO is only a safety net on very short screens; the
         # compact layout below is meant to fit without scrolling so
         # the storefront button is always visible.
@@ -17,6 +18,12 @@ class ResultsView(ft.View):
 
         self.state = state
         self._on_play_again = on_play_again
+        # "Same cards or new mix?" (Arturo, 2026-12-09): Play again
+        # asks first; Home returns to page 1 without playing.
+        # Fallbacks keep the old single-callback contract working.
+        self._on_same_cards = on_same_cards or on_play_again
+        self._on_new_mix = on_new_mix or on_play_again
+        self._on_home = on_home or on_play_again
 
         # Determine the winner
         if self.state.human_score > self.state.robokob_score:
@@ -61,13 +68,56 @@ class ResultsView(ft.View):
 
         play_again_btn = ft.ElevatedButton(
             "Play again",
-            on_click=lambda _: self._on_play_again(),
+            on_click=lambda _: self._ask_same_or_new(),
             bgcolor=ft.Colors.BLUE,
             color=ft.Colors.WHITE,
             width=260,
             height=42,
         )
         self._play_again_btn = play_again_btn
+
+        # Question shown in place of Play again when tapped.
+        self._ask_text = ft.Text(
+            "Same cards or new mix?",
+            size=16,
+            color=ft.Colors.WHITE,
+            weight=ft.FontWeight.BOLD,
+            text_align=ft.TextAlign.CENTER,
+        )
+        self._same_cards_btn = ft.ElevatedButton(
+            "Same cards",
+            on_click=lambda _: self._on_same_cards(),
+            bgcolor=ft.Colors.BLUE,
+            color=ft.Colors.WHITE,
+            width=140,
+            height=42,
+        )
+        self._new_mix_btn = ft.ElevatedButton(
+            "New mix",
+            on_click=lambda _: self._on_new_mix(),
+            bgcolor=ft.Colors.GREEN_700,
+            color=ft.Colors.WHITE,
+            width=140,
+            height=42,
+        )
+        self._home_btn = ft.TextButton(
+            "Home",
+            on_click=lambda _: self._on_home(),
+        )
+        self._ask_area = ft.Column(
+            [
+                self._ask_text,
+                ft.Container(height=8),
+                ft.Row(
+                    [self._same_cards_btn, self._new_mix_btn],
+                    alignment=ft.MainAxisAlignment.CENTER,
+                    spacing=10,
+                ),
+                self._home_btn,
+            ],
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=0,
+        )
 
         # ---- Creator store block (always visible) ----
         # The old "Save with email" / "Not now" step was removed on
@@ -198,9 +248,8 @@ class ResultsView(ft.View):
         # without scrolling and the storefront button stays visible.
         # (Column spacing is 0 on purpose: the vertical rhythm comes
         # only from the explicit Container spacers below.)
-        self.controls = [
-            ft.SafeArea(
-                ft.Column(
+        self._after_play_spacer = ft.Container(height=24)
+        self._column = ft.Column(
                     [
                         ft.Container(height=12),
                         title_txt,
@@ -213,7 +262,7 @@ class ResultsView(ft.View):
                         ft.Container(height=14),
                         play_again_btn,
                         # Air after Play again (Arturo, 2026-12-08)
-                        ft.Container(height=24),
+                        self._after_play_spacer,
                         self._store_area,
                         # Air after the storefront button
                         ft.Container(height=24),
@@ -232,5 +281,20 @@ class ResultsView(ft.View):
                     spacing=0,
                     expand=True,
                 )
-            )
-        ]
+        self.controls = [ft.SafeArea(self._column)]
+
+    def _ask_same_or_new(self):
+        """Play again tapped: swap the button for the question.
+
+        The ask block is taller than the button, so the spacer
+        below it shrinks to keep the screen fitting without
+        scrolling (store block and EXIT stay visible).
+        """
+        items = self._column.controls
+        if self._play_again_btn in items:
+            items[items.index(self._play_again_btn)] = self._ask_area
+            self._after_play_spacer.height = 8
+            try:
+                self.update()
+            except Exception:
+                pass

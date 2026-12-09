@@ -827,6 +827,70 @@ def test_animals_pool_draws_vary_between_games():
                for c in state.cards)
 
 
+def test_play_again_asks_same_cards_or_new_mix():
+    calls = []
+    state = GameState()
+    state.human_score = 6
+    state.robokob_score = 4
+    view = ResultsView(
+        state=state,
+        on_same_cards=lambda: calls.append("same"),
+        on_new_mix=lambda: calls.append("new"),
+        on_home=lambda: calls.append("home"),
+    )
+    assert "Play again" in visible_texts(view)
+    assert "Same cards or new mix?" not in visible_texts(view)
+    # Tapping Play again swaps it for the question (store + EXIT stay)
+    view._play_again_btn.on_click(None)
+    texts = visible_texts(view)
+    assert "Same cards or new mix?" in texts
+    assert "Same cards" in texts and "New mix" in texts
+    assert "Home" in texts
+    assert "Shop my Walmart storefront" in texts
+    assert "EXIT" in texts
+    view._same_cards_btn.on_click(None)
+    view._new_mix_btn.on_click(None)
+    view._home_btn.on_click(None)
+    assert calls == ["same", "new", "home"]
+
+
+def test_replay_same_cards_keeps_pairs_new_mix_redraws():
+    import random as _random
+
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+
+    state = GameState()
+    controller = GameController(
+        state=state,
+        asset_service=LocalAssetService(),
+        audio_service=SimpleNamespace(),
+        robokob=RobokobController(),
+        navigate=lambda path: None,
+    )
+    _random.seed(7)
+    controller.start_game("2", "es", "animals")
+    first = {c.key for c in state.cards}
+    assert len(first) == 10
+    assert set(state.last_item_keys) == first
+    state.human_score = 5
+    # Same cards: identical 10 pairs, scores reset, same settings
+    controller.play_again(same_cards=True)
+    assert {c.key for c in state.cards} == first
+    assert len(state.cards) == 20
+    assert state.human_score == 0 and state.robokob_score == 0
+    assert (state.difficulty, state.language, state.topic) == ("2", "es", "animals")
+    assert all(not c.is_matched and not c.is_face_up for c in state.cards)
+    # New mix: fresh draw from the pool (seeded to differ)
+    _random.seed(99)
+    controller.play_again(same_cards=False)
+    redrawn = {c.key for c in state.cards}
+    assert len(redrawn) == 10
+    assert redrawn != first
+    assert set(state.last_item_keys) == redrawn
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]

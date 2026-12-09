@@ -63,9 +63,13 @@ def main(page: ft.Page):
             page.views.append(
                 ResultsView(
                     state=state,
-                    # "Play again" goes back to home so the player
-                    # picks language / difficulty again.
-                    on_play_again=lambda: page.go("/"),
+                    # "Play again" asks "Same cards or new mix?":
+                    # both start an immediate rematch (same topic,
+                    # language and difficulty); Home returns to
+                    # page 1 to pick again.
+                    on_same_cards=lambda: (controller.play_again(same_cards=True), page.go("/game")),
+                    on_new_mix=lambda: (controller.play_again(same_cards=False), page.go("/game")),
+                    on_home=lambda: page.go("/"),
                 )
             )
 

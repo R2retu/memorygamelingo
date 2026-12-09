@@ -21,6 +21,9 @@ class GameState:
     human_score: int = 0
     robokob_score: int = 0
     flipped_ids: List[int] = field(default_factory=list)
+    # Item keys dealt in the current/last game, so results can
+    # offer "Same cards" (replay the same 10 pairs) vs "New mix".
+    last_item_keys: List[str] = field(default_factory=list)
 
     # observers (views subscribe)
     _listeners: List[Callable[[], None]] = field(default_factory=list, repr=False)
