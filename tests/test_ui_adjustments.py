@@ -385,6 +385,12 @@ FRUIT_SRCS = {
     "imagesp/fruits/strawberry.jpg", "imagesp/fruits/pineapple.jpg",
     "imagesp/fruits/watermelon.jpg", "imagesp/fruits/lemon.jpg",
     "imagesp/fruits/pear.jpg", "imagesp/fruits/mango.jpg",
+    # Second group (2026-12-09): pool of 20, 10 pairs drawn.
+    "imagesp/fruits/peach.jpg", "imagesp/fruits/cherry.jpg",
+    "imagesp/fruits/kiwi.jpg", "imagesp/fruits/plum.jpg",
+    "imagesp/fruits/coconut.jpg", "imagesp/fruits/avocado.jpg",
+    "imagesp/fruits/blueberry.jpg", "imagesp/fruits/raspberry.jpg",
+    "imagesp/fruits/fig.jpg", "imagesp/fruits/melon.jpg",
 }
 VEHICLE_SRCS = {
     "imagesp/vehicles/car.jpg", "imagesp/vehicles/bus.jpg",
@@ -392,6 +398,12 @@ VEHICLE_SRCS = {
     "imagesp/vehicles/boat.jpg", "imagesp/vehicles/bicycle.jpg",
     "imagesp/vehicles/motorcycle.jpg", "imagesp/vehicles/truck.jpg",
     "imagesp/vehicles/helicopter.jpg", "imagesp/vehicles/rocket.jpg",
+    # Second group (2026-12-09): pool of 20, 10 pairs drawn.
+    "imagesp/vehicles/taxi.jpg", "imagesp/vehicles/ambulance.jpg",
+    "imagesp/vehicles/firetruck.jpg", "imagesp/vehicles/policecar.jpg",
+    "imagesp/vehicles/tractor.jpg", "imagesp/vehicles/scooter.jpg",
+    "imagesp/vehicles/metro.jpg", "imagesp/vehicles/balloon.jpg",
+    "imagesp/vehicles/tram.jpg", "imagesp/vehicles/submarine.jpg",
 }
 
 
@@ -436,8 +448,9 @@ def test_all_topic_assets_resolve():
                                         "school", "weather", "music",
                                         "phrases", "restaurant", "verbs"]
     for topic, data in TOPICS.items():
-        # Animals pool grew to 20 (2026-12-09); the rest hold 10.
-        expected = 20 if topic == "animals" else 10
+        # Animals, Fruits and Vehicles pools grew to 20
+        # (2026-12-09); the rest hold 10.
+        expected = 20 if topic in ("animals", "fruits", "vehicles") else 10
         assert len(data["items"]) == expected
         for language in ("en", "es", "fr"):
             items = service.get_items(topic, language=language)
@@ -466,17 +479,26 @@ def test_start_game_uses_selected_topic():
     controller.start_game("1", "es", "vehicles")
     assert state.topic == "vehicles"
     assert len(state.cards) == 20
+    # Pool of 20 (2026-12-09): 10 distinct pairs drawn at random.
     keys = {c.key for c in state.cards}
-    assert keys == {"car", "bus", "train", "airplane", "boat",
+    vehicle_pool = {"car", "bus", "train", "airplane", "boat",
                     "bicycle", "motorcycle", "truck", "helicopter",
-                    "rocket"}
+                    "rocket", "taxi", "ambulance", "firetruck",
+                    "policecar", "tractor", "scooter", "metro",
+                    "balloon", "tram", "submarine"}
+    assert len(keys) == 10 and keys <= vehicle_pool
     # Each key exactly twice (10 pairs), Spanish labels and audios
     for key in keys:
         assert sum(1 for c in state.cards if c.key == key) == 2
     assert all(c.audio_src.startswith("audio/es/vehicles/")
                for c in state.cards)
     labels = {c.label for c in state.cards}
-    assert "Cohete" in labels and "Bicicleta" in labels
+    assert labels <= {"Carro", "Autobús", "Tren", "Avión", "Barco",
+                      "Bicicleta", "Moto", "Camión", "Helicóptero",
+                      "Cohete", "Taxi", "Ambulancia",
+                      "Camión de bomberos", "Carro de policía",
+                      "Tractor", "Patineta", "Metro",
+                      "Globo aerostático", "Tranvía", "Submarino"}
     # A new topic (Home, in French) also deals its own 10 pairs
     controller.start_game("3", "fr", "home")
     assert state.topic == "home"
@@ -582,11 +604,22 @@ def test_animals_pool_draws_vary_between_games():
             assert sum(1 for c in state.cards if c.key == key) == 2
         draws.append(keys)
     assert draws[0] != draws[1]
-    # A 10-item topic still deals its whole pool every time.
+    # Fruits pool also grew to 20: 10 distinct pairs drawn.
     controller.start_game("1", "en", "fruits")
+    fruit_pool = {"apple", "banana", "orange", "grapes", "strawberry",
+                  "pineapple", "watermelon", "lemon", "pear", "mango",
+                  "peach", "cherry", "kiwi", "plum", "coconut",
+                  "avocado", "blueberry", "raspberry", "fig", "melon"}
+    drawn = {c.key for c in state.cards}
+    assert len(state.cards) == 20
+    assert len(drawn) == 10 and drawn <= fruit_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    # A 10-item topic still deals its whole pool every time.
+    controller.start_game("1", "en", "nature")
     assert {c.key for c in state.cards} == {
-        "apple", "banana", "orange", "grapes", "strawberry",
-        "pineapple", "watermelon", "lemon", "pear", "mango"}
+        "beach", "waterfall", "volcano", "island", "flower", "sun",
+        "moon", "rain", "snow", "tree"}
 
 
 if __name__ == "__main__":
