@@ -448,13 +448,9 @@ def test_all_topic_assets_resolve():
                                         "school", "weather", "music",
                                         "phrases", "restaurant", "verbs"]
     for topic, data in TOPICS.items():
-        # Animals, Fruits, Vehicles, Nature, Food, Home, School,
-        # Weather, Music, Phrases and Restaurant pools grew to 20
-        # (2026-12-09); Verbs holds 10. Total: 230 items.
-        expected = 20 if topic in ("animals", "fruits", "vehicles",
-                                   "nature", "food", "home",
-                                   "school", "weather", "music",
-                                   "phrases", "restaurant") else 10
+        # All 12 topic pools grew to 20 (2026-12-09).
+        # Total: 240 items.
+        expected = 20
         assert len(data["items"]) == expected
         for language in ("en", "es", "fr"):
             items = service.get_items(topic, language=language)
@@ -625,20 +621,41 @@ def test_start_game_uses_selected_topic():
         "Un poco más de sal, por favor.",
         "Estamos listos para ordenar.",
         "Gracias, todo estuvo excelente."}
-    # Verbs deals conjugation labels in the chosen language
+    # Verbs deals conjugation labels in the chosen language; its
+    # pool grew to 20 (2026-12-09), so a game draws 10 distinct
+    # pairs from it.
     controller.start_game("1", "fr", "verbs")
     assert state.topic == "verbs"
     assert len(state.cards) == 20
-    assert {c.key for c in state.cards} == {
-        "eat", "drink", "run", "dance", "sleep", "cook", "work",
-        "speak", "swim", "read"}
-    for key in {c.key for c in state.cards}:
+    verbs_pool = {"eat", "drink", "run", "dance", "sleep", "cook",
+                  "work", "speak", "swim", "read", "open", "close",
+                  "buy", "sell", "teach", "learn", "help", "wait",
+                  "listen", "watch"}
+    drawn = {c.key for c in state.cards}
+    assert len(drawn) == 10 and drawn <= verbs_pool
+    for key in drawn:
         assert sum(1 for c in state.cards if c.key == key) == 2
     assert all(c.audio_src.startswith("audio/fr/verbs/")
                for c in state.cards)
+    fr_labels = {
+        "manger : je mange, il mange", "boire : je bois, il boit",
+        "courir : je cours, il court", "danser : je danse, il danse",
+        "dormir : je dors, il dort",
+        "cuisiner : je cuisine, il cuisine",
+        "travailler : je travaille, il travaille",
+        "parler : je parle, il parle", "nager : je nage, il nage",
+        "lire : je lis, il lit", "ouvrir : j'ouvre, il ouvre",
+        "fermer : je ferme, il ferme",
+        "acheter : j'achète, il achète",
+        "vendre : je vends, il vend",
+        "enseigner : j'enseigne, il enseigne",
+        "apprendre : j'apprends, il apprend",
+        "aider : j'aide, il aide",
+        "attendre : j'attends, il attend",
+        "écouter : j'écoute, il écoute",
+        "regarder : je regarde, il regarde"}
     labels = {c.label for c in state.cards}
-    assert "manger : je mange, il mange" in labels
-    assert "lire : je lis, il lit" in labels
+    assert len(labels) == 10 and labels <= fr_labels
     # Animals still the default topic; its pool is 20, so a game
     # draws 10 distinct pairs from it.
     controller.start_game("2", "en")
@@ -794,6 +811,19 @@ def test_animals_pool_draws_vary_between_games():
     for key in drawn:
         assert sum(1 for c in state.cards if c.key == key) == 2
     assert all(c.audio_src.startswith("audio/fr/restaurant/")
+               for c in state.cards)
+    # Verbs pool also grew to 20: 10 distinct pairs drawn.
+    controller.start_game("1", "es", "verbs")
+    verbs_pool = {"eat", "drink", "run", "dance", "sleep", "cook",
+                  "work", "speak", "swim", "read", "open", "close",
+                  "buy", "sell", "teach", "learn", "help", "wait",
+                  "listen", "watch"}
+    drawn = {c.key for c in state.cards}
+    assert len(state.cards) == 20
+    assert len(drawn) == 10 and drawn <= verbs_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/es/verbs/")
                for c in state.cards)
 
 
