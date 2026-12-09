@@ -119,7 +119,16 @@ class GameView(ft.View):
         self.grid.height = grid_h
 
         radius = max(10, int(card_size * 0.12))
-        label_size = max(9, int(card_size * 0.11))
+        # Phrases carry a whole sentence under the figure, so they
+        # get a smaller font and a shorter image than the one-word
+        # topics; this leaves room for the sentence to wrap inside
+        # the card without changing the other topics.
+        phrases = getattr(self.state, "topic", "animals") == "phrases"
+        label_size = (
+            max(7, min(9, int(card_size * 0.09)))
+            if phrases
+            else max(9, int(card_size * 0.11))
+        )
         for c in self.card_controls:
             c.width = card_size
             c.height = card_size
@@ -131,9 +140,10 @@ class GameView(ft.View):
                 if isinstance(img, ft.Image):
                     img.fit = ft.BoxFit.CONTAIN
                     img.width = int(card_size * 0.82)
-                    img.height = int(card_size * 0.68)
+                    img.height = int(card_size * (0.55 if phrases else 0.68))
                 if len(col.controls) > 1 and isinstance(col.controls[1], ft.Text):
                     col.controls[1].size = label_size
+                    col.controls[1].width = max(40, card_size - 6)
 
         try:
             self.page_ref.update()
@@ -220,7 +230,7 @@ class GameView(ft.View):
 
             img = ft.Image(src="imagesp/card_back.jpg", fit=ft.BoxFit.CONTAIN, width=88, height=74)
             label = ft.Text("", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD,
-                            text_align=ft.TextAlign.CENTER)
+                            text_align=ft.TextAlign.CENTER, width=104)
             face = ft.Column(
                 [img, label],
                 spacing=2,

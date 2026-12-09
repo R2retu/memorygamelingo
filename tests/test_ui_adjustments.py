@@ -76,15 +76,16 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector (Arturo, 2026-12-08): label + 9 pills in a
+    # Topic selector (Arturo, 2026-12-08): label + 10 pills in a
     # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
     for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
-                  "Home", "School", "Weather", "Music"):
+                  "Home", "School", "Weather", "Music", "Phrases"):
         assert label in texts, texts
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
                                        "nature", "food", "home",
-                                       "school", "weather", "music"]
+                                       "school", "weather", "music",
+                                       "phrases"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -254,6 +255,23 @@ def test_board_footer_kept_and_asterisk_below_it():
     assert view.footer_text.value == "Smart Choices by Olga Lucia"
 
 
+def test_board_phrase_labels_use_small_wrapping_text():
+    from models.deck import Deck
+    from services.asset_service import LocalAssetService
+
+    view, state = make_game()
+    state.topic = "phrases"
+    state.deck = Deck.build_from_items(
+        LocalAssetService().get_items("phrases", language="es"))
+    view.refresh()
+    assert len(view.card_controls) == 20
+    for container in view.card_controls:
+        image, label = container.content.controls
+        assert label.size <= 9
+        assert label.width == container.width - 6
+        assert image.height == int(container.height * 0.55)
+
+
 # ---------------- Results ----------------
 
 def test_results_level_pill():
@@ -381,7 +399,7 @@ def test_home_figures_follow_selected_topic():
     assert len(set(srcs)) == 6, srcs
     assert set(srcs) <= VEHICLE_SRCS, srcs
     for topic in ("nature", "food", "home", "school", "weather",
-                  "music"):
+                  "music", "phrases"):
         home._topic_pills[topic][0].on_click(None)
         srcs = [img.src for img in home._animal_images]
         assert len(set(srcs)) == 6, srcs
@@ -407,7 +425,8 @@ def test_all_topic_assets_resolve():
     service = LocalAssetService()
     assert service.get_categories() == ["animals", "fruits", "vehicles",
                                         "nature", "food", "home",
-                                        "school", "weather", "music"]
+                                        "school", "weather", "music",
+                                        "phrases"]
     for topic, data in TOPICS.items():
         assert len(data["items"]) == 10
         for language in ("en", "es", "fr"):
@@ -470,6 +489,20 @@ def test_start_game_uses_selected_topic():
                for c in state.cards)
     labels = {c.label for c in state.cards}
     assert "Guitarra" in labels and "Saxofón" in labels
+    # Phrases deals full-sentence labels in the chosen language
+    controller.start_game("1", "fr", "phrases")
+    assert state.topic == "phrases"
+    assert len(state.cards) == 20
+    assert {c.key for c in state.cards} == {
+        "lake", "park", "library", "market", "coffee", "soccer",
+        "mountains", "letter", "baby", "song"}
+    for key in {c.key for c in state.cards}:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/fr/phrases/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert "L'été dernier, nous avons nagé dans le lac." in labels
+    assert "Elle chante une belle chanson." in labels
     # Animals still the default topic
     controller.start_game("2", "en")
     assert state.topic == "animals"

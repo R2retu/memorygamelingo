@@ -1,7 +1,8 @@
 """Topic and language data for Memory Game Lingo.
 
 The whole app UI is in English. The player picks a topic (Animals,
-Fruits, Vehicles, Nature, Food, Home, School, Weather, Music), a language to learn and a difficulty on page 1.
+Fruits, Vehicles, Nature, Food, Home, School, Weather, Music,
+Phrases), a language to learn and a difficulty on page 1.
 The topic and language only change the figures on the board and the
 words shown and spoken when a card is flipped.
 
@@ -9,8 +10,8 @@ Asset layout (paths relative to assets/):
 - Animals (original topic): imagesp/<key>.jpg,
   audio/<key>.mp3 (English originals), audio/es/<key>.mp3,
   audio/fr/<key>.mp3.
-- Fruits / Vehicles / Nature / Food / Home / School / Weather / Music
-  (added 2026-12-08): imagesp/<topic>/<key>.jpg,
+- Fruits / Vehicles / Nature / Food / Home / School / Weather / Music /
+  Phrases (added 2026-12-08/09): imagesp/<topic>/<key>.jpg,
   audio/<topic>/<key>.mp3 (English), audio/es/<topic>/<key>.mp3,
   audio/fr/<topic>/<key>.mp3.
 """
@@ -158,6 +159,61 @@ TOPICS = {
             "accordion": {"en": "Accordion", "fr": "Accordéon", "es": "Acordeón"},
             "maracas": {"en": "Maracas", "fr": "Maracas", "es": "Maracas"},
             "saxophone": {"en": "Saxophone", "fr": "Saxophone", "es": "Saxofón"},
+        },
+    },
+    "phrases": {
+        "label": "Phrases",
+        "items": {
+            "lake": {
+                "en": "Last summer we swam in the lake.",
+                "fr": "L'été dernier, nous avons nagé dans le lac.",
+                "es": "El verano pasado nadamos en el lago.",
+            },
+            "park": {
+                "en": "I walk in the park every morning.",
+                "fr": "Je me promène dans le parc chaque matin.",
+                "es": "Camino en el parque cada mañana.",
+            },
+            "library": {
+                "en": "My sister studies at the library.",
+                "fr": "Ma sœur étudie à la bibliothèque.",
+                "es": "Mi hermana estudia en la biblioteca.",
+            },
+            "market": {
+                "en": "I buy fresh fruit at the market.",
+                "fr": "J'achète des fruits frais au marché.",
+                "es": "Compro fruta fresca en el mercado.",
+            },
+            "coffee": {
+                "en": "I drink coffee in the morning.",
+                "fr": "Je bois du café le matin.",
+                "es": "Tomo café en la mañana.",
+            },
+            "soccer": {
+                "en": "We play soccer on Saturdays.",
+                "fr": "Nous jouons au football le samedi.",
+                "es": "Jugamos fútbol los sábados.",
+            },
+            "mountains": {
+                "en": "Tomorrow we will travel to the mountains.",
+                "fr": "Demain, nous irons à la montagne.",
+                "es": "Mañana viajaremos a las montañas.",
+            },
+            "letter": {
+                "en": "She writes a letter to her friend.",
+                "fr": "Elle écrit une lettre à son amie.",
+                "es": "Ella escribe una carta a su amiga.",
+            },
+            "baby": {
+                "en": "The baby laughs with his mother.",
+                "fr": "Le bébé rit avec sa maman.",
+                "es": "El bebé se ríe con su mamá.",
+            },
+            "song": {
+                "en": "She sings a beautiful song.",
+                "fr": "Elle chante une belle chanson.",
+                "es": "Ella canta una canción hermosa.",
+            },
         },
     },
 }
@@ -469,6 +525,36 @@ AUDIO_DURATIONS = {
     "audio/music/saxophone.mp3": 1.85,
     "audio/es/music/saxophone.mp3": 1.82,
     "audio/fr/music/saxophone.mp3": 1.51,
+    "audio/phrases/lake.mp3": 2.57,
+    "audio/es/phrases/lake.mp3": 3.02,
+    "audio/fr/phrases/lake.mp3": 3.10,
+    "audio/phrases/park.mp3": 2.42,
+    "audio/es/phrases/park.mp3": 2.74,
+    "audio/fr/phrases/park.mp3": 2.66,
+    "audio/phrases/library.mp3": 2.71,
+    "audio/es/phrases/library.mp3": 2.76,
+    "audio/fr/phrases/library.mp3": 2.69,
+    "audio/phrases/market.mp3": 2.40,
+    "audio/es/phrases/market.mp3": 2.76,
+    "audio/fr/phrases/market.mp3": 2.35,
+    "audio/phrases/coffee.mp3": 2.21,
+    "audio/es/phrases/coffee.mp3": 2.11,
+    "audio/fr/phrases/coffee.mp3": 2.06,
+    "audio/phrases/soccer.mp3": 2.64,
+    "audio/es/phrases/soccer.mp3": 2.42,
+    "audio/fr/phrases/soccer.mp3": 2.47,
+    "audio/phrases/mountains.mp3": 2.90,
+    "audio/es/phrases/mountains.mp3": 2.90,
+    "audio/fr/phrases/mountains.mp3": 2.57,
+    "audio/phrases/letter.mp3": 2.38,
+    "audio/es/phrases/letter.mp3": 2.88,
+    "audio/fr/phrases/letter.mp3": 2.21,
+    "audio/phrases/baby.mp3": 2.40,
+    "audio/es/phrases/baby.mp3": 2.33,
+    "audio/fr/phrases/baby.mp3": 2.21,
+    "audio/phrases/song.mp3": 2.33,
+    "audio/es/phrases/song.mp3": 2.66,
+    "audio/fr/phrases/song.mp3": 2.04,
 }
 
 
