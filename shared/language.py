@@ -2,7 +2,7 @@
 
 The whole app UI is in English. The player picks a topic (Animals,
 Fruits, Vehicles, Nature, Food, Home, School, Weather, Music,
-Phrases), a language to learn and a difficulty on page 1.
+Phrases, Restaurant), a language to learn and a difficulty on page 1.
 The topic and language only change the figures on the board and the
 words shown and spoken when a card is flipped.
 
@@ -11,7 +11,7 @@ Asset layout (paths relative to assets/):
   audio/<key>.mp3 (English originals), audio/es/<key>.mp3,
   audio/fr/<key>.mp3.
 - Fruits / Vehicles / Nature / Food / Home / School / Weather / Music /
-  Phrases (added 2026-12-08/09): imagesp/<topic>/<key>.jpg,
+  Phrases / Restaurant (added 2026-12-08/09): imagesp/<topic>/<key>.jpg,
   audio/<topic>/<key>.mp3 (English), audio/es/<topic>/<key>.mp3,
   audio/fr/<topic>/<key>.mp3.
 """
@@ -213,6 +213,63 @@ TOPICS = {
                 "en": "She sings a beautiful song.",
                 "fr": "Elle chante une belle chanson.",
                 "es": "Ella canta una canción hermosa.",
+            },
+        },
+    },
+    # Restaurant phrases (Arturo, 2026-12-09): full sentences for
+    # ordering at a restaurant, same label mechanism as Phrases.
+    "restaurant": {
+        "label": "Restaurant",
+        "items": {
+            "menu": {
+                "en": "Can I see the menu, please?",
+                "fr": "Puis-je voir le menu, s'il vous plaît ?",
+                "es": "¿Puedo ver el menú, por favor?",
+            },
+            "table": {
+                "en": "A table for two, please.",
+                "fr": "Une table pour deux, s'il vous plaît.",
+                "es": "Una mesa para dos, por favor.",
+            },
+            "water": {
+                "en": "I would like a glass of water.",
+                "fr": "Je voudrais un verre d'eau.",
+                "es": "Quisiera un vaso de agua.",
+            },
+            "special": {
+                "en": "What is today's special?",
+                "fr": "Quel est le plat du jour ?",
+                "es": "¿Cuál es el plato del día?",
+            },
+            "steak": {
+                "en": "I will have the steak, medium.",
+                "fr": "Je prendrai le steak, à point.",
+                "es": "Quiero el bistec, término medio.",
+            },
+            "spicy": {
+                "en": "Is this dish spicy?",
+                "fr": "Ce plat est-il épicé ?",
+                "es": "¿Este plato es picante?",
+            },
+            "dessert": {
+                "en": "For dessert, I want ice cream.",
+                "fr": "Pour le dessert, je veux une glace.",
+                "es": "De postre quiero helado.",
+            },
+            "bill": {
+                "en": "The bill, please.",
+                "fr": "L'addition, s'il vous plaît.",
+                "es": "La cuenta, por favor.",
+            },
+            "delicious": {
+                "en": "The food is delicious.",
+                "fr": "La nourriture est délicieuse.",
+                "es": "La comida está deliciosa.",
+            },
+            "reservation": {
+                "en": "I have a reservation for tonight.",
+                "fr": "J'ai une réservation pour ce soir.",
+                "es": "Tengo una reservación para esta noche.",
             },
         },
     },
@@ -555,6 +612,36 @@ AUDIO_DURATIONS = {
     "audio/phrases/song.mp3": 2.33,
     "audio/es/phrases/song.mp3": 2.66,
     "audio/fr/phrases/song.mp3": 2.04,
+    "audio/restaurant/menu.mp3": 2.35,
+    "audio/es/restaurant/menu.mp3": 2.47,
+    "audio/fr/restaurant/menu.mp3": 2.45,
+    "audio/restaurant/table.mp3": 2.42,
+    "audio/es/restaurant/table.mp3": 2.71,
+    "audio/fr/restaurant/table.mp3": 2.45,
+    "audio/restaurant/water.mp3": 2.26,
+    "audio/es/restaurant/water.mp3": 2.21,
+    "audio/fr/restaurant/water.mp3": 1.80,
+    "audio/restaurant/special.mp3": 1.73,
+    "audio/es/restaurant/special.mp3": 2.04,
+    "audio/fr/restaurant/special.mp3": 1.94,
+    "audio/restaurant/steak.mp3": 2.45,
+    "audio/es/restaurant/steak.mp3": 2.78,
+    "audio/fr/restaurant/steak.mp3": 2.47,
+    "audio/restaurant/spicy.mp3": 1.75,
+    "audio/es/restaurant/spicy.mp3": 1.94,
+    "audio/fr/restaurant/spicy.mp3": 1.70,
+    "audio/restaurant/dessert.mp3": 2.45,
+    "audio/es/restaurant/dessert.mp3": 1.90,
+    "audio/fr/restaurant/dessert.mp3": 2.81,
+    "audio/restaurant/bill.mp3": 1.44,
+    "audio/es/restaurant/bill.mp3": 2.16,
+    "audio/fr/restaurant/bill.mp3": 2.06,
+    "audio/restaurant/delicious.mp3": 1.85,
+    "audio/es/restaurant/delicious.mp3": 2.18,
+    "audio/fr/restaurant/delicious.mp3": 2.09,
+    "audio/restaurant/reservation.mp3": 2.47,
+    "audio/es/restaurant/reservation.mp3": 3.00,
+    "audio/fr/restaurant/reservation.mp3": 2.54,
 }
 
 
