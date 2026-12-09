@@ -76,14 +76,15 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector (Arturo, 2026-12-08): label + 6 pills in a
+    # Topic selector (Arturo, 2026-12-08): label + 9 pills in a
     # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
     for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
-                  "Home"):
+                  "Home", "School", "Weather", "Music"):
         assert label in texts, texts
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
-                                       "nature", "food", "home"]
+                                       "nature", "food", "home",
+                                       "school", "weather", "music"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -352,7 +353,8 @@ def test_home_figures_follow_selected_topic():
     srcs = [img.src for img in home._animal_images]
     assert len(set(srcs)) == 6, srcs
     assert set(srcs) <= VEHICLE_SRCS, srcs
-    for topic in ("nature", "food", "home"):
+    for topic in ("nature", "food", "home", "school", "weather",
+                  "music"):
         home._topic_pills[topic][0].on_click(None)
         srcs = [img.src for img in home._animal_images]
         assert len(set(srcs)) == 6, srcs
@@ -377,7 +379,8 @@ def test_all_topic_assets_resolve():
     assets = os.path.join(root, "assets")
     service = LocalAssetService()
     assert service.get_categories() == ["animals", "fruits", "vehicles",
-                                        "nature", "food", "home"]
+                                        "nature", "food", "home",
+                                        "school", "weather", "music"]
     for topic, data in TOPICS.items():
         assert len(data["items"]) == 10
         for language in ("en", "es", "fr"):
@@ -429,6 +432,17 @@ def test_start_game_uses_selected_topic():
                for c in state.cards)
     labels = {c.label for c in state.cards}
     assert "Maison" in labels and "Clé" in labels
+    # A newest topic (Music, in Spanish) also deals its own 10 pairs
+    controller.start_game("2", "es", "music")
+    assert state.topic == "music"
+    assert len(state.cards) == 20
+    assert {c.key for c in state.cards} == {
+        "guitar", "piano", "violin", "drum", "trumpet", "flute",
+        "harp", "accordion", "maracas", "saxophone"}
+    assert all(c.audio_src.startswith("audio/es/music/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert "Guitarra" in labels and "Saxofón" in labels
     # Animals still the default topic
     controller.start_game("2", "en")
     assert state.topic == "animals"
