@@ -269,7 +269,7 @@ def test_board_phrase_labels_use_small_wrapping_text():
     for topic in ("phrases", "restaurant", "verbs"):
         state.topic = topic
         state.deck = Deck.build_from_items(
-            LocalAssetService().get_items(topic, language="es"))
+            LocalAssetService().get_items(topic, language="es")[:10])
         view.card_controls = []
         view.refresh()
         assert len(view.card_controls) == 20
@@ -449,12 +449,12 @@ def test_all_topic_assets_resolve():
                                         "phrases", "restaurant", "verbs"]
     for topic, data in TOPICS.items():
         # Animals, Fruits, Vehicles, Nature, Food, Home, School,
-        # Weather and Music pools grew to 20 (2026-12-09); the
-        # rest hold 10. Total: 210 items.
+        # Weather, Music, Phrases and Restaurant pools grew to 20
+        # (2026-12-09); Verbs holds 10. Total: 230 items.
         expected = 20 if topic in ("animals", "fruits", "vehicles",
                                    "nature", "food", "home",
-                                   "school", "weather",
-                                   "music") else 10
+                                   "school", "weather", "music",
+                                   "phrases", "restaurant") else 10
         assert len(data["items"]) == expected
         for language in ("en", "es", "fr"):
             items = service.get_items(topic, language=language)
@@ -547,34 +547,84 @@ def test_start_game_uses_selected_topic():
                       "Clarinete", "Banjo", "Pandereta", "Xilófono",
                       "Armónica", "Micrófono", "Auriculares",
                       "Altavoz", "Marimba"}
-    # Phrases deals full-sentence labels in the chosen language
+    # Phrases pool grew to 20 (2026-12-09): 10 distinct pairs
+    # drawn at random, full-sentence labels in the chosen language.
     controller.start_game("1", "fr", "phrases")
     assert state.topic == "phrases"
     assert len(state.cards) == 20
-    assert {c.key for c in state.cards} == {
-        "lake", "park", "library", "market", "coffee", "soccer",
-        "mountains", "letter", "baby", "song"}
-    for key in {c.key for c in state.cards}:
+    phrases_pool = {"lake", "park", "library", "market", "coffee",
+                    "soccer", "mountains", "letter", "baby", "song",
+                    "flowers", "ball", "call", "farm", "birthday",
+                    "teeth", "paint", "bride", "save", "birds"}
+    phrases_keys = {c.key for c in state.cards}
+    assert len(phrases_keys) == 10 and phrases_keys <= phrases_pool
+    for key in phrases_keys:
         assert sum(1 for c in state.cards if c.key == key) == 2
     assert all(c.audio_src.startswith("audio/fr/phrases/")
                for c in state.cards)
     labels = {c.label for c in state.cards}
-    assert "L'été dernier, nous avons nagé dans le lac." in labels
-    assert "Elle chante une belle chanson." in labels
-    # Restaurant deals full-sentence labels in the chosen language
+    assert len(labels) == 10
+    assert labels <= {
+        "L'été dernier, nous avons nagé dans le lac.",
+        "Je me promène dans le parc chaque matin.",
+        "Ma sœur étudie à la bibliothèque.",
+        "J'achète des fruits frais au marché.",
+        "Je bois du café le matin.",
+        "Nous jouons au football le samedi.",
+        "Demain, nous irons à la montagne.",
+        "Elle écrit une lettre à son amie.",
+        "Le bébé rit avec sa maman.",
+        "Elle chante une belle chanson.",
+        "Nous plantons des fleurs au printemps.",
+        "Les enfants jouent avec un ballon.",
+        "J'appelle ma mère chaque dimanche.",
+        "Le fermier travaille à la ferme.",
+        "Nous célébrons son anniversaire aujourd'hui.",
+        "Je me brosse les dents avant de dormir.",
+        "Elle peint un tableau de la mer.",
+        "La mariée porte une robe blanche.",
+        "J'économise de l'argent chaque mois.",
+        "Les oiseaux chantent le matin."}
+    # Restaurant pool grew to 20 (2026-12-09): 10 distinct pairs
+    # drawn at random, full-sentence labels in the chosen language.
     controller.start_game("2", "es", "restaurant")
     assert state.topic == "restaurant"
     assert len(state.cards) == 20
-    assert {c.key for c in state.cards} == {
-        "menu", "table", "water", "special", "steak", "spicy",
-        "dessert", "bill", "delicious", "reservation"}
-    for key in {c.key for c in state.cards}:
+    restaurant_pool = {"menu", "table", "water", "special", "steak",
+                       "spicy", "dessert", "bill", "delicious",
+                       "reservation", "outside", "recommend",
+                       "allergy", "onions", "wine", "hotplate",
+                       "paycard", "salt", "ready", "thanks"}
+    restaurant_keys = {c.key for c in state.cards}
+    assert len(restaurant_keys) == 10
+    assert restaurant_keys <= restaurant_pool
+    for key in restaurant_keys:
         assert sum(1 for c in state.cards if c.key == key) == 2
     assert all(c.audio_src.startswith("audio/es/restaurant/")
                for c in state.cards)
     labels = {c.label for c in state.cards}
-    assert "¿Puedo ver el menú, por favor?" in labels
-    assert "La cuenta, por favor." in labels
+    assert len(labels) == 10
+    assert labels <= {
+        "¿Puedo ver el menú, por favor?",
+        "Una mesa para dos, por favor.",
+        "Quisiera un vaso de agua.",
+        "¿Cuál es el plato del día?",
+        "Quiero el bistec, término medio.",
+        "¿Este plato es picante?",
+        "De postre quiero helado.",
+        "La cuenta, por favor.",
+        "La comida está deliciosa.",
+        "Tengo una reservación para esta noche.",
+        "Quisiéramos sentarnos afuera.",
+        "¿Qué recomienda usted?",
+        "Soy alérgico al maní.",
+        "Sin cebolla, por favor.",
+        "Una botella de vino tinto, por favor.",
+        "Cuidado, el plato está caliente.",
+        "Pagaré con tarjeta.",
+        "Un poco más de sal, por favor.",
+        "Estamos listos para ordenar.",
+        "Gracias, todo estuvo excelente."}
     # Verbs deals conjugation labels in the chosen language
     controller.start_game("1", "fr", "verbs")
     assert state.topic == "verbs"
@@ -716,6 +766,34 @@ def test_animals_pool_draws_vary_between_games():
     for key in drawn:
         assert sum(1 for c in state.cards if c.key == key) == 2
     assert all(c.audio_src.startswith("audio/music/")
+               for c in state.cards)
+    # Phrases pool also grew to 20: 10 distinct pairs drawn.
+    controller.start_game("1", "en", "phrases")
+    phrases_pool = {"lake", "park", "library", "market", "coffee",
+                    "soccer", "mountains", "letter", "baby", "song",
+                    "flowers", "ball", "call", "farm", "birthday",
+                    "teeth", "paint", "bride", "save", "birds"}
+    drawn = {c.key for c in state.cards}
+    assert len(state.cards) == 20
+    assert len(drawn) == 10 and drawn <= phrases_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/phrases/")
+               for c in state.cards)
+    assert all(c.label.endswith(".") for c in state.cards)
+    # Restaurant pool also grew to 20: 10 distinct pairs drawn.
+    controller.start_game("1", "fr", "restaurant")
+    restaurant_pool = {"menu", "table", "water", "special", "steak",
+                       "spicy", "dessert", "bill", "delicious",
+                       "reservation", "outside", "recommend",
+                       "allergy", "onions", "wine", "hotplate",
+                       "paycard", "salt", "ready", "thanks"}
+    drawn = {c.key for c in state.cards}
+    assert len(state.cards) == 20
+    assert len(drawn) == 10 and drawn <= restaurant_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/fr/restaurant/")
                for c in state.cards)
 
 
