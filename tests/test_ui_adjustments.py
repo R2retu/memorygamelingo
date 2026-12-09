@@ -76,17 +76,17 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector (Arturo, 2026-12-08): label + 11 pills in a
+    # Topic selector (Arturo, 2026-12-08): label + 12 pills in a
     # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
     for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
                   "Home", "School", "Weather", "Music", "Phrases",
-                  "Restaurant"):
+                  "Restaurant", "Verbs"):
         assert label in texts, texts
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
                                        "nature", "food", "home",
                                        "school", "weather", "music",
-                                       "phrases", "restaurant"]
+                                       "phrases", "restaurant", "verbs"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -261,7 +261,7 @@ def test_board_phrase_labels_use_small_wrapping_text():
     from services.asset_service import LocalAssetService
 
     view, state = make_game()
-    for topic in ("phrases", "restaurant"):
+    for topic in ("phrases", "restaurant", "verbs"):
         state.topic = topic
         state.deck = Deck.build_from_items(
             LocalAssetService().get_items(topic, language="es"))
@@ -402,7 +402,7 @@ def test_home_figures_follow_selected_topic():
     assert len(set(srcs)) == 6, srcs
     assert set(srcs) <= VEHICLE_SRCS, srcs
     for topic in ("nature", "food", "home", "school", "weather",
-                  "music", "phrases", "restaurant"):
+                  "music", "phrases", "restaurant", "verbs"):
         home._topic_pills[topic][0].on_click(None)
         srcs = [img.src for img in home._animal_images]
         assert len(set(srcs)) == 6, srcs
@@ -429,7 +429,7 @@ def test_all_topic_assets_resolve():
     assert service.get_categories() == ["animals", "fruits", "vehicles",
                                         "nature", "food", "home",
                                         "school", "weather", "music",
-                                        "phrases", "restaurant"]
+                                        "phrases", "restaurant", "verbs"]
     for topic, data in TOPICS.items():
         assert len(data["items"]) == 10
         for language in ("en", "es", "fr"):
@@ -520,6 +520,20 @@ def test_start_game_uses_selected_topic():
     labels = {c.label for c in state.cards}
     assert "¿Puedo ver el menú, por favor?" in labels
     assert "La cuenta, por favor." in labels
+    # Verbs deals conjugation labels in the chosen language
+    controller.start_game("1", "fr", "verbs")
+    assert state.topic == "verbs"
+    assert len(state.cards) == 20
+    assert {c.key for c in state.cards} == {
+        "eat", "drink", "run", "dance", "sleep", "cook", "work",
+        "speak", "swim", "read"}
+    for key in {c.key for c in state.cards}:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/fr/verbs/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert "manger : je mange, il mange" in labels
+    assert "lire : je lis, il lit" in labels
     # Animals still the default topic
     controller.start_game("2", "en")
     assert state.topic == "animals"

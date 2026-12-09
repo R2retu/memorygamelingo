@@ -2,7 +2,8 @@
 
 The whole app UI is in English. The player picks a topic (Animals,
 Fruits, Vehicles, Nature, Food, Home, School, Weather, Music,
-Phrases, Restaurant), a language to learn and a difficulty on page 1.
+Phrases, Restaurant, Verbs), a language to learn and a difficulty
+on page 1.
 The topic and language only change the figures on the board and the
 words shown and spoken when a card is flipped.
 
@@ -11,7 +12,8 @@ Asset layout (paths relative to assets/):
   audio/<key>.mp3 (English originals), audio/es/<key>.mp3,
   audio/fr/<key>.mp3.
 - Fruits / Vehicles / Nature / Food / Home / School / Weather / Music /
-  Phrases / Restaurant (added 2026-12-08/09): imagesp/<topic>/<key>.jpg,
+  Phrases / Restaurant / Verbs (added 2026-12-08/09):
+  imagesp/<topic>/<key>.jpg,
   audio/<topic>/<key>.mp3 (English), audio/es/<topic>/<key>.mp3,
   audio/fr/<topic>/<key>.mp3.
 """
@@ -270,6 +272,63 @@ TOPICS = {
                 "en": "I have a reservation for tonight.",
                 "fr": "J'ai une réservation pour ce soir.",
                 "es": "Tengo una reservación para esta noche.",
+            },
+        },
+    },
+    # Verbs (Arturo, 2026-12-09): present-tense conjugations,
+    # infinitive plus I/he forms, same label mechanism as Phrases.
+    "verbs": {
+        "label": "Verbs",
+        "items": {
+            "eat": {
+                "en": "to eat: I eat, he eats",
+                "fr": "manger : je mange, il mange",
+                "es": "comer: yo como, él come",
+            },
+            "drink": {
+                "en": "to drink: I drink, he drinks",
+                "fr": "boire : je bois, il boit",
+                "es": "beber: yo bebo, él bebe",
+            },
+            "run": {
+                "en": "to run: I run, he runs",
+                "fr": "courir : je cours, il court",
+                "es": "correr: yo corro, él corre",
+            },
+            "dance": {
+                "en": "to dance: I dance, he dances",
+                "fr": "danser : je danse, il danse",
+                "es": "bailar: yo bailo, él baila",
+            },
+            "sleep": {
+                "en": "to sleep: I sleep, he sleeps",
+                "fr": "dormir : je dors, il dort",
+                "es": "dormir: yo duermo, él duerme",
+            },
+            "cook": {
+                "en": "to cook: I cook, he cooks",
+                "fr": "cuisiner : je cuisine, il cuisine",
+                "es": "cocinar: yo cocino, él cocina",
+            },
+            "work": {
+                "en": "to work: I work, he works",
+                "fr": "travailler : je travaille, il travaille",
+                "es": "trabajar: yo trabajo, él trabaja",
+            },
+            "speak": {
+                "en": "to speak: I speak, he speaks",
+                "fr": "parler : je parle, il parle",
+                "es": "hablar: yo hablo, él habla",
+            },
+            "swim": {
+                "en": "to swim: I swim, he swims",
+                "fr": "nager : je nage, il nage",
+                "es": "nadar: yo nado, él nada",
+            },
+            "read": {
+                "en": "to read: I read, he reads",
+                "fr": "lire : je lis, il lit",
+                "es": "leer: yo leo, él lee",
             },
         },
     },
@@ -642,6 +701,36 @@ AUDIO_DURATIONS = {
     "audio/restaurant/reservation.mp3": 2.47,
     "audio/es/restaurant/reservation.mp3": 3.00,
     "audio/fr/restaurant/reservation.mp3": 2.54,
+    "audio/verbs/eat.mp3": 2.50,
+    "audio/es/verbs/eat.mp3": 2.81,
+    "audio/fr/verbs/eat.mp3": 2.86,
+    "audio/verbs/drink.mp3": 2.81,
+    "audio/es/verbs/drink.mp3": 2.86,
+    "audio/fr/verbs/drink.mp3": 2.66,
+    "audio/verbs/run.mp3": 2.88,
+    "audio/es/verbs/run.mp3": 3.02,
+    "audio/fr/verbs/run.mp3": 2.93,
+    "audio/verbs/dance.mp3": 3.19,
+    "audio/es/verbs/dance.mp3": 3.10,
+    "audio/fr/verbs/dance.mp3": 3.14,
+    "audio/verbs/sleep.mp3": 3.00,
+    "audio/es/verbs/sleep.mp3": 3.05,
+    "audio/fr/verbs/sleep.mp3": 3.00,
+    "audio/verbs/cook.mp3": 2.78,
+    "audio/es/verbs/cook.mp3": 3.38,
+    "audio/fr/verbs/cook.mp3": 3.31,
+    "audio/verbs/work.mp3": 2.76,
+    "audio/es/verbs/work.mp3": 3.36,
+    "audio/fr/verbs/work.mp3": 3.46,
+    "audio/verbs/speak.mp3": 3.00,
+    "audio/es/verbs/speak.mp3": 2.88,
+    "audio/fr/verbs/speak.mp3": 2.81,
+    "audio/verbs/swim.mp3": 3.29,
+    "audio/es/verbs/swim.mp3": 2.93,
+    "audio/fr/verbs/swim.mp3": 2.88,
+    "audio/verbs/read.mp3": 2.83,
+    "audio/es/verbs/read.mp3": 2.90,
+    "audio/fr/verbs/read.mp3": 2.45,
 }
 
 
