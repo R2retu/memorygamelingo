@@ -848,10 +848,16 @@ def test_play_again_asks_same_cards_or_new_mix():
     assert "Home" in texts
     assert "Shop my Walmart storefront" in texts
     assert "EXIT" in texts
+    # Three big buttons, same size, stacked in this exact order
+    # (Arturo, 2026-12-09): Home, Same cards, New mix
+    buttons = [c for c in view._ask_area.controls
+               if isinstance(c, ft.ElevatedButton)]
+    assert [b.content for b in buttons] == ["Home", "Same cards", "New mix"]
+    assert len({(b.width, b.height) for b in buttons}) == 1
+    view._home_btn.on_click(None)
     view._same_cards_btn.on_click(None)
     view._new_mix_btn.on_click(None)
-    view._home_btn.on_click(None)
-    assert calls == ["same", "new", "home"]
+    assert calls == ["home", "same", "new"]
 
 
 def test_replay_same_cards_keeps_pairs_new_mix_redraws():

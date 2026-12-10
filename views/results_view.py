@@ -84,12 +84,24 @@ class ResultsView(ft.View):
             weight=ft.FontWeight.BOLD,
             text_align=ft.TextAlign.CENTER,
         )
+        # Three big buttons, same size, stacked (Arturo,
+        # 2026-12-09): Home first so the player can always return
+        # to page 1 and choose another topic/language/level, then
+        # Same cards and New mix.
+        self._home_btn = ft.ElevatedButton(
+            "Home",
+            on_click=lambda _: self._on_home(),
+            bgcolor=ft.Colors.GREY_700,
+            color=ft.Colors.WHITE,
+            width=260,
+            height=42,
+        )
         self._same_cards_btn = ft.ElevatedButton(
             "Same cards",
             on_click=lambda _: self._on_same_cards(),
             bgcolor=ft.Colors.BLUE,
             color=ft.Colors.WHITE,
-            width=140,
+            width=260,
             height=42,
         )
         self._new_mix_btn = ft.ElevatedButton(
@@ -97,23 +109,18 @@ class ResultsView(ft.View):
             on_click=lambda _: self._on_new_mix(),
             bgcolor=ft.Colors.GREEN_700,
             color=ft.Colors.WHITE,
-            width=140,
+            width=260,
             height=42,
-        )
-        self._home_btn = ft.TextButton(
-            "Home",
-            on_click=lambda _: self._on_home(),
         )
         self._ask_area = ft.Column(
             [
                 self._ask_text,
                 ft.Container(height=8),
-                ft.Row(
-                    [self._same_cards_btn, self._new_mix_btn],
-                    alignment=ft.MainAxisAlignment.CENTER,
-                    spacing=10,
-                ),
                 self._home_btn,
+                ft.Container(height=8),
+                self._same_cards_btn,
+                ft.Container(height=8),
+                self._new_mix_btn,
             ],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=0,
@@ -249,6 +256,8 @@ class ResultsView(ft.View):
         # (Column spacing is 0 on purpose: the vertical rhythm comes
         # only from the explicit Container spacers below.)
         self._after_play_spacer = ft.Container(height=24)
+        self._after_store_spacer = ft.Container(height=24)
+        self._before_footer_spacer = ft.Container(height=28)
         self._column = ft.Column(
                     [
                         ft.Container(height=12),
@@ -265,13 +274,13 @@ class ResultsView(ft.View):
                         self._after_play_spacer,
                         self._store_area,
                         # Air after the storefront button
-                        ft.Container(height=24),
+                        self._after_store_spacer,
                         exit_circle,
                         # The "Smart Choices by Olga Lucia" footer sign
                         # sits 3 spaces lower: guaranteed extra
                         # separation from the store block (the
                         # expanding spacer keeps it at the bottom).
-                        ft.Container(height=28),
+                        self._before_footer_spacer,
                         ft.Container(expand=True),
                         footer,
                         ft.Container(height=8),
@@ -293,7 +302,12 @@ class ResultsView(ft.View):
         items = self._column.controls
         if self._play_again_btn in items:
             items[items.index(self._play_again_btn)] = self._ask_area
+            # The three stacked buttons are taller than Play again:
+            # shrink the air spacers so everything still fits
+            # without scrolling.
             self._after_play_spacer.height = 8
+            self._after_store_spacer.height = 12
+            self._before_footer_spacer.height = 12
             try:
                 self.update()
             except Exception:
