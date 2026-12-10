@@ -839,11 +839,11 @@ def test_play_again_asks_same_cards_or_new_mix():
         on_home=lambda: calls.append("home"),
     )
     assert "Play again" in visible_texts(view)
-    assert "Same cards or new mix?" not in visible_texts(view)
+    assert "What would you like to do?" not in visible_texts(view)
     # Tapping Play again swaps it for the question (store + EXIT stay)
     view._play_again_btn.on_click(None)
     texts = visible_texts(view)
-    assert "Same cards or new mix?" in texts
+    assert "What would you like to do?" in texts
     assert "Same cards" in texts and "New mix" in texts
     assert "Home" in texts
     assert "Shop my Walmart storefront" in texts

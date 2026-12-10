@@ -18,7 +18,7 @@ class ResultsView(ft.View):
 
         self.state = state
         self._on_play_again = on_play_again
-        # "Same cards or new mix?" (Arturo, 2026-12-09): Play again
+        # "What would you like to do?" (Arturo, 2026-12-09): Play again
         # asks first; Home returns to page 1 without playing.
         # Fallbacks keep the old single-callback contract working.
         self._on_same_cards = on_same_cards or on_play_again
@@ -78,7 +78,7 @@ class ResultsView(ft.View):
 
         # Question shown in place of Play again when tapped.
         self._ask_text = ft.Text(
-            "Same cards or new mix?",
+            "What would you like to do?",
             size=16,
             color=ft.Colors.WHITE,
             weight=ft.FontWeight.BOLD,
