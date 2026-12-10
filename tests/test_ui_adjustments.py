@@ -76,14 +76,15 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector (Arturo, 2026-12-08): label + 20 pills in a
+    # Topic selector (Arturo, 2026-12-08): label + 22 pills in a
     # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
     for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
                   "Home", "School", "Weather", "Music", "Phrases",
                   "Restaurant", "Verbs", "Colors", "Numbers",
                   "Family", "Body", "Clothes", "Shapes",
-                  "Supermarket", "Appliances"):
+                  "Supermarket", "Appliances", "Travel",
+                  "Doctor"):
         assert label in texts, texts
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
                                        "nature", "food", "home",
@@ -91,7 +92,8 @@ def test_home_topic_selector_pills():
                                        "phrases", "restaurant", "verbs",
                                        "colors", "numbers", "family",
                                        "body", "clothes", "shapes",
-                                       "supermarket", "appliances"]
+                                       "supermarket", "appliances",
+                                       "travel", "doctor"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -427,7 +429,7 @@ def test_home_figures_follow_selected_topic():
                   "music", "phrases", "restaurant", "verbs",
                   "colors", "numbers", "family", "body",
                   "clothes", "shapes", "supermarket",
-                  "appliances"):
+                  "appliances", "travel", "doctor"):
         home._topic_pills[topic][0].on_click(None)
         srcs = [img.src for img in home._animal_images]
         assert len(set(srcs)) == 6, srcs
@@ -457,11 +459,13 @@ def test_all_topic_assets_resolve():
                                         "phrases", "restaurant", "verbs",
                                         "colors", "numbers", "family",
                                         "body", "clothes", "shapes",
-                                        "supermarket", "appliances"]
+                                        "supermarket", "appliances",
+                                        "travel", "doctor"]
     for topic, data in TOPICS.items():
-        # All 20 topic pools have 20 items (Colors, Numbers,
-        # Family, Body, Clothes, Shapes, Supermarket and
-        # Appliances added 2026-12-10). Total: 400 items.
+        # All 22 topic pools have 20 items (Colors, Numbers,
+        # Family, Body, Clothes, Shapes, Supermarket,
+        # Appliances, Travel and Doctor added 2026-12-10).
+        # Total: 440 items.
         expected = 20
         assert len(data["items"]) == expected
         for language in ("en", "es", "fr"):
@@ -1280,6 +1284,83 @@ def test_supermarket_appliances_pools_draw_ten_pairs():
         "Fer à repasser", "Sèche-cheveux", "Machine à coudre",
         "Bouilloire", "Presse-agrumes", "Batteur", "Radio",
         "Chauffe-eau"}
+
+
+def test_travel_doctor_pools_draw_ten_pairs():
+    # Travel and Doctor (2026-12-10): conversational topics,
+    # pools of 20, 10 distinct pairs, sentence labels/audio.
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+
+    state = GameState()
+    controller = GameController(
+        state=state,
+        asset_service=LocalAssetService(),
+        audio_service=SimpleNamespace(),
+        robokob=RobokobController(),
+        navigate=lambda path: None,
+    )
+    controller.start_game("1", "es", "travel")
+    assert state.topic == "travel"
+    assert len(state.cards) == 20
+    travel_pool = {"ticket", "passport", "checkin", "luggage",
+                   "boarding", "gate", "seat", "delayed", "security",
+                   "customs", "baggageclaim", "hotel", "taxi", "map",
+                   "exchange", "lost", "departure", "arrival",
+                   "guide", "souvenir"}
+    drawn = {c.key for c in state.cards}
+    assert len(drawn) == 10 and drawn <= travel_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/es/travel/")
+               for c in state.cards)
+    assert all(c.image_src.startswith("imagesp/travel/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert len(labels) == 10 and labels <= {
+        "Aquí está mi tiquete.", "¿Dónde está mi pasaporte?",
+        "Necesito registrarme.", "Este es mi equipaje.",
+        "El embarque empieza a las seis.",
+        "¿En qué puerta sale mi vuelo?",
+        "Quisiera un asiento de ventana.", "El vuelo está retrasado.",
+        "Por favor, quítese los zapatos.",
+        "No tengo nada que declarar.", "¿Dónde reclamo el equipaje?",
+        "Tengo una reservación de hotel.", "Lléveme al aeropuerto.",
+        "¿Puede mostrarme en el mapa?", "Necesito cambiar dinero.",
+        "Perdí mi pasaporte.", "¿A qué hora es la salida?",
+        "Llegamos al mediodía.", "El guía habla español.",
+        "Compré un recuerdo."}
+    controller.start_game("1", "fr", "doctor")
+    assert state.topic == "doctor"
+    assert len(state.cards) == 20
+    doctor_pool = {"headache", "fever", "cough", "appointment",
+                   "pharmacy", "prescription", "stomachache",
+                   "toothache", "dizzy", "pressure", "vaccine",
+                   "emergency", "sick", "medicine", "nurse",
+                   "hospital", "rest", "backache", "throat", "better"}
+    drawn = {c.key for c in state.cards}
+    assert len(drawn) == 10 and drawn <= doctor_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/fr/doctor/")
+               for c in state.cards)
+    assert all(c.image_src.startswith("imagesp/doctor/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert len(labels) == 10 and labels <= {
+        "J'ai mal à la tête.", "J'ai de la fièvre.", "Je tousse.",
+        "J'ai besoin d'un rendez-vous.", "Où est la pharmacie ?",
+        "Voici mon ordonnance.", "J'ai mal au ventre.",
+        "J'ai mal aux dents.", "Je me sens étourdi.",
+        "Vérifiez ma tension, s'il vous plaît.",
+        "J'ai besoin d'un vaccin.", "C'est une urgence.",
+        "Je me sens malade aujourd'hui.",
+        "Prenez ce médicament deux fois par jour.",
+        "L'infirmière est très gentille.",
+        "L'hôpital est près d'ici.", "Vous devez vous reposer.",
+        "J'ai mal au dos.", "J'ai mal à la gorge.",
+        "Je me sens beaucoup mieux."}
 
 
 if __name__ == "__main__":

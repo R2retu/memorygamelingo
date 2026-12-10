@@ -161,13 +161,14 @@ class GameView(ft.View):
         self.grid.height = grid_h
 
         radius = max(10, int(card_size * 0.12))
-        # Phrases, Restaurant and Verbs carry a whole sentence (or
+        # Phrases, Restaurant, Verbs, Travel and Doctor carry a
+        # whole sentence (or
         # conjugation) under the figure, so they get a smaller font
         # and a shorter image than the one-word topics; this leaves
         # room for the text to wrap inside the card without
         # changing the other topics.
         phrases = getattr(self.state, "topic", "animals") in (
-            "phrases", "restaurant", "verbs")
+            "phrases", "restaurant", "verbs", "travel", "doctor")
         label_size = (
             max(7, min(9, int(card_size * 0.09)))
             if phrases
