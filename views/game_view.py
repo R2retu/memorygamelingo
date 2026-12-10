@@ -32,15 +32,30 @@ class GameView(ft.View):
         # Optional pronunciation practice (Arturo, 2026-12-09):
         # after the human makes a pair, a big "Say it" button
         # offers to repeat the word/phrase aloud. It never blocks
-        # play; the area collapses to zero height when there is
-        # no offer, so the board keeps its usual size.
-        self.say_it_button = ft.ElevatedButton(
+        # play. The button is ALWAYS in the same fixed spot at
+        # the same size (2026-12-10: Arturo found the board
+        # jumping when the button appeared and disappeared):
+        # pale red and disabled while there is no fresh human
+        # pair to say, pale green and enabled right after one.
+        # The reserved area never collapses, so the board never
+        # moves. A Container is used instead of ElevatedButton
+        # so the pale disabled/enabled colors are exactly the
+        # ones set here (Flet greys out a disabled button).
+        self.say_it_text = ft.Text(
             "🎤 Say it",
-            on_click=lambda e: self._on_say_it(),
-            bgcolor=ft.Colors.GREEN,
-            color=ft.Colors.WHITE,
+            size=16,
+            weight=ft.FontWeight.BOLD,
+            color=ft.Colors.RED_900,
+            text_align=ft.TextAlign.CENTER,
+        )
+        self.say_it_button = ft.Container(
+            content=self.say_it_text,
             width=200,
             height=42,
+            bgcolor=ft.Colors.RED_200,
+            border_radius=21,
+            alignment=ft.Alignment(0, 0),
+            on_click=None,
         )
         self.practice_message = ft.Text(
             "", size=14, color=ft.Colors.WHITE,
@@ -56,8 +71,8 @@ class GameView(ft.View):
                 spacing=2,
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             ),
-            height=0,
-            visible=False,
+            height=68,
+            visible=True,
         )
 
         # Grid + cards
@@ -102,7 +117,11 @@ class GameView(ft.View):
         self.refresh()
 
     # ---------- Optional pronunciation practice ----------
-    def _on_say_it(self):
+    def _on_say_it(self, e=None):
+        # Guard: the button is only clickable while an offer
+        # is live; the controller guards again.
+        if not getattr(self.state, "practice_label", ""):
+            return
         handler = getattr(self.controller, "on_say_it", None)
         if handler is not None:
             handler()
@@ -127,11 +146,9 @@ class GameView(ft.View):
         rows = 5
 
         side_padding = 16
-        top_area_estimate = 150
-        if getattr(self.state, "practice_label", "") or \
-                getattr(self.state, "practice_message", ""):
-            # "Say it" button + feedback line above the board.
-            top_area_estimate += 68
+        # The "Say it" area is always reserved (68 px), so the
+        # top estimate is fixed too and the board never moves.
+        top_area_estimate = 150 + 68
         # Footer + turn asterisk under the board need ~110 px
         bottom_area_estimate = 110
 
@@ -215,15 +232,22 @@ class GameView(ft.View):
         ]
         self.turn_text.value = f"Turn: {'Player' if human_turn else 'Robokob'}"
         self.turn_text.color = ft.Colors.GREEN
-        # Optional practice offer: visible only while a human pair
-        # is waiting to be said aloud (or its feedback is showing).
+        # Optional practice: the button is always in the same
+        # fixed spot. Pale red + no click while there is no
+        # fresh human pair to say; pale green + clickable right
+        # after one. Feedback text shows under it either way.
         practice_label = getattr(self.state, "practice_label", "")
         practice_msg = getattr(self.state, "practice_message", "")
-        self.say_it_button.visible = bool(practice_label)
+        usable = bool(practice_label)
+        self.say_it_button.bgcolor = (
+            ft.Colors.GREEN_200 if usable else ft.Colors.RED_200)
+        self.say_it_text.color = (
+            ft.Colors.GREEN_900 if usable else ft.Colors.RED_900)
+        self.say_it_button.on_click = (
+            (lambda e: self._on_say_it()) if usable else None)
         self.practice_message.value = practice_msg
-        show_practice = bool(practice_label or practice_msg)
-        self.practice_area.visible = show_practice
-        self.practice_area.height = 68 if show_practice else 0
+        self.practice_area.visible = True
+        self.practice_area.height = 68
         # Turn asterisk: green = human, red = Robokob
         self.turn_asterisk.color = ft.Colors.GREEN if human_turn else ft.Colors.RED
 

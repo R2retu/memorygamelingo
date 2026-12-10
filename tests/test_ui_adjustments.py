@@ -968,11 +968,18 @@ def test_say_it_button_only_after_human_pair():
         view, _ = make_game()
         view.state = state
         state.subscribe(view.refresh)
-        # No offer before any pair
+        # No offer before any pair: the button is still there,
+        # in the same fixed spot and size, pale red and with
+        # no click handler, so the board does not move.
         assert state.practice_label == ""
         view.refresh()
-        assert view.practice_area.visible is False
-        assert view.say_it_button.visible is False
+        assert view.practice_area.visible is True
+        assert view.practice_area.height == 68
+        assert view.say_it_button.width == 200
+        assert view.say_it_button.height == 42
+        assert view.say_it_button.bgcolor == ft.Colors.RED_200
+        assert view.say_it_button.on_click is None
+        assert view.say_it_text.value == "🎤 Say it"
 
         # Human flips a matching pair
         by_key = {}
@@ -986,9 +993,15 @@ def test_say_it_button_only_after_human_pair():
         assert state.turn == "human"  # classic rule untouched
         assert state.practice_label == pair[0].label
         view.refresh()
+        # Same spot and size as before, now pale green and
+        # clickable; the board never moved.
         assert view.practice_area.visible is True
-        assert view.say_it_button.visible is True
-        assert view.say_it_button.content == "🎤 Say it"
+        assert view.practice_area.height == 68
+        assert view.say_it_button.width == 200
+        assert view.say_it_button.height == 42
+        assert view.say_it_button.bgcolor == ft.Colors.GREEN_200
+        assert view.say_it_button.on_click is not None
+        assert view.say_it_text.value == "🎤 Say it"
 
         # Optional: tapping listens once and praises a match
         controller.on_say_it()
@@ -996,6 +1009,12 @@ def test_say_it_button_only_after_human_pair():
         assert fake.calls == [(pair[0].label, "es")]
         assert state.practice_message == "Great job!"
         assert state.practice_label == ""
+        # After the praise the button goes back to pale red,
+        # still in the same fixed spot.
+        view.refresh()
+        assert view.practice_area.height == 68
+        assert view.say_it_button.bgcolor == ft.Colors.RED_200
+        assert view.say_it_button.on_click is None
 
         # Playing on dismisses the offer; game never blocks
         other = next(c for c in state.cards if not c.is_matched)
