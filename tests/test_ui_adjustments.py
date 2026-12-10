@@ -76,20 +76,22 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector (Arturo, 2026-12-08): label + 18 pills in a
+    # Topic selector (Arturo, 2026-12-08): label + 20 pills in a
     # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
     for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
                   "Home", "School", "Weather", "Music", "Phrases",
                   "Restaurant", "Verbs", "Colors", "Numbers",
-                  "Family", "Body", "Clothes", "Shapes"):
+                  "Family", "Body", "Clothes", "Shapes",
+                  "Supermarket", "Appliances"):
         assert label in texts, texts
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
                                        "nature", "food", "home",
                                        "school", "weather", "music",
                                        "phrases", "restaurant", "verbs",
                                        "colors", "numbers", "family",
-                                       "body", "clothes", "shapes"]
+                                       "body", "clothes", "shapes",
+                                       "supermarket", "appliances"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -424,7 +426,8 @@ def test_home_figures_follow_selected_topic():
     for topic in ("nature", "food", "home", "school", "weather",
                   "music", "phrases", "restaurant", "verbs",
                   "colors", "numbers", "family", "body",
-                  "clothes", "shapes"):
+                  "clothes", "shapes", "supermarket",
+                  "appliances"):
         home._topic_pills[topic][0].on_click(None)
         srcs = [img.src for img in home._animal_images]
         assert len(set(srcs)) == 6, srcs
@@ -453,11 +456,12 @@ def test_all_topic_assets_resolve():
                                         "school", "weather", "music",
                                         "phrases", "restaurant", "verbs",
                                         "colors", "numbers", "family",
-                                        "body", "clothes", "shapes"]
+                                        "body", "clothes", "shapes",
+                                        "supermarket", "appliances"]
     for topic, data in TOPICS.items():
-        # All 18 topic pools have 20 items (Colors, Numbers,
-        # Family, Body, Clothes and Shapes added 2026-12-10).
-        # Total: 360 items.
+        # All 20 topic pools have 20 items (Colors, Numbers,
+        # Family, Body, Clothes, Shapes, Supermarket and
+        # Appliances added 2026-12-10). Total: 400 items.
         expected = 20
         assert len(data["items"]) == expected
         for language in ("en", "es", "fr"):
@@ -1211,6 +1215,71 @@ def test_clothes_shapes_pools_draw_ten_pairs():
         "Cœur", "Losange", "Pentagone", "Hexagone", "Octogone",
         "Cube", "Sphère", "Cylindre", "Cône", "Pyramide",
         "Croissant", "Flèche", "Croix", "Spirale", "Étoile"}
+
+
+def test_supermarket_appliances_pools_draw_ten_pairs():
+    # Supermarket and Appliances (2026-12-10): pools of 20, each
+    # game draws 10 distinct pairs, labels/audio in the language.
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+
+    state = GameState()
+    controller = GameController(
+        state=state,
+        asset_service=LocalAssetService(),
+        audio_service=SimpleNamespace(),
+        robokob=RobokobController(),
+        navigate=lambda path: None,
+    )
+    controller.start_game("1", "es", "supermarket")
+    assert state.topic == "supermarket"
+    assert len(state.cards) == 20
+    supermarket_pool = {"cart", "aisle", "cashier", "receipt", "bag",
+                        "shelf", "price", "discount", "coupon",
+                        "checkout", "basket", "freezer", "bakery",
+                        "butcher", "produce", "dairy", "bottle", "box",
+                        "scale", "marketbag"}
+    drawn = {c.key for c in state.cards}
+    assert len(drawn) == 10 and drawn <= supermarket_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/es/supermarket/")
+               for c in state.cards)
+    assert all(c.image_src.startswith("imagesp/supermarket/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert len(labels) == 10 and labels <= {
+        "Carrito", "Pasillo", "Cajera", "Recibo", "Bolsa", "Estante",
+        "Precio", "Descuento", "Cupón", "Caja registradora",
+        "Canasta", "Congelador", "Panadería", "Carnicero",
+        "Frutas y verduras", "Lácteos", "Botella", "Caja", "Balanza",
+        "Bolsa de mercado"}
+    controller.start_game("1", "fr", "appliances")
+    assert state.topic == "appliances"
+    assert len(state.cards) == 20
+    appliances_pool = {"microwave", "oven", "washer", "dryer",
+                       "dishwasher", "vacuum", "blender", "toaster",
+                       "coffeemaker", "airconditioner", "fan",
+                       "heater", "iron", "hairdryer",
+                       "sewingmachine", "kettle", "juicer", "mixer",
+                       "radio", "waterheater"}
+    drawn = {c.key for c in state.cards}
+    assert len(drawn) == 10 and drawn <= appliances_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/fr/appliances/")
+               for c in state.cards)
+    assert all(c.image_src.startswith("imagesp/appliances/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert len(labels) == 10 and labels <= {
+        "Micro-ondes", "Four", "Lave-linge", "Sèche-linge",
+        "Lave-vaisselle", "Aspirateur", "Mixeur", "Grille-pain",
+        "Cafetière", "Climatiseur", "Ventilateur", "Radiateur",
+        "Fer à repasser", "Sèche-cheveux", "Machine à coudre",
+        "Bouilloire", "Presse-agrumes", "Batteur", "Radio",
+        "Chauffe-eau"}
 
 
 if __name__ == "__main__":
