@@ -76,17 +76,18 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector (Arturo, 2026-12-08): label + 12 pills in a
+    # Topic selector (Arturo, 2026-12-08): label + 14 pills in a
     # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
     for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
                   "Home", "School", "Weather", "Music", "Phrases",
-                  "Restaurant", "Verbs"):
+                  "Restaurant", "Verbs", "Colors", "Numbers"):
         assert label in texts, texts
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
                                        "nature", "food", "home",
                                        "school", "weather", "music",
-                                       "phrases", "restaurant", "verbs"]
+                                       "phrases", "restaurant", "verbs",
+                                       "colors", "numbers"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -419,7 +420,8 @@ def test_home_figures_follow_selected_topic():
     assert len(set(srcs)) == 6, srcs
     assert set(srcs) <= VEHICLE_SRCS, srcs
     for topic in ("nature", "food", "home", "school", "weather",
-                  "music", "phrases", "restaurant", "verbs"):
+                  "music", "phrases", "restaurant", "verbs",
+                  "colors", "numbers"):
         home._topic_pills[topic][0].on_click(None)
         srcs = [img.src for img in home._animal_images]
         assert len(set(srcs)) == 6, srcs
@@ -446,10 +448,11 @@ def test_all_topic_assets_resolve():
     assert service.get_categories() == ["animals", "fruits", "vehicles",
                                         "nature", "food", "home",
                                         "school", "weather", "music",
-                                        "phrases", "restaurant", "verbs"]
+                                        "phrases", "restaurant", "verbs",
+                                        "colors", "numbers"]
     for topic, data in TOPICS.items():
-        # All 12 topic pools grew to 20 (2026-12-09).
-        # Total: 240 items.
+        # All 14 topic pools have 20 items (Colors and Numbers
+        # added 2026-12-10). Total: 280 items.
         expected = 20
         assert len(data["items"]) == expected
         for language in ("en", "es", "fr"):
@@ -1022,6 +1025,67 @@ def test_say_it_unavailable_never_blocks():
         assert state.turn == "human" and not state.locked
 
     asyncio.run(scenario())
+
+
+
+def test_colors_numbers_pools_draw_ten_pairs():
+    # Colors and Numbers (2026-12-10): pools of 20, each game
+    # draws 10 distinct pairs, labels/audio in the chosen language.
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+
+    state = GameState()
+    controller = GameController(
+        state=state,
+        asset_service=LocalAssetService(),
+        audio_service=SimpleNamespace(),
+        robokob=RobokobController(),
+        navigate=lambda path: None,
+    )
+    controller.start_game("1", "es", "colors")
+    assert state.topic == "colors"
+    assert len(state.cards) == 20
+    colors_pool = {"red", "blue", "green", "yellow", "orange",
+                   "purple", "pink", "brown", "black", "white",
+                   "gray", "gold", "silver", "turquoise", "beige",
+                   "maroon", "navy", "lime", "coral", "lavender"}
+    drawn = {c.key for c in state.cards}
+    assert len(drawn) == 10 and drawn <= colors_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/es/colors/")
+               for c in state.cards)
+    assert all(c.image_src.startswith("imagesp/colors/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert len(labels) == 10 and labels <= {
+        "Rojo", "Azul", "Verde", "Amarillo", "Naranja", "Morado",
+        "Rosa", "Marrón", "Negro", "Blanco", "Gris", "Dorado",
+        "Plateado", "Turquesa", "Beige", "Granate", "Azul marino",
+        "Verde lima", "Coral", "Lavanda"}
+    controller.start_game("1", "fr", "numbers")
+    assert state.topic == "numbers"
+    assert len(state.cards) == 20
+    numbers_pool = {"one", "two", "three", "four", "five", "six",
+                    "seven", "eight", "nine", "ten", "eleven",
+                    "twelve", "thirteen", "fourteen", "fifteen",
+                    "sixteen", "seventeen", "eighteen", "nineteen",
+                    "twenty"}
+    drawn = {c.key for c in state.cards}
+    assert len(drawn) == 10 and drawn <= numbers_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/fr/numbers/")
+               for c in state.cards)
+    assert all(c.image_src.startswith("imagesp/numbers/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert len(labels) == 10 and labels <= {
+        "Un", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept",
+        "Huit", "Neuf", "Dix", "Onze", "Douze", "Treize",
+        "Quatorze", "Quinze", "Seize", "Dix-sept", "Dix-huit",
+        "Dix-neuf", "Vingt"}
 
 
 if __name__ == "__main__":
