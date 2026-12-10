@@ -76,20 +76,20 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector (Arturo, 2026-12-08): label + 16 pills in a
+    # Topic selector (Arturo, 2026-12-08): label + 18 pills in a
     # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
     for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
                   "Home", "School", "Weather", "Music", "Phrases",
                   "Restaurant", "Verbs", "Colors", "Numbers",
-                  "Family", "Body"):
+                  "Family", "Body", "Clothes", "Shapes"):
         assert label in texts, texts
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
                                        "nature", "food", "home",
                                        "school", "weather", "music",
                                        "phrases", "restaurant", "verbs",
                                        "colors", "numbers", "family",
-                                       "body"]
+                                       "body", "clothes", "shapes"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -423,7 +423,8 @@ def test_home_figures_follow_selected_topic():
     assert set(srcs) <= VEHICLE_SRCS, srcs
     for topic in ("nature", "food", "home", "school", "weather",
                   "music", "phrases", "restaurant", "verbs",
-                  "colors", "numbers", "family", "body"):
+                  "colors", "numbers", "family", "body",
+                  "clothes", "shapes"):
         home._topic_pills[topic][0].on_click(None)
         srcs = [img.src for img in home._animal_images]
         assert len(set(srcs)) == 6, srcs
@@ -452,10 +453,11 @@ def test_all_topic_assets_resolve():
                                         "school", "weather", "music",
                                         "phrases", "restaurant", "verbs",
                                         "colors", "numbers", "family",
-                                        "body"]
+                                        "body", "clothes", "shapes"]
     for topic, data in TOPICS.items():
-        # All 16 topic pools have 20 items (Colors, Numbers,
-        # Family and Body added 2026-12-10). Total: 320 items.
+        # All 18 topic pools have 20 items (Colors, Numbers,
+        # Family, Body, Clothes and Shapes added 2026-12-10).
+        # Total: 360 items.
         expected = 20
         assert len(data["items"]) == expected
         for language in ("en", "es", "fr"):
@@ -1148,6 +1150,67 @@ def test_family_body_pools_draw_ten_pairs():
         "Tête", "Œil", "Nez", "Bouche", "Oreille", "Main", "Pied",
         "Bras", "Jambe", "Cheveux", "Dent", "Doigt", "Épaule",
         "Genou", "Dos", "Cœur", "Ventre", "Cou", "Coude", "Orteil"}
+
+
+def test_clothes_shapes_pools_draw_ten_pairs():
+    # Clothes and Shapes (2026-12-10): pools of 20, each game
+    # draws 10 distinct pairs, labels/audio in the chosen language.
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+
+    state = GameState()
+    controller = GameController(
+        state=state,
+        asset_service=LocalAssetService(),
+        audio_service=SimpleNamespace(),
+        robokob=RobokobController(),
+        navigate=lambda path: None,
+    )
+    controller.start_game("1", "es", "clothes")
+    assert state.topic == "clothes"
+    assert len(state.cards) == 20
+    clothes_pool = {"shirt", "pants", "dress", "shoes", "hat",
+                    "jacket", "skirt", "socks", "gloves", "scarf",
+                    "sweater", "jeans", "boots", "pajamas",
+                    "swimsuit", "tie", "belt", "coat", "shorts",
+                    "blouse"}
+    drawn = {c.key for c in state.cards}
+    assert len(drawn) == 10 and drawn <= clothes_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/es/clothes/")
+               for c in state.cards)
+    assert all(c.image_src.startswith("imagesp/clothes/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert len(labels) == 10 and labels <= {
+        "Camisa", "Pantalón", "Vestido", "Zapatos", "Sombrero",
+        "Chaqueta", "Falda", "Medias", "Guantes", "Bufanda",
+        "Suéter", "Jeans", "Botas", "Pijama", "Traje de baño",
+        "Corbata", "Cinturón", "Abrigo", "Pantalón corto", "Blusa"}
+    controller.start_game("1", "fr", "shapes")
+    assert state.topic == "shapes"
+    assert len(state.cards) == 20
+    shapes_pool = {"circle", "square", "triangle", "rectangle",
+                   "oval", "heart", "diamond", "pentagon",
+                   "hexagon", "octagon", "cube", "sphere",
+                   "cylinder", "cone", "pyramid", "crescent",
+                   "arrow", "cross", "spiral", "starshape"}
+    drawn = {c.key for c in state.cards}
+    assert len(drawn) == 10 and drawn <= shapes_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/fr/shapes/")
+               for c in state.cards)
+    assert all(c.image_src.startswith("imagesp/shapes/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert len(labels) == 10 and labels <= {
+        "Cercle", "Carré", "Triangle", "Rectangle", "Ovale",
+        "Cœur", "Losange", "Pentagone", "Hexagone", "Octogone",
+        "Cube", "Sphère", "Cylindre", "Cône", "Pyramide",
+        "Croissant", "Flèche", "Croix", "Spirale", "Étoile"}
 
 
 if __name__ == "__main__":
