@@ -24,6 +24,11 @@ class GameState:
     # Item keys dealt in the current/last game, so results can
     # offer "Same cards" (replay the same 10 pairs) vs "New mix".
     last_item_keys: List[str] = field(default_factory=list)
+    # Optional pronunciation practice: label of the pair the human
+    # just made ("" = no "Say it" button on the board) and the
+    # friendly feedback line under it. Never blocks play.
+    practice_label: str = ""
+    practice_message: str = ""
 
     # observers (views subscribe)
     _listeners: List[Callable[[], None]] = field(default_factory=list, repr=False)

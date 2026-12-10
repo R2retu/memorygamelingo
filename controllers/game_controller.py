@@ -8,6 +8,7 @@ from models.game_state import GameState
 from services.asset_service import AssetService
 from services.audio_service import AudioService
 from controllers.robokob_controller import RobokobController
+from services.speech_service import SpeechPracticeService
 from shared.language import audio_duration
 
 
@@ -19,12 +20,15 @@ class GameController:
         audio_service: AudioService,
         robokob: RobokobController,
         navigate: Callable[[str], None],
+        speech_service=None,
     ):
         self.state = state
         self.assets = asset_service
         self.audio = audio_service
         self.robokob = robokob
         self.navigate = navigate
+        # Optional pronunciation practice; injectable for tests.
+        self.speech = speech_service or SpeechPracticeService()
 
         self._task: Optional[asyncio.Task] = None
 
@@ -37,6 +41,8 @@ class GameController:
         self.state.turn = "human"
         self.state.locked = False
         self.state.clear_flips()
+        self.state.practice_label = ""
+        self.state.practice_message = ""
         self.robokob.reset()
 
         items = self.assets.get_items(self.state.topic, language=self.state.language)
@@ -86,6 +92,9 @@ class GameController:
         if card.is_matched or card.is_face_up:
             return
 
+        # Playing on dismisses the optional practice offer.
+        self.state.practice_label = ""
+        self.state.practice_message = ""
         card.is_face_up = True
         self.state.flipped_ids.append(card_id)
         self.state.notify()
@@ -98,6 +107,39 @@ class GameController:
 
         if len(self.state.flipped_ids) == 2:
             asyncio.create_task(self._compare_two())
+
+    def on_say_it(self):
+        """Optional practice tap: listen once, answer kindly.
+
+        Fire-and-forget from the button; the game stays playable
+        whatever happens (no mic in Emuly -> one friendly line).
+        """
+        if not self.state.practice_label:
+            return
+        asyncio.create_task(self._practice_once())
+
+    async def _practice_once(self):
+        target = self.state.practice_label
+        if not target:
+            return
+        self.state.practice_message = "Listening… say it now"
+        self.state.notify()
+        status, heard = await self.speech.listen_once(
+            target, self.state.language)
+        if self.state.practice_label != target:
+            return  # player moved on while listening
+        if status == "match":
+            self.state.practice_message = "Great job!"
+            self.state.practice_label = ""
+        elif status == "miss":
+            self.state.practice_message = (
+                f'I heard "{heard}". Try again!' if heard
+                else "Try again!")
+        else:
+            self.state.practice_message = (
+                "Voice practice is not available on this device.")
+            self.state.practice_label = ""
+        self.state.notify()
 
     async def _compare_two(self):
         if not self.state.deck:
@@ -119,6 +161,10 @@ class GameController:
             b.is_matched = True
             if self.state.turn == "human":
                 self.state.human_score += 1
+                # Optional pronunciation practice for this pair;
+                # the button is an offer, never a gate.
+                self.state.practice_label = a.label
+                self.state.practice_message = ""
             else:
                 self.state.robokob_score += 1
         else:

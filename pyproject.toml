@@ -4,8 +4,13 @@ version = "1.0.0"
 description = "Juego de memoria humano contra IA (Robokob) con animales, imágenes y sonidos."
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "flet==0.80.5",
-    "flet-audio==0.80.5",
+    # Rama subida-flet-082 (2026-12-09): prueba de subida desde
+    # 0.80.5 para poder usar flet-stt (pronunciación opcional),
+    # que exige flet>=0.82.0. Master sigue en 0.80.5 hasta que
+    # Arturo pruebe esta rama; backup v-12-temas-20.
+    "flet==0.82.2",
+    "flet-audio==0.82.2",
+    "flet-stt==0.2.0",
     # Explícitas porque el cargador de Flet en móvil (bootstrap) hace
     # `import certifi` antes de arrancar la app, y flet importa httpx.
     # En el APK del 2026-12-03 faltaba libpythonsitepackages.so y la app
@@ -19,7 +24,9 @@ dependencies = [
 # Tampoco APKs sueltos en la raíz del repo: el 2026-12-08 el APK fechado
 # anterior (91 MB) se empaquetó dentro del nuevo y lo duplicó a 182 MB.
 # Los APK fechados se guardan fuera del repo (~/workspace/memorygamelingo-apks/).
-exclude = [".venv", ".git", "*.apk"]
+# "flet_stt" también se excluye: es la extensión de voz y su copia
+# dentro de app.zip taparía el paquete instalado (flet-stt lo pide).
+exclude = [".venv", ".git", "*.apk", "flet_stt"]
 
 [tool.flet]
 product = "El Rincón de Olga Lucia"
@@ -30,3 +37,14 @@ copyright = "Copyright (c) 2026 R2retu"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+# Pronunciación opcional (flet-stt): permiso de micrófono y
+# descubrimiento de la extensión en el build. Sin estas dos
+# secciones el reconocimiento falla en silencio en el APK.
+[tool.flet.android.permission]
+"android.permission.RECORD_AUDIO" = true
+
+# NOTA: sin [tool.flet.dev_packages]: esa sección es para paquetes
+# locales en desarrollo y convierte la dependencia en una ruta
+# local que pip rechaza. Instalado desde PyPI, serious_python
+# descubre la parte Flutter del wheel, igual que flet-audio.

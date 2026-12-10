@@ -1,5 +1,6 @@
-flet==0.80.5
-flet-audio==0.80.5
+flet==0.82.2
+flet-audio==0.82.2
+flet-stt==0.2.0
 httpx==0.29.0
 certifi==2026.11.20
 fastapi==0.134.0

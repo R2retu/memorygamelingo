@@ -29,6 +29,37 @@ class GameView(ft.View):
             text_align=ft.TextAlign.CENTER,
         )
 
+        # Optional pronunciation practice (Arturo, 2026-12-09):
+        # after the human makes a pair, a big "Say it" button
+        # offers to repeat the word/phrase aloud. It never blocks
+        # play; the area collapses to zero height when there is
+        # no offer, so the board keeps its usual size.
+        self.say_it_button = ft.ElevatedButton(
+            "🎤 Say it",
+            on_click=lambda e: self._on_say_it(),
+            bgcolor=ft.Colors.GREEN,
+            color=ft.Colors.WHITE,
+            width=200,
+            height=42,
+        )
+        self.practice_message = ft.Text(
+            "", size=14, color=ft.Colors.WHITE,
+            text_align=ft.TextAlign.CENTER,
+        )
+        self.practice_area = ft.Container(
+            content=ft.Column(
+                [
+                    ft.Row([self.say_it_button],
+                           alignment=ft.MainAxisAlignment.CENTER),
+                    self.practice_message,
+                ],
+                spacing=2,
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            ),
+            height=0,
+            visible=False,
+        )
+
         # Grid + cards
         self.grid: ft.GridView | None = None
         self.card_controls: list[ft.Container] = []
@@ -45,6 +76,7 @@ class GameView(ft.View):
                         ft.Container(height=4),
                         self.turn_text,
                         ft.Container(height=8),
+                        self.practice_area,
                         ft.Row([], alignment=ft.MainAxisAlignment.CENTER),  # grid goes here
                         # Air around the footer so it never sticks to
                         # the board or to the bottom edge.
@@ -69,6 +101,12 @@ class GameView(ft.View):
         self.state.subscribe(self.refresh)
         self.refresh()
 
+    # ---------- Optional pronunciation practice ----------
+    def _on_say_it(self):
+        handler = getattr(self.controller, "on_say_it", None)
+        if handler is not None:
+            handler()
+
     # ---------- RESPONSIVE LAYOUT (copied from the original) ----------
     def _on_page_resized(self, e):
         self.apply_responsive_layout()
@@ -90,6 +128,10 @@ class GameView(ft.View):
 
         side_padding = 16
         top_area_estimate = 150
+        if getattr(self.state, "practice_label", "") or \
+                getattr(self.state, "practice_message", ""):
+            # "Say it" button + feedback line above the board.
+            top_area_estimate += 68
         # Footer + turn asterisk under the board need ~110 px
         bottom_area_estimate = 110
 
@@ -172,6 +214,15 @@ class GameView(ft.View):
         ]
         self.turn_text.value = f"Turn: {'Player' if human_turn else 'Robokob'}"
         self.turn_text.color = ft.Colors.GREEN
+        # Optional practice offer: visible only while a human pair
+        # is waiting to be said aloud (or its feedback is showing).
+        practice_label = getattr(self.state, "practice_label", "")
+        practice_msg = getattr(self.state, "practice_message", "")
+        self.say_it_button.visible = bool(practice_label)
+        self.practice_message.value = practice_msg
+        show_practice = bool(practice_label or practice_msg)
+        self.practice_area.visible = show_practice
+        self.practice_area.height = 68 if show_practice else 0
         # Turn asterisk: green = human, red = Robokob
         self.turn_asterisk.color = ft.Colors.GREEN if human_turn else ft.Colors.RED
 

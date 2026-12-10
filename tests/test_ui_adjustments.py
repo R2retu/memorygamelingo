@@ -897,6 +897,133 @@ def test_replay_same_cards_keeps_pairs_new_mix_redraws():
     assert set(state.last_item_keys) == redrawn
 
 
+# ---------------- Optional pronunciation practice ----------------
+
+def test_speech_matching_is_tolerant():
+    from services.speech_service import matches, normalize
+
+    assert normalize("¡Delfín!") == "delfin"
+    # One word: accents/case/punctuation never matter
+    assert matches("delfin", "Delfín")
+    assert matches("The cat!", "Cat")
+    assert not matches("dog", "Cat")
+    assert not matches("", "Cat")
+    # Phrases: saying the key part counts
+    assert matches("ayer estuve en la playa",
+                   "Ayer estuve en la playa.")
+    assert matches("estuve playa", "Ayer estuve en la playa.")
+    assert not matches("manana viajaremos", "Ayer estuve en la playa.")
+    # Conjugations (Verbs): infinitive + one form is enough
+    assert matches("comer yo como", "comer: yo como, él come")
+    assert matches("manger je mange", "manger : je mange, il mange")
+    assert not matches("beber yo bebo", "comer: yo como, él come")
+
+
+def test_say_it_button_only_after_human_pair():
+    import asyncio
+
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+
+    class FakeSpeech:
+        def __init__(self, status, heard=""):
+            self.status, self.heard = status, heard
+            self.calls = []
+
+        async def listen_once(self, target, language):
+            self.calls.append((target, language))
+            return (self.status, self.heard)
+
+    async def scenario():
+        state = GameState()
+        fake = FakeSpeech("match", "gato")
+        controller = GameController(
+            state=state,
+            asset_service=LocalAssetService(),
+            audio_service=SimpleNamespace(
+                play=lambda src: asyncio.sleep(0),
+                wait_idle=lambda: asyncio.sleep(0)),
+            robokob=RobokobController(),
+            navigate=lambda path: None,
+            speech_service=fake,
+        )
+        controller.start_game("2", "es", "animals")
+        view, _ = make_game()
+        view.state = state
+        state.subscribe(view.refresh)
+        # No offer before any pair
+        assert state.practice_label == ""
+        view.refresh()
+        assert view.practice_area.visible is False
+        assert view.say_it_button.visible is False
+
+        # Human flips a matching pair
+        by_key = {}
+        for c in state.cards:
+            by_key.setdefault(c.key, []).append(c)
+        pair = next(iter(by_key.values()))
+        controller.on_card_click(pair[0].id)
+        controller.on_card_click(pair[1].id)
+        await asyncio.sleep(1.0)  # _compare_two resolves
+        assert state.human_score == 1
+        assert state.turn == "human"  # classic rule untouched
+        assert state.practice_label == pair[0].label
+        view.refresh()
+        assert view.practice_area.visible is True
+        assert view.say_it_button.visible is True
+        assert view.say_it_button.content == "🎤 Say it"
+
+        # Optional: tapping listens once and praises a match
+        controller.on_say_it()
+        await asyncio.sleep(0.1)
+        assert fake.calls == [(pair[0].label, "es")]
+        assert state.practice_message == "Great job!"
+        assert state.practice_label == ""
+
+        # Playing on dismisses the offer; game never blocks
+        other = next(c for c in state.cards if not c.is_matched)
+        state.practice_label = "Gato"
+        controller.on_card_click(other.id)
+        assert state.practice_label == ""
+
+    asyncio.run(scenario())
+
+
+def test_say_it_unavailable_never_blocks():
+    import asyncio
+
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+
+    class NoMic:
+        async def listen_once(self, target, language):
+            return ("unavailable", "")
+
+    async def scenario():
+        state = GameState()
+        controller = GameController(
+            state=state,
+            asset_service=LocalAssetService(),
+            audio_service=SimpleNamespace(
+                play=lambda src: asyncio.sleep(0),
+                wait_idle=lambda: asyncio.sleep(0)),
+            robokob=RobokobController(),
+            navigate=lambda path: None,
+            speech_service=NoMic(),
+        )
+        controller.start_game("2", "en", "animals")
+        state.practice_label = "Cat"
+        controller.on_say_it()
+        await asyncio.sleep(0.1)
+        assert "not available" in state.practice_message
+        assert state.practice_label == ""
+        assert state.turn == "human" and not state.locked
+
+    asyncio.run(scenario())
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]
