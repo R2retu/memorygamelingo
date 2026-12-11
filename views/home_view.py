@@ -60,9 +60,12 @@ class HomeView(ft.View):
         # Compact pills (30 px high) so the whole home fits on one
         # phone screen without scrolling.
         def pill(label: str, value: str, active: bool, on_pick, width: int = 86):
+            # 2026-12-11 (Arturo): the "Home" topic pill is always light
+            # green, distinct from the gold of a selected pill.
+            is_home = (value == "home")
             txt = ft.Text(
                 label,
-                color=Theme.GOLD_TEXT if active else ft.Colors.WHITE,
+                color=ft.Colors.GREEN_900 if is_home else (Theme.GOLD_TEXT if active else ft.Colors.WHITE),
                 size=12,
                 weight=ft.FontWeight.BOLD,
             )
@@ -72,7 +75,7 @@ class HomeView(ft.View):
                 alignment=ft.Alignment(0, 0),
                 border_radius=15,
                 # Selected pill: gold like the "Smart Choices" letters
-                bgcolor=Theme.GOLD if active else ft.Colors.GREY_800,
+                bgcolor=ft.Colors.GREEN_200 if is_home else (Theme.GOLD if active else ft.Colors.GREY_800),
                 border=ft.border.all(1, ft.Colors.WHITE24),
                 content=txt,
                 on_click=lambda _: on_pick(value),
@@ -85,6 +88,10 @@ class HomeView(ft.View):
 
         def refresh_pills(pills, current):
             for value, (box, txt) in pills.items():
+                if value == "home":
+                    box.bgcolor = ft.Colors.GREEN_200
+                    txt.color = ft.Colors.GREEN_900
+                    continue
                 active = (value == current)
                 box.bgcolor = Theme.GOLD if active else ft.Colors.GREY_800
                 txt.color = Theme.GOLD_TEXT if active else ft.Colors.WHITE

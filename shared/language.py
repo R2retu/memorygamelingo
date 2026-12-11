@@ -455,7 +455,7 @@ TOPICS = {
                 "es": "De postre quiero helado.",
             },
             "bill": {
-                "en": "The bill, please.",
+                "en": "The check, please.",
                 "fr": "L'addition, s'il vous plaît.",
                 "es": "La cuenta, por favor.",
             },
@@ -1606,7 +1606,7 @@ AUDIO_DURATIONS = {
     "audio/restaurant/dessert.mp3": 2.45,
     "audio/es/restaurant/dessert.mp3": 1.90,
     "audio/fr/restaurant/dessert.mp3": 2.81,
-    "audio/restaurant/bill.mp3": 1.44,
+    "audio/restaurant/bill.mp3": 1.51,
     "audio/es/restaurant/bill.mp3": 2.16,
     "audio/fr/restaurant/bill.mp3": 2.06,
     "audio/restaurant/delicious.mp3": 1.85,
