@@ -76,7 +76,7 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector (Arturo, 2026-12-08): label + 22 pills in a
+    # Topic selector (Arturo, 2026-12-08): label + 24 pills in a
     # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
     for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
@@ -84,7 +84,7 @@ def test_home_topic_selector_pills():
                   "Restaurant", "Verbs", "Colors", "Numbers",
                   "Family", "Body", "Clothes", "Shapes",
                   "Supermarket", "Appliances", "Travel",
-                  "Doctor"):
+                  "Doctor", "Kitchen", "Hotel"):
         assert label in texts, texts
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
                                        "nature", "food", "home",
@@ -93,7 +93,8 @@ def test_home_topic_selector_pills():
                                        "colors", "numbers", "family",
                                        "body", "clothes", "shapes",
                                        "supermarket", "appliances",
-                                       "travel", "doctor"]
+                                       "travel", "doctor", "kitchen",
+                                       "hotel"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -460,12 +461,14 @@ def test_all_topic_assets_resolve():
                                         "colors", "numbers", "family",
                                         "body", "clothes", "shapes",
                                         "supermarket", "appliances",
-                                        "travel", "doctor"]
+                                        "travel", "doctor", "kitchen",
+                                        "hotel"]
     for topic, data in TOPICS.items():
-        # All 22 topic pools have 20 items (Colors, Numbers,
+        # All 24 topic pools have 20 items (Colors, Numbers,
         # Family, Body, Clothes, Shapes, Supermarket,
-        # Appliances, Travel and Doctor added 2026-12-10).
-        # Total: 440 items.
+        # Appliances, Travel, Doctor, Kitchen and Hotel
+        # added 2026-12-10/11).
+        # Total: 480 items.
         expected = 20
         assert len(data["items"]) == expected
         for language in ("en", "es", "fr"):
@@ -1380,6 +1383,81 @@ def test_travel_doctor_pools_draw_ten_pairs():
         "L'hôpital est près d'ici.", "Vous devez vous reposer.",
         "J'ai mal au dos.", "J'ai mal à la gorge.",
         "Je me sens beaucoup mieux."}
+
+
+def test_kitchen_hotel_pools_draw_ten_pairs():
+    # Kitchen (words) and Hotel (2026-12-11): conversational
+    # topic, pools of 20, 10 distinct pairs.
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+
+    state = GameState()
+    controller = GameController(
+        state=state,
+        asset_service=LocalAssetService(),
+        audio_service=SimpleNamespace(),
+        robokob=RobokobController(),
+        navigate=lambda path: None,
+    )
+    controller.start_game("1", "es", "kitchen")
+    assert state.topic == "kitchen"
+    assert len(state.cards) == 20
+    kitchen_pool = {"sink", "fridge", "stove", "oven", "table",
+                    "chair", "spoon", "fork", "knife", "plate",
+                    "cup", "pot", "pan", "cabinet", "kettle",
+                    "towel", "trashcan", "cuttingboard", "sponge",
+                    "dishrack"}
+    drawn = {c.key for c in state.cards}
+    assert len(drawn) == 10 and drawn <= kitchen_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/es/kitchen/")
+               for c in state.cards)
+    assert all(c.image_src.startswith("imagesp/kitchen/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert len(labels) == 10 and labels <= {
+        "Lavaplatos", "Refrigerador", "Estufa", "Horno", "Mesa",
+        "Silla", "Cuchara", "Tenedor", "Cuchillo", "Plato", "Taza",
+        "Olla", "Sartén", "Gabinete", "Tetera", "Toalla",
+        "Basurero", "Tabla de cortar", "Esponja", "Escurridor"}
+    controller.start_game("1", "fr", "hotel")
+    assert state.topic == "hotel"
+    assert len(state.cards) == 20
+    hotel_pool = {"reservation", "checkin", "checkout", "key",
+                  "towels", "breakfast", "wifi", "elevator",
+                  "roomservice", "paynow", "stay", "single",
+                  "double", "aircon", "quiet", "view", "luggage",
+                  "pool", "reception", "wakeup"}
+    drawn = {c.key for c in state.cards}
+    assert len(drawn) == 10 and drawn <= hotel_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/fr/hotel/")
+               for c in state.cards)
+    assert all(c.image_src.startswith("imagesp/hotel/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert len(labels) == 10 and labels <= {
+        "J'ai une réservation.", "Je voudrais m'enregistrer.",
+        "Le départ est à onze heures.",
+        "Voici la clé de votre chambre.",
+        "J'ai besoin de serviettes propres.",
+        "À quelle heure est le petit-déjeuner ?",
+        "Quel est le mot de passe du Wi-Fi ?",
+        "Où est l'ascenseur ?",
+        "Je voudrais le service en chambre.",
+        "Je voudrais payer maintenant.",
+        "Je resterai trois nuits.",
+        "J'ai besoin d'une chambre simple.",
+        "Nous avons besoin d'une chambre double.",
+        "La climatisation ne fonctionne pas.",
+        "Je voudrais une chambre calme.",
+        "La chambre a une belle vue.",
+        "Veuillez monter mes bagages.", "Où est la piscine ?",
+        "La réception est ouverte toute la nuit.",
+        "Réveillez-moi à sept heures, s'il vous plaît."}
 
 
 if __name__ == "__main__":
