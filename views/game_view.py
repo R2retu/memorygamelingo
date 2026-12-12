@@ -185,7 +185,8 @@ class GameView(ft.View):
         # room for the text to wrap inside the card without
         # changing the other topics.
         phrases = getattr(self.state, "topic", "animals") in (
-            "phrases", "restaurant", "verbs", "travel", "doctor", "hotel")
+            "phrases", "restaurant", "verbs", "travel", "doctor", "hotel",
+            "shopping", "phonecalls")
         label_size = (
             max(7, min(9, int(card_size * 0.09)))
             if phrases

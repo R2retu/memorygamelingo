@@ -76,7 +76,7 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector (Arturo, 2026-12-08): label + 24 pills in a
+    # Topic selector (Arturo, 2026-12-08): label + 26 pills in a
     # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
     for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
@@ -84,7 +84,8 @@ def test_home_topic_selector_pills():
                   "Restaurant", "Verbs", "Colors", "Numbers",
                   "Family", "Body", "Clothes", "Shapes",
                   "Supermarket", "Appliances", "Travel",
-                  "Doctor", "Kitchen", "Hotel"):
+                  "Doctor", "Kitchen", "Hotel", "Shopping",
+                  "Phone Calls"):
         assert label in texts, texts
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
                                        "nature", "food", "home",
@@ -94,7 +95,8 @@ def test_home_topic_selector_pills():
                                        "body", "clothes", "shapes",
                                        "supermarket", "appliances",
                                        "travel", "doctor", "kitchen",
-                                       "hotel"]
+                                       "hotel", "shopping",
+                                       "phonecalls"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -462,13 +464,14 @@ def test_all_topic_assets_resolve():
                                         "body", "clothes", "shapes",
                                         "supermarket", "appliances",
                                         "travel", "doctor", "kitchen",
-                                        "hotel"]
+                                        "hotel", "shopping",
+                                        "phonecalls"]
     for topic, data in TOPICS.items():
-        # All 24 topic pools have 20 items (Colors, Numbers,
+        # All 26 topic pools have 20 items (Colors, Numbers,
         # Family, Body, Clothes, Shapes, Supermarket,
         # Appliances, Travel, Doctor, Kitchen and Hotel
-        # added 2026-12-10/11).
-        # Total: 480 items.
+        # added 2026-12-10/11/12).
+        # Total: 520 items.
         expected = 20
         assert len(data["items"]) == expected
         for language in ("en", "es", "fr"):
@@ -1458,6 +1461,83 @@ def test_kitchen_hotel_pools_draw_ten_pairs():
         "Veuillez monter mes bagages.", "Où est la piscine ?",
         "La réception est ouverte toute la nuit.",
         "Réveillez-moi à sept heures, s'il vous plaît."}
+
+
+
+def test_shopping_phonecalls_pools_draw_ten_pairs():
+    # Shopping and Phone Calls (2026-12-12): conversational
+    # topics, pools of 20, 10 distinct pairs.
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+
+    state = GameState()
+    controller = GameController(
+        state=state,
+        asset_service=LocalAssetService(),
+        audio_service=SimpleNamespace(),
+        robokob=RobokobController(),
+        navigate=lambda path: None,
+    )
+    controller.start_game("1", "en", "shopping")
+    assert state.topic == "shopping"
+    assert len(state.cards) == 20
+    shopping_pool = {"price", "card", "cash", "size", "tryon",
+                     "discount", "receipt", "bag", "return", "color",
+                     "open", "close", "looking", "help", "expensive",
+                     "cheaper", "gift", "sale", "change", "fitting"}
+    drawn = {c.key for c in state.cards}
+    assert len(drawn) == 10 and drawn <= shopping_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/shopping/")
+               for c in state.cards)
+    assert all(c.image_src.startswith("imagesp/shopping/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert len(labels) == 10 and labels <= {
+        "How much is this?", "Can I pay by card?",
+        "I will pay in cash.", "Do you have a bigger size?",
+        "Can I try it on?", "Is there a discount today?",
+        "I need the receipt, please.", "I do not need a bag.",
+        "I would like to return this.", "Do you have it in blue?",
+        "What time do you open?", "What time do you close?",
+        "I am just looking, thank you.",
+        "Can you help me, please?", "That is too expensive.",
+        "Do you have a cheaper one?",
+        "I would like to buy a gift.",
+        "Everything is on sale today.", "Keep the change.",
+        "Where is the fitting room?"}
+    controller.start_game("1", "es", "phonecalls")
+    assert state.topic == "phonecalls"
+    assert len(state.cards) == 20
+    phone_pool = {"hello", "callback", "hear", "voicemail", "number",
+                  "calling", "busy", "wrong", "hold", "text",
+                  "battery", "silent", "video", "ambulance", "speak",
+                  "later", "ringing", "missed", "charger", "goodbye"}
+    drawn = {c.key for c in state.cards}
+    assert len(drawn) == 10 and drawn <= phone_pool
+    for key in drawn:
+        assert sum(1 for c in state.cards if c.key == key) == 2
+    assert all(c.audio_src.startswith("audio/es/phonecalls/")
+               for c in state.cards)
+    assert all(c.image_src.startswith("imagesp/phonecalls/")
+               for c in state.cards)
+    labels = {c.label for c in state.cards}
+    assert len(labels) == 10 and labels <= {
+        "Hola, ¿quién habla?", "¿Puede devolverme la llamada?",
+        "No le escucho bien.", "Por favor, deje un mensaje.",
+        "¿Cuál es su número de teléfono?",
+        "Estoy llamando desde casa.", "La línea está ocupada.",
+        "Perdón, número equivocado.", "Por favor, espere un momento.",
+        "Le enviaré un mensaje de texto.",
+        "La batería de mi teléfono está baja.",
+        "Mi teléfono está en silencio.", "Hagamos una videollamada.",
+        "Por favor, llame una ambulancia.",
+        "¿Puedo hablar con Olga?", "Te llamaré más tarde.",
+        "El teléfono está sonando.", "Tiene una llamada perdida.",
+        "Necesito el cargador de mi teléfono.",
+        "Adiós, hablamos pronto."}
 
 
 if __name__ == "__main__":
