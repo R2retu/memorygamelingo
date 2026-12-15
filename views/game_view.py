@@ -178,35 +178,21 @@ class GameView(ft.View):
         self.grid.height = grid_h
 
         radius = max(10, int(card_size * 0.12))
-        # Phrases, Restaurant, Verbs, Travel and Doctor carry a
-        # whole sentence (or
-        # conjugation) under the figure, so they get a smaller font
-        # and a shorter image than the one-word topics; this leaves
-        # room for the text to wrap inside the card without
-        # changing the other topics.
-        phrases = getattr(self.state, "topic", "animals") in (
-            "phrases", "restaurant", "verbs", "travel", "doctor", "hotel",
-            "shopping", "phonecalls")
-        label_size = (
-            max(7, min(9, int(card_size * 0.09)))
-            if phrases
-            else max(9, int(card_size * 0.11))
-        )
+        # No text on flipped cards (Arturo, 2026-12-15): the
+        # figure alone fills the card in every topic; the audio
+        # still says the word/phrase.
         for c in self.card_controls:
             c.width = card_size
             c.height = card_size
             c.border_radius = radius
-            # content is Column([Image, Text])
+            # content is Column([Image]) — figure only, no text
             col = c.content
             if isinstance(col, ft.Column) and col.controls:
                 img = col.controls[0]
                 if isinstance(img, ft.Image):
                     img.fit = ft.BoxFit.CONTAIN
-                    img.width = int(card_size * 0.82)
-                    img.height = int(card_size * (0.55 if phrases else 0.68))
-                if len(col.controls) > 1 and isinstance(col.controls[1], ft.Text):
-                    col.controls[1].size = label_size
-                    col.controls[1].width = max(40, card_size - 6)
+                    img.width = int(card_size * 0.94)
+                    img.height = int(card_size * 0.94)
 
         try:
             self.page_ref.update()
@@ -256,16 +242,14 @@ class GameView(ft.View):
         if self.state.deck and (self.grid is None or len(self.card_controls) != len(self.state.cards)):
             self._build_grid()
 
-        # update cards (front/back + localized word)
+        # update cards (front/back figure only, no text)
         if self.state.deck and self.card_controls:
             for card in self.state.cards:
                 container = self.card_controls[card.id]
                 col: ft.Column = container.content  # type: ignore
                 img: ft.Image = col.controls[0]  # type: ignore
-                label: ft.Text = col.controls[1]  # type: ignore
                 face_up = card.is_face_up or card.is_matched
                 img.src = card.image_src if face_up else "imagesp/card_back.jpg"
-                label.value = card.label if face_up else ""
 
                 # green border if matched (as original)
                 if card.is_matched:
@@ -301,18 +285,16 @@ class GameView(ft.View):
         self.card_controls.clear()
         self.grid.controls.clear()
 
-        # Create card containers as original (110x110, fit contain),
-        # with the animal word (in the language being learned) under the image
+        # Create card containers (110x110, fit contain). Figure
+        # only: no word/phrase text on the card (Arturo, 2026-12-15).
         for card in self.state.cards:
             def make_on_click(card_id: int):
                 return lambda e: self.controller.on_card_click(card_id)
 
-            img = ft.Image(src="imagesp/card_back.jpg", fit=ft.BoxFit.CONTAIN, width=88, height=74)
-            label = ft.Text("", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD,
-                            text_align=ft.TextAlign.CENTER, width=104)
+            img = ft.Image(src="imagesp/card_back.jpg", fit=ft.BoxFit.CONTAIN, width=103, height=103)
             face = ft.Column(
-                [img, label],
-                spacing=2,
+                [img],
+                spacing=0,
                 alignment=ft.MainAxisAlignment.CENTER,
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             )

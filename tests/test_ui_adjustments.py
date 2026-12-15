@@ -274,23 +274,33 @@ def test_board_footer_kept_and_asterisk_below_it():
     assert view.footer_text.value == "Smart Choices by Olga Lucia"
 
 
-def test_board_phrase_labels_use_small_wrapping_text():
+def test_board_cards_show_figure_only_no_text():
+    # Arturo, 2026-12-15: flipped cards show NO text sign in any
+    # topic (no word, phrase or conjugation); the figure fills
+    # the card and the audio still says it.
     from models.deck import Deck
     from services.asset_service import LocalAssetService
 
     view, state = make_game()
-    for topic in ("phrases", "restaurant", "verbs"):
+    for topic in ("home", "animals", "phrases", "restaurant", "verbs",
+                  "travel", "doctor", "hotel", "shopping", "phonecalls"):
         state.topic = topic
         state.deck = Deck.build_from_items(
             LocalAssetService().get_items(topic, language="es")[:10])
         view.card_controls = []
         view.refresh()
         assert len(view.card_controls) == 20
+        for card in state.cards:
+            card.is_face_up = True
+        view.refresh()
         for container in view.card_controls:
-            image, label = container.content.controls
-            assert label.size <= 9
-            assert label.width == container.width - 6
-            assert image.height == int(container.height * 0.55)
+            controls = container.content.controls
+            assert len(controls) == 1, (topic, controls)
+            image = controls[0]
+            assert isinstance(image, ft.Image), (topic, image)
+            assert not any(isinstance(c, ft.Text) for c in controls)
+            assert image.height == int(container.height * 0.94)
+            assert image.width == int(container.width * 0.94)
 
 
 # ---------------- Results ----------------
