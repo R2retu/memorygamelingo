@@ -1635,6 +1635,42 @@ def test_flags_places_pools_draw_ten_pairs():
         assert len(card_labels) == 10 and card_labels <= labels
 
 
+def test_audio_queue_never_drops_a_clip():
+    # Web/Safari bug (2026-12-16): Robokob's second card flipped in
+    # silence because play() skipped a clip arriving while the
+    # previous one was still sounding. Clips must queue, not drop.
+    import asyncio
+    import services.audio_service as audio_module
+
+    created = []
+
+    class FakeAudio:
+        def __init__(self, **kwargs):
+            created.append(kwargs["src"])
+
+    real_audio = audio_module.fta.Audio
+    real_duration = audio_module.audio_duration
+    audio_module.fta.Audio = FakeAudio
+    audio_module.audio_duration = lambda src: 0.05
+    try:
+        service = audio_module.AudioService(page=None)
+        service._START_LAG_ALLOWANCE = 0.01
+
+        async def two_rapid_plays():
+            # Second play arrives while the first is still sounding,
+            # exactly like Robokob's second flip on the web.
+            await asyncio.gather(
+                service.play("audio/cat.mp3"),
+                service.play("audio/dog.mp3"),
+            )
+
+        asyncio.run(two_rapid_plays())
+    finally:
+        audio_module.fta.Audio = real_audio
+        audio_module.audio_duration = real_duration
+    assert created == ["audio/cat.mp3", "audio/dog.mp3"], created
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]
