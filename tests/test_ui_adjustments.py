@@ -1690,16 +1690,18 @@ def test_audio_queue_never_drops_a_clip():
 
 
 def test_audio_preload_web_only():
-    # Board clips are fetched at game start in the web build so
-    # Robokob's flips play from cache; on Android (local assets)
-    # preload is a no-op and holds no native players.
+    # Board clips get one player each at game start in the web
+    # build so Robokob's flips play from cache on elements iOS
+    # has unlocked; on Android (local assets) preload is a no-op
+    # and holds no native players.
     import services.audio_service as audio_module
 
     created = []
 
     class FakeAudio:
         def __init__(self, **kwargs):
-            created.append((kwargs["src"], kwargs["autoplay"]))
+            created.append((kwargs["src"], kwargs["autoplay"],
+                            kwargs["volume"]))
 
     real_audio = audio_module.fta.Audio
     audio_module.fta.Audio = FakeAudio
@@ -1708,8 +1710,10 @@ def test_audio_preload_web_only():
             page=SimpleNamespace(web=True))
         web_service.preload(
             ["audio/cat.mp3", "audio/cat.mp3", "audio/dog.mp3", ""])
-        assert created == [("audio/cat.mp3", False),
-                           ("audio/dog.mp3", False)], created
+        # One muted player per distinct clip (muted for the
+        # unlock pass; volume goes to 1 at real playback).
+        assert created == [("audio/cat.mp3", False, 0),
+                           ("audio/dog.mp3", False, 0)], created
 
         created.clear()
         app_service = audio_module.AudioService(
@@ -1718,6 +1722,94 @@ def test_audio_preload_web_only():
         assert created == [], created
     finally:
         audio_module.fta.Audio = real_audio
+
+
+def test_audio_web_unlocks_and_reuses_board_players():
+    # Safari/iOS bug (2026-12-16): Chrome on Windows sounded
+    # fine, but on iPhone Safari Robokob's second voice never
+    # played. iOS only plays media elements unlocked by a user
+    # gesture; a new player per clip is born locked and by
+    # Robokob's second flip the last tap is too old. The web
+    # build must unlock every board clip's element muted right
+    # after preload (Start tap) and reuse those same players
+    # for real playback, Robokob included.
+    import asyncio
+    import services.audio_service as audio_module
+
+    instances = []
+    events = []
+
+    class FakeAudio:
+        def __init__(self, **kwargs):
+            self.src = kwargs.get("src")
+            self.autoplay = kwargs.get("autoplay", False)
+            self.volume = kwargs.get("volume")
+            self.release_mode = kwargs.get("release_mode")
+            self.callback = kwargs.get("on_state_change")
+            instances.append(self)
+
+        async def play(self, position=0):
+            events.append(("play", self.src, self.volume))
+            if self.volume:
+                callback = self.callback
+
+                async def complete_later():
+                    await asyncio.sleep(0.05)
+                    callback(SimpleNamespace(state="completed"))
+
+                asyncio.get_running_loop().create_task(complete_later())
+
+        async def pause(self):
+            events.append(("pause", self.src, self.volume))
+
+        async def seek(self, position=0):
+            events.append(("seek", self.src, self.volume))
+
+    real_audio = audio_module.fta.Audio
+    real_duration = audio_module.audio_duration
+    audio_module.fta.Audio = FakeAudio
+    audio_module.audio_duration = lambda src: 0.05
+    try:
+        page = SimpleNamespace(web=True, services=[],
+                               update=lambda: None)
+        service = audio_module.AudioService(page=page)
+
+        async def game():
+            # Start tap: preload + muted unlock of both clips.
+            service.preload(["audio/cat.mp3", "audio/dog.mp3",
+                             "audio/cat.mp3"])
+            await asyncio.sleep(0.05)
+            # Human flip, then Robokob's two scheduled flips,
+            # the second repeating the first clip (a pair).
+            await service.play("audio/cat.mp3")
+            await service.play("audio/dog.mp3")
+            await service.play("audio/dog.mp3")
+            await service.wait_idle()
+
+        asyncio.run(game())
+    finally:
+        audio_module.fta.Audio = real_audio
+        audio_module.audio_duration = real_duration
+    # One player per distinct clip, attached to page.services
+    # (official pattern; never the overlay), STOP so the
+    # unlocked element persists.
+    assert len(instances) == 2, instances
+    assert page.services == instances, page.services
+    assert all(str(p.release_mode).lower().endswith("stop")
+               for p in instances), instances
+    # Unlock pass first: every clip played muted, paused, rewound.
+    assert events[:6] == [
+        ("play", "audio/cat.mp3", 0), ("pause", "audio/cat.mp3", 0),
+        ("seek", "audio/cat.mp3", 0),
+        ("play", "audio/dog.mp3", 0), ("pause", "audio/dog.mp3", 0),
+        ("seek", "audio/dog.mp3", 0),
+    ], events
+    # Then real playback at volume 1 on the same players.
+    assert events[6:] == [
+        ("play", "audio/cat.mp3", 1),
+        ("play", "audio/dog.mp3", 1),
+        ("play", "audio/dog.mp3", 1),
+    ], events
 
 
 if __name__ == "__main__":
