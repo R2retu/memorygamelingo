@@ -93,6 +93,10 @@ class GameController:
             return
         if self.state.turn != "human":
             return
+        if len(self.state.flipped_ids) >= 2:
+            # Two cards already up: board stays blocked until the
+            # pair resolves, a third tap is ignored.
+            return
 
         card = self.state.cards[card_id]
         if card.is_matched or card.is_face_up:
@@ -112,6 +116,11 @@ class GameController:
             asyncio.create_task(self.audio.play(card.audio_src))
 
         if len(self.state.flipped_ids) == 2:
+            # Lock NOW, in the tap handler itself: _compare_two is
+            # a scheduled task, and a fast third tap could reach
+            # this handler before that task runs and sets locked.
+            self.state.locked = True
+            self.state.notify()
             asyncio.create_task(self._compare_two())
 
     def on_say_it(self):

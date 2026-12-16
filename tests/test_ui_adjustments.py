@@ -1812,6 +1812,61 @@ def test_audio_web_unlocks_and_reuses_board_players():
     ], events
 
 
+def test_third_tap_ignored_while_pair_resolves():
+    # Arturo asked (2026-12-16): once the player flipped his two
+    # cards, the board must stay blocked in case he taps a third.
+    # The lock must be set synchronously in the second tap, not
+    # only inside the scheduled _compare_two task, or a fast
+    # third tap could slip in before that task runs.
+    import asyncio
+
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+
+    async def scenario():
+        state = GameState()
+        controller = GameController(
+            state=state,
+            asset_service=LocalAssetService(),
+            audio_service=SimpleNamespace(
+                play=lambda src: asyncio.sleep(0),
+                wait_idle=lambda: asyncio.sleep(0)),
+            robokob=RobokobController(),
+            navigate=lambda path: None,
+        )
+        controller.start_game("2", "en", "animals")
+        # Two cards that do NOT match, so the turn passes after.
+        first = state.cards[0]
+        second = next(c for c in state.cards if c.key != first.key)
+        third = next(c for c in state.cards
+                     if c.id not in (first.id, second.id))
+
+        controller.on_card_click(first.id)
+        assert not state.locked  # one card up: still playable
+        controller.on_card_click(second.id)
+        # Blocked immediately, before _compare_two gets to run.
+        assert state.locked
+        # Third tap right away, and again mid-resolution: ignored.
+        controller.on_card_click(third.id)
+        assert not third.is_face_up
+        assert state.flipped_ids == [first.id, second.id]
+        await asyncio.sleep(0.4)  # pair still resolving (0.8s)
+        controller.on_card_click(third.id)
+        assert not third.is_face_up
+        assert state.flipped_ids == [first.id, second.id]
+
+        await asyncio.sleep(0.8)  # resolution finishes
+        assert not first.is_face_up and not second.is_face_up
+        assert state.flipped_ids == []
+        # Miss -> Robokob's turn, board blocked for the human.
+        assert state.turn == "robokob"
+        controller.on_card_click(third.id)
+        assert not third.is_face_up
+
+    asyncio.run(scenario())
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]
