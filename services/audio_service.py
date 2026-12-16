@@ -1,5 +1,4 @@
 import asyncio
-import time
 
 import flet as ft
 import flet_audio as fta
@@ -20,87 +19,132 @@ class AudioService:
     plays in the web build. It is still never mounted in the overlay,
     on any platform.)
 
-    History: overlap used to be prevented by SKIPPING a play() that
-    arrived while the previous clip was still sounding according to
-    the server clock. On Android that was fine, but in the web build
-    (Safari, Render free tier) the play() task and the clip download
-    lag behind the flip, so Robokob's second card routinely arrived
-    a fraction of a second before the first clip's deadline and its
-    sound was dropped — the card flipped in silence.
+    Web history (2026-12-16): on Render/Safari/Chrome Robokob's
+    second card flipped in silence, sometimes both. The clips are
+    downloaded over the network in the web build, so a clip starts
+    sounding late — after the server-side clock thought it was done.
+    Timing playback by nominal duration therefore desynchronized:
+    the next player was created while the previous clip was still
+    downloading/sounding, and browsers (Safari especially) drop or
+    swallow that second playback. Human flips sounded fine because
+    the player taps slowly; Robokob flips on a fixed schedule.
 
-    Now play() calls queue instead of dropping: each one waits its
-    turn, then plays in full. Every flipped card is heard, in order,
-    with no overlap. A small extra allowance covers the web download
-    delay before the clip actually starts sounding.
+    Root fix, three parts:
+    1. preload(): in the web build, the board's clips are fetched
+       when the game starts, so flipping a card plays from cache.
+    2. play() waits for the player's real "completed" state event
+       (with a generous timeout as fallback), not just the nominal
+       duration on the server clock. The queue therefore serializes
+       actual playback, download lag included.
+    3. Callers that flip on a schedule (Robokob) await play(), so
+       the second card flips only after the first clip has really
+       finished sounding, and cards flip back only after the second
+       clip has been heard.
     """
 
-    # Extra seconds after a clip's nominal duration before the next
-    # one may start: covers download/start lag in the web build.
-    _START_LAG_ALLOWANCE = 0.35
+    # Fallback allowance beyond the nominal duration when waiting
+    # for the "completed" event: covers web download lag. If the
+    # event never arrives (platform quirk), playback still moves on.
+    _COMPLETION_TIMEOUT_ALLOWANCE = 4.0
 
     def __init__(self, page: ft.Page):
-        # Kept for the constructor contract; the page is never touched:
-        # mounting the Audio anywhere is what showed the pink box.
+        # Kept for the constructor contract; the page is only read
+        # (page.web), never touched: mounting the Audio anywhere is
+        # what showed the pink box.
         self.page = page
         # Igual que el original: mantener referencias vivas
         self.active_audios: list[fta.Audio] = []
+        # Preloaded players (web only), keyed by src.
+        self._preloaded: dict[str, fta.Audio] = {}
         # Serializes play() calls into a queue (never drops one).
         self._queue_lock = asyncio.Lock()
-        # Guards _playing_until reads/writes (wait_idle).
-        self._state_lock = asyncio.Lock()
-        # Monotonic time when the current clip finishes sounding.
-        self._playing_until = 0.0
+        # Clips queued or sounding right now (wait_idle).
+        self._pending = 0
+        self._idle = asyncio.Event()
+        self._idle.set()
+
+    def preload(self, srcs):
+        """Fetch the board's clips ahead of time (web build only).
+
+        Creating an fta.Audio with autoplay=False makes the browser
+        load the file (setSourceUrl), so the real playback later
+        starts from cache instead of downloading mid-turn — the lag
+        that swallowed Robokob's second clip on Render. On Android
+        the clips are local assets; preloading is unnecessary and
+        would only hold native players, so it is skipped there.
+        """
+        if not getattr(self.page, "web", False):
+            return
+        preloaded = {}
+        for src in dict.fromkeys(s for s in srcs if s):
+            try:
+                preloaded[src] = fta.Audio(
+                    src=src,
+                    autoplay=False,
+                    volume=1,
+                    balance=0,
+                )
+            except Exception as e:
+                print(f"Error precargando audio: {e}")
+        # Replacing the dict releases the previous game's players.
+        self._preloaded = preloaded
 
     async def wait_idle(self):
-        """Wait until no clip is sounding or queued to sound.
+        """Wait until no clip is queued or sounding.
 
-        Used before Robokob's first flip: the human's last clip may
-        still be sounding when the turn passes. Waiting keeps the
-        clips in order without overlapping.
+        Used before Robokob's first flip and before resolving a
+        pair: the previous clip may still be downloading/sounding
+        in the web build when the turn passes.
         """
-        while True:
-            async with self._state_lock:
-                remaining = self._playing_until - time.monotonic()
-            if remaining <= 0:
-                return
-            await asyncio.sleep(min(remaining, 0.1))
+        await self._idle.wait()
 
     async def play(self, src: str):
         if not src:
             return
-        # Queue behind any clip still sounding instead of skipping:
-        # a flipped card must always be heard (web/Safari bug fix).
-        async with self._queue_lock:
-            await self.wait_idle()
-            try:
-                audio = fta.Audio(
-                    src=src,
-                    autoplay=True,
-                    volume=1,
-                    balance=0,
-                    on_state_change=self._on_audio_state_changed,
-                )
-
-                # Mantener vivo (igual al original); nunca se monta.
-                self.active_audios.append(audio)
-                if len(self.active_audios) > 10:
-                    self.active_audios.pop(0)
-                duration = audio_duration(src)
-                async with self._state_lock:
-                    self._playing_until = (
-                        time.monotonic() + duration
-                        + self._START_LAG_ALLOWANCE
-                    )
-            except Exception as e:
-                print(f"Error creando audio: {e}")
-                return
-            # Hold the queue until this clip has had time to sound in
-            # full; the next queued clip starts right after.
-            await asyncio.sleep(duration + self._START_LAG_ALLOWANCE)
-
-    def _on_audio_state_changed(self, e):
-        # callback vacío como el original (evita errores)
+        self._pending += 1
+        self._idle.clear()
         try:
+            # Queue behind any clip still sounding instead of
+            # skipping: a flipped card must always be heard.
+            async with self._queue_lock:
+                await self._play_one(src)
+        finally:
+            self._pending -= 1
+            if self._pending <= 0:
+                self._pending = 0
+                self._idle.set()
+
+    async def _play_one(self, src: str):
+        completed = asyncio.Event()
+
+        def on_state_change(e):
+            try:
+                state = getattr(e, "state", None)
+                name = getattr(state, "value", state)
+                if str(name).lower().endswith("completed"):
+                    completed.set()
+            except Exception as ex:
+                print(f"Error en callback de audio: {ex}")
+
+        try:
+            audio = fta.Audio(
+                src=src,
+                autoplay=True,
+                volume=1,
+                balance=0,
+                on_state_change=on_state_change,
+            )
+            # Mantener vivo (igual al original); nunca se monta.
+            self.active_audios.append(audio)
+            if len(self.active_audios) > 10:
+                self.active_audios.pop(0)
+        except Exception as e:
+            print(f"Error creando audio: {e}")
+            return
+        # Wait for the clip to really finish (download lag included),
+        # not just its nominal duration on the server clock.
+        timeout = audio_duration(src) + self._COMPLETION_TIMEOUT_ALLOWANCE
+        try:
+            await asyncio.wait_for(completed.wait(), timeout=timeout)
+        except asyncio.TimeoutError:
             pass
-        except Exception as ex:
-            print(f"Error en callback de audio: {ex}")

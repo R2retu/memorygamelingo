@@ -9,7 +9,6 @@ from services.asset_service import AssetService
 from services.audio_service import AudioService
 from controllers.robokob_controller import RobokobController
 from services.speech_service import SpeechPracticeService
-from shared.language import audio_duration
 
 
 class GameController:
@@ -65,6 +64,13 @@ class GameController:
         for c in self.state.cards:
             c.is_face_up = False
             c.is_matched = False
+
+        # Web build: fetch the board's clips now so flipping a card
+        # (above all Robokob's scheduled flips) plays from cache
+        # instead of downloading mid-turn and losing the sound.
+        preload = getattr(self.audio, "preload", None)
+        if preload is not None:
+            preload([c.audio_src for c in self.state.cards])
 
         self.state.notify()
 
@@ -154,6 +160,12 @@ class GameController:
 
         await asyncio.sleep(0.8)
 
+        # Let the second clip really finish sounding before the
+        # cards flip back / the turn passes (web download lag).
+        wait_idle = getattr(self.audio, "wait_idle", None)
+        if wait_idle is not None:
+            await wait_idle()
+
         matched = (a.key == b.key)
 
         if matched:
@@ -226,22 +238,24 @@ class GameController:
         else:
             a_id, b_id = pair
 
-        # 1) primera carta
-        self._flip_for_robokob(a_id)
-        # Esperar a que termine el sonido de la primera carta antes de
-        # voltear la segunda: los clips duran 1.2-2.6 s y el hueco fijo
-        # de 1.0 s montaba los sonidos. +0.3 s de respiro.
-        await asyncio.sleep(audio_duration(self.state.cards[a_id].audio_src) + 0.3)
+        # 1) primera carta: voltear y esperar a que su sonido
+        # termine DE VERDAD antes de voltear la segunda. En web el
+        # clip se descarga y empieza tarde; con el reloj nominal la
+        # segunda carta volteaba (y su sonido se perdía) mientras la
+        # primera aún sonaba. play() espera el fin real del clip.
+        self._flip_for_robokob(a_id, play=False)
+        await self.audio.play(self.state.cards[a_id].audio_src)
+        await asyncio.sleep(0.3)
 
-        # 2) segunda carta
-        self._flip_for_robokob(b_id)
-        await asyncio.sleep(2.0)
+        # 2) segunda carta: igual, resolver solo tras oírla completa.
+        self._flip_for_robokob(b_id, play=False)
+        await self.audio.play(self.state.cards[b_id].audio_src)
 
         # preparar comparación
         self.state.flipped_ids = [a_id, b_id]
         self.state.notify()
 
-        await asyncio.sleep(1.2)
+        await asyncio.sleep(0.8)
 
         a = self.state.cards[a_id]
         b = self.state.cards[b_id]
@@ -280,7 +294,7 @@ class GameController:
             self.state.notify()
             return
 
-    def _flip_for_robokob(self, card_id: int):
+    def _flip_for_robokob(self, card_id: int, play: bool = True):
         card = self.state.cards[card_id]
         if card.is_matched:
             return
@@ -291,5 +305,5 @@ class GameController:
         self.robokob.remember(card_id, card.key, self.state)
         self.state.notify()
 
-        if card.audio_src:
+        if play and card.audio_src:
             asyncio.create_task(self.audio.play(card.audio_src))

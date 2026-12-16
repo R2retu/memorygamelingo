@@ -1637,16 +1637,31 @@ def test_flags_places_pools_draw_ten_pairs():
 
 def test_audio_queue_never_drops_a_clip():
     # Web/Safari bug (2026-12-16): Robokob's second card flipped in
-    # silence because play() skipped a clip arriving while the
-    # previous one was still sounding. Clips must queue, not drop.
+    # silence. Clips must queue, not drop, and play() must wait for
+    # the clip's real "completed" event — in the web build the clip
+    # downloads first, so the nominal duration on the server clock
+    # ends before the sound does and the next clip gets swallowed.
     import asyncio
     import services.audio_service as audio_module
 
     created = []
+    finished = []
 
     class FakeAudio:
         def __init__(self, **kwargs):
             created.append(kwargs["src"])
+            if kwargs.get("autoplay"):
+                callback = kwargs["on_state_change"]
+                src = kwargs["src"]
+
+                async def complete_later():
+                    # Download lag: finishes well after the nominal
+                    # 0.05 s duration the server clock expects.
+                    await asyncio.sleep(0.2)
+                    finished.append(src)
+                    callback(SimpleNamespace(state="completed"))
+
+                asyncio.get_running_loop().create_task(complete_later())
 
     real_audio = audio_module.fta.Audio
     real_duration = audio_module.audio_duration
@@ -1654,21 +1669,55 @@ def test_audio_queue_never_drops_a_clip():
     audio_module.audio_duration = lambda src: 0.05
     try:
         service = audio_module.AudioService(page=None)
-        service._START_LAG_ALLOWANCE = 0.01
 
         async def two_rapid_plays():
             # Second play arrives while the first is still sounding,
-            # exactly like Robokob's second flip on the web.
+            # exactly like Robokob's second flip on the web. The
+            # second player must not even be created until the
+            # first clip has really completed.
             await asyncio.gather(
                 service.play("audio/cat.mp3"),
                 service.play("audio/dog.mp3"),
             )
+            await service.wait_idle()
 
         asyncio.run(two_rapid_plays())
     finally:
         audio_module.fta.Audio = real_audio
         audio_module.audio_duration = real_duration
     assert created == ["audio/cat.mp3", "audio/dog.mp3"], created
+    assert finished == ["audio/cat.mp3", "audio/dog.mp3"], finished
+
+
+def test_audio_preload_web_only():
+    # Board clips are fetched at game start in the web build so
+    # Robokob's flips play from cache; on Android (local assets)
+    # preload is a no-op and holds no native players.
+    import services.audio_service as audio_module
+
+    created = []
+
+    class FakeAudio:
+        def __init__(self, **kwargs):
+            created.append((kwargs["src"], kwargs["autoplay"]))
+
+    real_audio = audio_module.fta.Audio
+    audio_module.fta.Audio = FakeAudio
+    try:
+        web_service = audio_module.AudioService(
+            page=SimpleNamespace(web=True))
+        web_service.preload(
+            ["audio/cat.mp3", "audio/cat.mp3", "audio/dog.mp3", ""])
+        assert created == [("audio/cat.mp3", False),
+                           ("audio/dog.mp3", False)], created
+
+        created.clear()
+        app_service = audio_module.AudioService(
+            page=SimpleNamespace(web=False))
+        app_service.preload(["audio/cat.mp3"])
+        assert created == [], created
+    finally:
+        audio_module.fta.Audio = real_audio
 
 
 if __name__ == "__main__":
