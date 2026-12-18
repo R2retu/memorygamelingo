@@ -1113,10 +1113,13 @@ def test_colors_numbers_pools_draw_ten_pairs():
                for c in state.cards)
     labels = {c.label for c in state.cards}
     assert len(labels) == 10 and labels <= {
-        "Rojo", "Azul", "Verde", "Amarillo", "Naranja", "Morado",
-        "Rosa", "Marrón", "Negro", "Blanco", "Gris", "Dorado",
-        "Plateado", "Turquesa", "Beige", "Granate", "Azul marino",
-        "Verde lima", "Coral", "Lavanda"}
+        "Ella tiene los labios rojos.", "Él lleva una camisa azul.", "Él lleva una corbata verde.",
+        "Ella lleva un sombrero amarillo.", "Él lleva una bufanda naranja.", "Ella lleva gafas moradas.",
+        "Ella lleva un suéter rosa.", "Él lleva una chaqueta marrón.", "Ella tiene el pelo negro.",
+        "Él tiene la barba blanca.", "Ella tiene el pelo gris.", "Ella lleva aretes dorados.",
+        "Ella lleva un collar plateado.", "Ella lleva un collar turquesa.", "Él lleva un suéter beige.",
+        "Ella lleva una bufanda granate.", "Él lleva una chaqueta azul marino.", "Ella lleva una gorra verde lima.",
+        "Ella lleva una blusa coral.", "Ella lleva una blusa lavanda.",}
     controller.start_game("1", "fr", "numbers")
     assert state.topic == "numbers"
     assert len(state.cards) == 20
