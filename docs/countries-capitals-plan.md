@@ -5,6 +5,13 @@ No está en `master`, no se quitó ningún tema viejo, el juego en vivo
 (Render) no cambia. Se activa cuando estén las figuras de Arturo y los
 audios, y Arturo confirme quitar South America, Central America y
 Mexico & Caribbean.
+Figuras de los 5 fijos guardadas el 2026-12-20 (10: país + capital
+de Colombia, Estados Unidos, México, España y Francia): Flet
+512×512 en `assets/imagesp/countries/` (recorte; relleno
+desenfocado en unitedstates, mexico, spain y france para no cortar
+bandera ni sitio) y Roku 320×200 en
+`memorygamelingo-roku/images/countries_rect/`, sin tocar el zip
+vigente (build 51). Faltan las 30 figuras de los 15 que rotan.
 
 ## Regla aprobada
 
