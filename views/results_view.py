@@ -218,14 +218,6 @@ class ResultsView(ft.View):
             spacing=8,
         )
 
-        footer = ft.Text(
-            "Smart Choices by Olga Lucia",
-            size=12,
-            color=ft.Colors.WHITE70,
-            text_align=ft.TextAlign.CENTER,
-        )
-        self._footer = footer
-
         # ---- EXIT circle: closes the application ----
         # Synchronous on purpose (see services/app_exit.py): awaiting
         # window.close() hangs forever on Android because the mobile
@@ -257,7 +249,6 @@ class ResultsView(ft.View):
         # only from the explicit Container spacers below.)
         self._after_play_spacer = ft.Container(height=24)
         self._after_store_spacer = ft.Container(height=24)
-        self._before_footer_spacer = ft.Container(height=28)
         self._column = ft.Column(
                     [
                         ft.Container(height=12),
@@ -276,13 +267,7 @@ class ResultsView(ft.View):
                         # Air after the storefront button
                         self._after_store_spacer,
                         exit_circle,
-                        # The "Smart Choices by Olga Lucia" footer sign
-                        # sits 3 spaces lower: guaranteed extra
-                        # separation from the store block (the
-                        # expanding spacer keeps it at the bottom).
-                        self._before_footer_spacer,
                         ft.Container(expand=True),
-                        footer,
                         ft.Container(height=8),
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
@@ -307,7 +292,6 @@ class ResultsView(ft.View):
             # without scrolling.
             self._after_play_spacer.height = 8
             self._after_store_spacer.height = 12
-            self._before_footer_spacer.height = 12
             try:
                 self.update()
             except Exception:

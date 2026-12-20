@@ -218,23 +218,21 @@ class HomeView(ft.View):
         refresh_figures()
 
         # --------- UI ----------
-        # Real banner image sent by Arturo ("Smart Choices by Olga Lucia",
-        # #WalmartPartner). 1892x635 (~3:1). Shown at 270x90 (same
-        # ratio) so the home stays compact and fits without scrolling
-        # with the topic selector back (2026-12-08, temas).
-        banner = ft.Image(
-            src="images/banner.jpg",
-            width=270,
-            height=90,
-            fit="cover",
-            border_radius=ft.border_radius.all(16),
-        )
-
+        # Arturo, 2026-12-20: no store banner on the home page.
+        # The game brand stands on its own; the Walmart store
+        # card remains only at the end of a game (results_view).
         title = ft.Text(
-            "Memory Game",
-            size=18,
+            "Memory Game Lingo",
+            size=32,
             color=ft.Colors.WHITE,
             weight=ft.FontWeight.BOLD,
+            text_align=ft.TextAlign.CENTER,
+        )
+        byline = ft.Text(
+            "by Olga Lucia",
+            size=16,
+            color=Theme.GOLD,
+            italic=True,
             text_align=ft.TextAlign.CENTER,
         )
 
@@ -290,8 +288,8 @@ class HomeView(ft.View):
         )
 
         # Compact vertical rhythm (small spacers) so the whole home
-        # fits in one phone screen with no scroll (~590px fixed).
-        # Banner, title, language, difficulty, topic, decorative
+        # fits in one phone screen with no scroll.
+        # Title, byline, language, difficulty, topic, decorative
         # figures of the chosen topic, Start, Exit and help. The
         # topic selector came back on 2026-12-08 (Animals / Fruits /
         # Vehicles, later Nature/Food/Home in a scrollable row);
@@ -302,12 +300,12 @@ class HomeView(ft.View):
             ft.SafeArea(
                 ft.Column(
                     [
-                        ft.Container(height=6),
-                        banner,
-                        ft.Container(height=6),
+                        ft.Container(height=18),
                         title,
+                        ft.Container(height=2),
+                        byline,
 
-                        ft.Container(height=10),
+                        ft.Container(height=18),
                         lang_title,
                         ft.Container(height=4),
                         lang_row,

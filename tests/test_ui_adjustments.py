@@ -57,9 +57,17 @@ def make_results(difficulty="1", human=6, robo=4):
 # ---------------- Home ----------------
 
 def test_home_title_is_memory_game():
-    texts = visible_texts(make_home())
-    assert "Memory Game" in texts
+    home = make_home()
+    texts = visible_texts(home)
+    assert "Memory Game Lingo" in texts
+    assert "by Olga Lucia" in texts
     assert "Language Memory Game" not in texts
+    # Arturo, 2026-12-20: no store banner on the home page.
+    assert not any("Smart Choices" in t for t in texts), texts
+    assert not any("#WalmartPartner" in t for t in texts), texts
+    image_srcs = [node.src for c in home.controls for node in walk(c)
+                  if isinstance(node, ft.Image)]
+    assert "images/banner.jpg" not in image_srcs
 
 
 def test_home_no_subtitle():
@@ -260,15 +268,14 @@ def test_board_turn_asterisk_colors():
     assert view.turn_asterisk.color == ft.Colors.GREEN
 
 
-def test_board_footer_kept_and_asterisk_below_it():
+def test_board_no_brand_footer_and_asterisk_kept():
     view, _ = make_game()
     column = view.controls[0].content
     assert column.spacing == 0
-    items = column.controls
-    footer_idx = items.index(view.footer_text)
-    asterisk_idx = items.index(view.turn_asterisk)
-    assert asterisk_idx > footer_idx
-    assert view.footer_text.value == "Smart Choices by Olga Lucia"
+    assert view.turn_asterisk in column.controls
+    # Arturo, 2026-12-20: no "Smart Choices" footer under the board.
+    assert not hasattr(view, "footer_text")
+    assert "Smart Choices by Olga Lucia" not in visible_texts(view)
 
 
 def test_board_cards_show_figure_only_no_text():
@@ -317,7 +324,10 @@ def test_results_no_save_or_not_now():
 def test_results_store_block_visible_with_gold_link():
     view = make_results()
     texts = visible_texts(view)
-    assert "Smart Choices by Olga Lucia" in texts
+    # Store card heading only: the old page footer is gone
+    # (Arturo, 2026-12-20), so the name appears exactly once.
+    assert texts.count("Smart Choices by Olga Lucia") == 1
+    assert not hasattr(view, "_footer")
     assert any("#WalmartPartner" in t for t in texts), texts
     assert "Visit our store" in texts
     # Descriptive storefront button (Walmart Creator compliance);
@@ -383,15 +393,9 @@ def test_results_spacing_round2():
     # A space after Play again and another after the Link/store block
     assert _spacer_height_after(items, view._play_again_btn) >= 20
     assert _spacer_height_after(items, view._store_area) >= 20
-    # Footer sign sits lower: at least ~3 spaces (24px) of fixed
-    # separation between the EXIT circle and the footer
-    exit_idx = items.index(view._exit_circle)
-    footer_idx = items.index(view._footer)
-    assert footer_idx > exit_idx
-    fixed = sum((c.height or 0) for c in items[exit_idx + 1:footer_idx]
-                if isinstance(c, ft.Container))
-    assert fixed >= 24, fixed
-    assert view._footer.value == "Smart Choices by Olga Lucia"
+    # No brand footer below the EXIT circle (Arturo, 2026-12-20).
+    assert view._exit_circle in items
+    assert not hasattr(view, "_footer")
 
 
 

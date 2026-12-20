@@ -12,13 +12,7 @@ class GameView(ft.View):
         # UI texts (English, like the mockup)
         self.score_text = ft.Text("", size=28, color=ft.Colors.YELLOW, weight=ft.FontWeight.BOLD)
         self.turn_text = ft.Text("", size=20, weight=ft.FontWeight.BOLD, color=ft.Colors.WHITE)
-        self.footer_text = ft.Text(
-            "Smart Choices by Olga Lucia",
-            size=12,
-            color=ft.Colors.WHITE70,
-            text_align=ft.TextAlign.CENTER,
-        )
-        # Turn asterisk under the footer: GREEN on the human's turn,
+        # Turn asterisk under the board: GREEN on the human's turn,
         # RED on Robokob's (updated in refresh(), together with the
         # score/turn colors).
         self.turn_asterisk = ft.Text(
@@ -93,11 +87,9 @@ class GameView(ft.View):
                         ft.Container(height=8),
                         self.practice_area,
                         ft.Row([], alignment=ft.MainAxisAlignment.CENTER),  # grid goes here
-                        # Air around the footer so it never sticks to
-                        # the board or to the bottom edge.
+                        # Air around the turn asterisk so it never
+                        # sticks to the board or to the bottom edge.
                         ft.Container(height=18),
-                        self.footer_text,
-                        ft.Container(height=2),
                         self.turn_asterisk,
                         ft.Container(height=10),
                     ],
@@ -105,8 +97,8 @@ class GameView(ft.View):
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     # spacing=0 on purpose: the rhythm comes only
                     # from the explicit spacers (the 10 px default
-                    # would inflate the column and push the footer
-                    # and asterisk off short screens).
+                    # would inflate the column and push the
+                    # asterisk off short screens).
                     spacing=0,
                 )
             )
@@ -149,8 +141,8 @@ class GameView(ft.View):
         # The "Say it" area is always reserved (68 px), so the
         # top estimate is fixed too and the board never moves.
         top_area_estimate = 150 + 68
-        # Footer + turn asterisk under the board need ~110 px
-        bottom_area_estimate = 110
+        # Turn asterisk under the board needs ~80 px
+        bottom_area_estimate = 80
 
         spacing = int(max(6, min(14, w * 0.02)))
         available_w = max(200, w - (side_padding * 2))
