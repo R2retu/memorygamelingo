@@ -11,7 +11,10 @@ de Colombia, Estados Unidos, México, España y Francia): Flet
 desenfocado en unitedstates, mexico, spain y france para no cortar
 bandera ni sitio) y Roku 320×200 en
 `memorygamelingo-roku/images/countries_rect/`, sin tocar el zip
-vigente (build 51). Faltan las 30 figuras de los 15 que rotan.
+vigente (build 51). El 2026-12-20 se guardaron también Italia,
+Reino Unido y Alemania (6 figuras, mismo tratamiento; relleno
+desenfocado en las tres de país). Faltan las 24 figuras de los
+12 países restantes que rotan.
 
 ## Regla aprobada
 
