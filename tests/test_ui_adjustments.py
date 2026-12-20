@@ -315,6 +315,19 @@ def test_board_cards_show_figure_only_no_text():
 
 # ---------------- Results ----------------
 
+def test_banner_on_home_and_results_not_board():
+    # Arturo, 2026-12-20: artwork banner on home and results;
+    # the board (images page) stays banner-free.
+    results = make_results()
+    srcs = [node.src for c in results.controls for node in walk(c)
+            if isinstance(node, ft.Image)]
+    assert srcs == ["imagesp/banner_home.jpg"]
+    board, _state = make_game()
+    board_srcs = [node.src for c in board.controls for node in walk(c)
+                  if isinstance(node, ft.Image)]
+    assert "imagesp/banner_home.jpg" not in board_srcs
+
+
 def test_results_level_pill():
     assert "Level: Easy" in visible_texts(make_results("1"))
     assert "Level: Medium" in visible_texts(make_results("2"))

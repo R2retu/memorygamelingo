@@ -40,6 +40,18 @@ class ResultsView(ft.View):
             title_color = ft.Colors.AMBER
         self._winner = winner
 
+        # Arturo, 2026-12-20: his artwork banner also heads the
+        # results page (home + results only; the board stays
+        # banner-free so the cards keep the whole screen).
+        # 260x112 keeps the banner's balanced aspect and leaves
+        # room for Play again, the store card and EXIT.
+        self._banner = ft.Image(
+            src="imagesp/banner_home.jpg",
+            width=260,
+            height=112,
+            fit=ft.BoxFit.CONTAIN,
+        )
+
         title_txt = ft.Text("Great job!", size=26, color=title_color, weight=ft.FontWeight.BOLD)
         winner_txt = ft.Text(winner_text, size=17, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
 
@@ -251,15 +263,17 @@ class ResultsView(ft.View):
         self._after_store_spacer = ft.Container(height=24)
         self._column = ft.Column(
                     [
-                        ft.Container(height=12),
-                        title_txt,
                         ft.Container(height=6),
+                        self._banner,
+                        ft.Container(height=4),
+                        title_txt,
+                        ft.Container(height=4),
                         winner_txt,
                         ft.Container(height=6),
                         level_pill,
                         ft.Container(height=8),
                         score_txt,
-                        ft.Container(height=14),
+                        ft.Container(height=10),
                         play_again_btn,
                         # Air after Play again (Arturo, 2026-12-08)
                         self._after_play_spacer,

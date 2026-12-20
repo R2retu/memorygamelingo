@@ -223,12 +223,13 @@ class HomeView(ft.View):
         # game (results_view). The home header is his artwork
         # banner ("Memory Game Lingo by Olga Lucia" with Olga
         # and Robokob), which replaces the old text title.
-        # 320x180 keeps the 16:9 artwork readable while the
-        # whole home still fits one phone screen, no scroll.
+        # 320x138 matches the balanced banner's aspect (equal
+        # space above "Memory" and below the circles) and keeps
+        # the whole home on one phone screen, no scroll.
         banner = ft.Image(
             src="imagesp/banner_home.jpg",
             width=320,
-            height=180,
+            height=138,
             fit=ft.BoxFit.CONTAIN,
         )
 
