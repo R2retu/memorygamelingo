@@ -59,8 +59,11 @@ def make_results(difficulty="1", human=6, robo=4):
 def test_home_title_is_memory_game():
     home = make_home()
     texts = visible_texts(home)
-    assert "Memory Game Lingo" in texts
-    assert "by Olga Lucia" in texts
+    # Arturo, 2026-12-20: the home header is his artwork banner
+    # ("Memory Game Lingo by Olga Lucia"), so the old text title
+    # and byline are gone (no duplication).
+    assert "Memory Game Lingo" not in texts
+    assert "by Olga Lucia" not in texts
     assert "Language Memory Game" not in texts
     # Arturo, 2026-12-20: no store banner on the home page.
     assert not any("Smart Choices" in t for t in texts), texts
@@ -68,6 +71,7 @@ def test_home_title_is_memory_game():
     image_srcs = [node.src for c in home.controls for node in walk(c)
                   if isinstance(node, ft.Image)]
     assert "images/banner.jpg" not in image_srcs
+    assert "imagesp/banner_home.jpg" in image_srcs
 
 
 def test_home_no_subtitle():
