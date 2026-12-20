@@ -76,7 +76,7 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector (Arturo, 2026-12-08): label + 29 pills in a
+    # Topic selector (Arturo, 2026-12-08): label + 27 pills in a
     # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
     for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
@@ -85,8 +85,7 @@ def test_home_topic_selector_pills():
                   "Family", "Body", "Clothes", "Shapes",
                   "Supermarket", "Appliances", "Travel",
                   "Doctor", "Kitchen", "Hotel", "Shopping",
-                  "Phone Calls", "South America", "Central America",
-                  "Mexico & Caribbean"):
+                  "Phone Calls", "Countries & Capitals"):
         assert label in texts, texts
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
                                        "nature", "food", "home",
@@ -97,9 +96,7 @@ def test_home_topic_selector_pills():
                                        "supermarket", "appliances",
                                        "travel", "doctor", "kitchen",
                                        "hotel", "shopping",
-                                       "phonecalls", "southamerica",
-                                       "centralamerica",
-                                       "mexicocaribbean"]
+                                       "phonecalls", "countries"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -478,15 +475,12 @@ def test_all_topic_assets_resolve():
                                         "supermarket", "appliances",
                                         "travel", "doctor", "kitchen",
                                         "hotel", "shopping",
-                                        "phonecalls", "southamerica",
-                                        "centralamerica",
-                                        "mexicocaribbean"]
+                                        "phonecalls", "countries"]
     for topic, data in TOPICS.items():
-        # All 29 topic pools have 20 items (Colors, Numbers,
-        # Family, Body, Clothes, Shapes, Supermarket,
-        # Appliances, Travel, Doctor, Kitchen and Hotel
-        # added 2026-12-10/11/12).
-        # Total: 580 items.
+        # All 27 topic pools have 20 items. Countries & Capitals
+        # (2026-12-20) replaced South America, Central America and
+        # Mexico & Caribbean; its capital faces/assets are checked
+        # in test_countries_capitals_active.
         expected = 20
         assert len(data["items"]) == expected
         for language in ("en", "es", "fr"):
@@ -1559,84 +1553,17 @@ def test_shopping_phonecalls_pools_draw_ten_pairs():
 
 
 
-def test_flags_places_pools_draw_ten_pairs():
-    # South America, Central America and Mexico & Caribbean
-    # (2026-12-14): flags and famous places, pools of 20,
-    # 10 distinct pairs, word labels (country/place name).
-    from controllers.game_controller import GameController
-    from controllers.robokob_controller import RobokobController
+def test_removed_flag_topics_not_offered():
+    # Arturo confirmed 2026-12-20: South America, Central America
+    # and Mexico & Caribbean are replaced by Countries & Capitals.
+    # Their assets stay in the repo, but they are not offered.
     from services.asset_service import LocalAssetService
+    from shared.language import TOPICS
 
-    state = GameState()
-    controller = GameController(
-        state=state,
-        asset_service=LocalAssetService(),
-        audio_service=SimpleNamespace(),
-        robokob=RobokobController(),
-        navigate=lambda path: None,
-    )
-    pools = {
-        "southamerica": (
-            "en",
-            {"argentina", "bolivia", "brazil", "chile", "colombia",
-             "ecuador", "guyana", "paraguay", "peru", "suriname",
-             "uruguay", "venezuela", "machupicchu", "amazon",
-             "andes", "patagonia", "iguazu", "galapagos",
-             "atacama", "rio"},
-            {"Argentina", "Bolivia", "Brazil", "Chile", "Colombia",
-             "Ecuador", "Guyana", "Paraguay", "Peru", "Suriname",
-             "Uruguay", "Venezuela", "Machu Picchu", "The Amazon",
-             "The Andes", "Patagonia", "Iguazu Falls",
-             "Galapagos Islands", "Atacama Desert",
-             "Rio de Janeiro"},
-            "audio/southamerica/",
-        ),
-        "centralamerica": (
-            "es",
-            {"guatemala", "honduras", "elsalvador", "nicaragua",
-             "costarica", "panama", "belize", "tikal", "copan",
-             "atitlan", "antigua", "sanjose", "canal", "roatan",
-             "monteverde", "arenal", "bluehole", "granada",
-             "leon", "santaan"},
-            {"Guatemala", "Honduras", "El Salvador", "Nicaragua",
-             "Costa Rica", "Panamá", "Belice", "Tikal", "Copán",
-             "Lago Atitlán", "Antigua", "San José",
-             "Canal de Panamá", "Roatán", "Monteverde",
-             "Volcán Arenal", "Agujero azul", "Granada", "León",
-             "Santa Ana"},
-            "audio/es/centralamerica/",
-        ),
-        "mexicocaribbean": (
-            "fr",
-            {"mexico", "cuba", "dominicanrepublic", "puertorico",
-             "jamaica", "haiti", "bahamas", "trinidad",
-             "chichenitza", "teotihuacan", "tulum", "cancun",
-             "havana", "varadero", "santodomingo", "sanjuan",
-             "kingston", "nassau", "portofspain", "oaxaca"},
-            {"Mexique", "Cuba", "République dominicaine",
-             "Porto Rico", "Jamaïque", "Haïti", "Bahamas",
-             "Trinité-et-Tobago", "Chichén Itzá", "Teotihuacán",
-             "Tulum", "Cancún", "La Havane", "Varadero",
-             "Saint-Domingue", "San Juan", "Kingston", "Nassau",
-             "Port-d'Espagne", "Oaxaca"},
-            "audio/fr/mexicocaribbean/",
-        ),
-    }
-    for topic, (language, pool, labels, audio_prefix) in pools.items():
-        controller.start_game("1", language, topic)
-        assert state.topic == topic
-        assert len(state.cards) == 20
-        drawn = {c.key for c in state.cards}
-        assert len(drawn) == 10 and drawn <= pool
-        for key in drawn:
-            assert sum(1 for c in state.cards if c.key == key) == 2
-        assert all(c.audio_src.startswith(audio_prefix)
-                   for c in state.cards)
-        assert all(c.image_src.startswith(f"imagesp/{topic}/")
-                   for c in state.cards)
-        card_labels = {c.label for c in state.cards}
-        assert len(card_labels) == 10 and card_labels <= labels
-
+    for topic in ("southamerica", "centralamerica", "mexicocaribbean"):
+        assert topic not in TOPICS
+        assert topic not in LocalAssetService().get_categories()
+    assert TOPICS["countries"]["label"] == "Countries & Capitals"
 
 def test_audio_queue_never_drops_a_clip():
     # Web/Safari bug (2026-12-16): Robokob's second card flipped in
@@ -1870,18 +1797,20 @@ def test_third_tap_ignored_while_pair_resolves():
     asyncio.run(scenario())
 
 
-def test_countries_capitals_prepared_and_hidden():
-    # Approved 2026-12-20, prepared only: 20 countries with country
-    # and capital phrases in EN/ES/FR, but NOT in TOPICS, so the home
-    # selector does not offer it until figures/audios are integrated.
+def test_countries_capitals_active():
+    # Approved and activated 2026-12-20: 20 countries with country
+    # and capital phrases in EN/ES/FR, offered in the home selector;
+    # all 40 figures and 120 audios exist with durations registered.
     import random as _random
 
     from shared.language import COUNTRIES, TOPICS, choose_country_keys
     from services.asset_service import LocalAssetService
 
-    assert "countries" not in TOPICS
-    assert "countries" not in LocalAssetService().get_categories()
-    assert len(TOPICS) == 29
+    assert "countries" in TOPICS
+    assert LocalAssetService().get_categories()[-1] == "countries"
+    assert len(TOPICS) == 27
+    for topic in ("southamerica", "centralamerica", "mexicocaribbean"):
+        assert topic not in TOPICS
     fixed, rotating, items = (COUNTRIES["fixed"], COUNTRIES["rotating"],
                               COUNTRIES["items"])
     assert fixed == ["colombia", "unitedstates", "mexico", "spain",
@@ -1918,6 +1847,18 @@ def test_countries_capitals_prepared_and_hidden():
     assert capital.audio_src == "audio/es/countries/colombia_capital.mp3"
     assert country.label == "Esta es Colombia."
     assert capital.label == "Su capital es Bogotá."
+
+    from shared.language import AUDIO_DURATIONS
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    assets = os.path.join(root, "assets")
+    for language in ("en", "es", "fr"):
+        for country_item, capital_item in (
+                LocalAssetService().get_country_pairs(language=language)):
+            for item in (country_item, capital_item):
+                assert os.path.isfile(os.path.join(assets, item.image_src)), item
+                assert os.path.isfile(os.path.join(assets, item.audio_src)), item
+                assert item.audio_src in AUDIO_DURATIONS, item
 
 
 def test_countries_board_pairs_country_with_capital():

@@ -1,10 +1,9 @@
 # Countries & Capitals — plan (aprobado por Arturo 2026-12-20)
 
-Estado: **preparado y oculto** en la rama `countries-capitals-prep`.
-No está en `master`, no se quitó ningún tema viejo, el juego en vivo
-(Render) no cambia. Se activa cuando estén las figuras de Arturo y los
-audios, y Arturo confirme quitar South America, Central America y
-Mexico & Caribbean.
+Estado: **ACTIVO** desde el 2026-12-20, con confirmación de Arturo.
+Figuras 40/40 y audios 120/120 integrados; South America, Central
+America y Mexico & Caribbean salieron del selector (27 temas). Los
+assets viejos quedan en el repo hasta que Arturo decida borrarlos.
 Figuras de los 5 fijos guardadas el 2026-12-20 (10: país + capital
 de Colombia, Estados Unidos, México, España y Francia): Flet
 512×512 en `assets/imagesp/countries/` (recorte; relleno
@@ -23,8 +22,7 @@ Japón, China, Egipto y Australia (8 figuras, mismo tratamiento;
 relleno desenfocado en las cuatro de país). El 2026-12-20 se
 guardaron también India, Rusia y Cuba (6 figuras, mismo
 tratamiento; relleno desenfocado en las tres de país):
-**figuras completas, 40/40** en Flet y Roku. Faltan los audios
-y la confirmación final de Arturo para activar.
+**figuras completas, 40/40** en Flet y Roku.
 
 ## Regla aprobada
 

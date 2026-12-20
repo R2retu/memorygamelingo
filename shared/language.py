@@ -1489,105 +1489,14 @@ TOPICS = {
             },
         },
     },
-    # South America (2026-12-14): flags and famous places,
-    # pool of 20, 10 pairs drawn.
-    "southamerica": {
-        "label": "South America",
-        "items": {
-            "argentina": {"en": "Argentina", "fr": "Argentine", "es": "Argentina"},
-            "bolivia": {"en": "Bolivia", "fr": "Bolivie", "es": "Bolivia"},
-            "brazil": {"en": "Brazil", "fr": "Brésil", "es": "Brasil"},
-            "chile": {"en": "Chile", "fr": "Chili", "es": "Chile"},
-            "colombia": {"en": "Colombia", "fr": "Colombie", "es": "Colombia"},
-            "ecuador": {"en": "Ecuador", "fr": "Équateur", "es": "Ecuador"},
-            "guyana": {"en": "Guyana", "fr": "Guyana", "es": "Guyana"},
-            "paraguay": {"en": "Paraguay", "fr": "Paraguay", "es": "Paraguay"},
-            "peru": {"en": "Peru", "fr": "Pérou", "es": "Perú"},
-            "suriname": {"en": "Suriname", "fr": "Suriname", "es": "Surinam"},
-            "uruguay": {"en": "Uruguay", "fr": "Uruguay", "es": "Uruguay"},
-            "venezuela": {"en": "Venezuela", "fr": "Venezuela", "es": "Venezuela"},
-            "machupicchu": {"en": "Machu Picchu", "fr": "Machu Picchu", "es": "Machu Picchu"},
-            "amazon": {"en": "The Amazon", "fr": "L'Amazonie", "es": "El Amazonas"},
-            "andes": {"en": "The Andes", "fr": "Les Andes", "es": "Los Andes"},
-            "patagonia": {"en": "Patagonia", "fr": "Patagonie", "es": "Patagonia"},
-            "iguazu": {"en": "Iguazu Falls", "fr": "Chutes d'Iguazú",
-                        "es": "Cataratas del Iguazú"},
-            "galapagos": {"en": "Galapagos Islands", "fr": "Îles Galápagos",
-                        "es": "Islas Galápagos"},
-            "atacama": {"en": "Atacama Desert", "fr": "Désert d'Atacama",
-                        "es": "Desierto de Atacama"},
-            "rio": {"en": "Rio de Janeiro", "fr": "Rio de Janeiro",
-                        "es": "Río de Janeiro"},
-        },
-    },
-    # Central America (2026-12-14): flags and famous places,
-    # pool of 20, 10 pairs drawn.
-    "centralamerica": {
-        "label": "Central America",
-        "items": {
-            "guatemala": {"en": "Guatemala", "fr": "Guatemala", "es": "Guatemala"},
-            "honduras": {"en": "Honduras", "fr": "Honduras", "es": "Honduras"},
-            "elsalvador": {"en": "El Salvador", "fr": "Salvador", "es": "El Salvador"},
-            "nicaragua": {"en": "Nicaragua", "fr": "Nicaragua", "es": "Nicaragua"},
-            "costarica": {"en": "Costa Rica", "fr": "Costa Rica", "es": "Costa Rica"},
-            "panama": {"en": "Panama", "fr": "Panama", "es": "Panamá"},
-            "belize": {"en": "Belize", "fr": "Belize", "es": "Belice"},
-            "tikal": {"en": "Tikal", "fr": "Tikal", "es": "Tikal"},
-            "copan": {"en": "Copan", "fr": "Copán", "es": "Copán"},
-            "atitlan": {"en": "Lake Atitlan", "fr": "Lac Atitlán", "es": "Lago Atitlán"},
-            "antigua": {"en": "Antigua", "fr": "Antigua", "es": "Antigua"},
-            "sanjose": {"en": "San Jose", "fr": "San José", "es": "San José"},
-            "canal": {"en": "Panama Canal", "fr": "Canal de Panama",
-                        "es": "Canal de Panamá"},
-            "roatan": {"en": "Roatan", "fr": "Roatán", "es": "Roatán"},
-            "monteverde": {"en": "Monteverde", "fr": "Monteverde", "es": "Monteverde"},
-            "arenal": {"en": "Arenal Volcano", "fr": "Volcan Arenal",
-                        "es": "Volcán Arenal"},
-            "bluehole": {"en": "Blue Hole", "fr": "Trou Bleu", "es": "Agujero azul"},
-            "granada": {"en": "Granada", "fr": "Grenade", "es": "Granada"},
-            "leon": {"en": "Leon", "fr": "León", "es": "León"},
-            "santaan": {"en": "Santa Ana", "fr": "Santa Ana", "es": "Santa Ana"},
-        },
-    },
-    # Mexico & Caribbean (2026-12-14): flags and famous places,
-    # pool of 20, 10 pairs drawn.
-    "mexicocaribbean": {
-        "label": "Mexico & Caribbean",
-        "items": {
-            "mexico": {"en": "Mexico", "fr": "Mexique", "es": "México"},
-            "cuba": {"en": "Cuba", "fr": "Cuba", "es": "Cuba"},
-            "dominicanrepublic": {"en": "Dominican Republic", "fr": "République dominicaine",
-                        "es": "República Dominicana"},
-            "puertorico": {"en": "Puerto Rico", "fr": "Porto Rico", "es": "Puerto Rico"},
-            "jamaica": {"en": "Jamaica", "fr": "Jamaïque", "es": "Jamaica"},
-            "haiti": {"en": "Haiti", "fr": "Haïti", "es": "Haití"},
-            "bahamas": {"en": "The Bahamas", "fr": "Bahamas", "es": "Las Bahamas"},
-            "trinidad": {"en": "Trinidad and Tobago", "fr": "Trinité-et-Tobago",
-                        "es": "Trinidad y Tobago"},
-            "chichenitza": {"en": "Chichen Itza", "fr": "Chichén Itzá", "es": "Chichén Itzá"},
-            "teotihuacan": {"en": "Teotihuacan", "fr": "Teotihuacán", "es": "Teotihuacán"},
-            "tulum": {"en": "Tulum", "fr": "Tulum", "es": "Tulum"},
-            "cancun": {"en": "Cancun", "fr": "Cancún", "es": "Cancún"},
-            "havana": {"en": "Havana", "fr": "La Havane", "es": "La Habana"},
-            "varadero": {"en": "Varadero", "fr": "Varadero", "es": "Varadero"},
-            "santodomingo": {"en": "Santo Domingo", "fr": "Saint-Domingue",
-                        "es": "Santo Domingo"},
-            "sanjuan": {"en": "San Juan", "fr": "San Juan", "es": "San Juan"},
-            "kingston": {"en": "Kingston", "fr": "Kingston", "es": "Kingston"},
-            "nassau": {"en": "Nassau", "fr": "Nassau", "es": "Nasáu"},
-            "portofspain": {"en": "Port of Spain", "fr": "Port-d'Espagne",
-                        "es": "Puerto España"},
-            "oaxaca": {"en": "Oaxaca", "fr": "Oaxaca", "es": "Oaxaca"},
-        },
-    },
 }
 
 # ------------------------------------------------------------------
-# Countries & Capitals (approved by Arturo 2026-12-20; PREPARED,
-# not active yet). This topic is deliberately NOT in TOPICS: the
-# home selector iterates TOPICS, so it stays hidden until the
-# figures and audios exist and Arturo confirms removing South
-# America, Central America and Mexico & Caribbean.
+# Countries & Capitals (approved by Arturo 2026-12-20; ACTIVE).
+# It replaces South America, Central America and
+# Mexico & Caribbean, removed from TOPICS on Arturo's confirmation
+# (their assets stay in the repo for now). The visible TOPICS entry
+# is added right after COUNTRIES below.
 #
 # Pair rule (approved): one card is the country (flag + famous
 # place), its pair is the capital. Both faces share the same
@@ -1596,13 +1505,12 @@ TOPICS = {
 # Each game deals the 5 fixed countries + 5 drawn at random from
 # the 15 rotating ones (see choose_country_keys).
 #
-# Assets (relative to assets/), once integrated:
+# Assets (relative to assets/):
 #   imagesp/countries/<key>.jpg          country face
 #   imagesp/countries/<key>_capital.jpg  capital face
 #   audio/countries/<key>.mp3            country phrase (EN)
 #   audio/countries/<key>_capital.mp3    capital phrase (EN)
 #   audio/es/countries/...  audio/fr/countries/...  (ES / FR)
-# Durations go in AUDIO_DURATIONS when the audios are integrated.
 COUNTRIES = {
     "label": "Countries & Capitals",
     "fixed": ["colombia", "unitedstates", "mexico", "spain", "france"],
@@ -1698,6 +1606,16 @@ def choose_country_keys(rng=None):
 
     rng = rng or _random
     return list(COUNTRIES["fixed"]) + rng.sample(COUNTRIES["rotating"], 5)
+
+
+# Visible selector entry (home pill + preview figures). Items carry
+# the country phrase; the board itself is built from pairs via
+# LocalAssetService.get_country_pairs(), never get_items().
+TOPICS["countries"] = {
+    "label": COUNTRIES["label"],
+    "items": {key: faces["country"]
+              for key, faces in COUNTRIES["items"].items()},
+}
 
 # Backwards-compatible alias (animals were the only topic before
 # 2026-12-08).
@@ -3476,6 +3394,127 @@ AUDIO_DURATIONS = {
     "audio/mexicocaribbean/oaxaca.mp3": 1.49,
     "audio/es/mexicocaribbean/oaxaca.mp3": 1.56,
     "audio/fr/mexicocaribbean/oaxaca.mp3": 1.22,
+    # Countries & Capitals (2026-12-20): country + capital phrases.
+    "audio/countries/colombia.mp3": 1.49,
+    "audio/es/countries/colombia.mp3": 1.58,
+    "audio/fr/countries/colombia.mp3": 1.32,
+    "audio/countries/colombia_capital.mp3": 2.09,
+    "audio/es/countries/colombia_capital.mp3": 2.02,
+    "audio/fr/countries/colombia_capital.mp3": 1.92,
+    "audio/countries/unitedstates.mp3": 2.33,
+    "audio/es/countries/unitedstates.mp3": 2.52,
+    "audio/fr/countries/unitedstates.mp3": 1.68,
+    "audio/countries/unitedstates_capital.mp3": 2.11,
+    "audio/es/countries/unitedstates_capital.mp3": 2.16,
+    "audio/fr/countries/unitedstates_capital.mp3": 2.18,
+    "audio/countries/mexico.mp3": 1.58,
+    "audio/es/countries/mexico.mp3": 1.51,
+    "audio/fr/countries/mexico.mp3": 1.37,
+    "audio/countries/mexico_capital.mp3": 2.57,
+    "audio/es/countries/mexico_capital.mp3": 2.71,
+    "audio/fr/countries/mexico_capital.mp3": 1.99,
+    "audio/countries/spain.mp3": 1.37,
+    "audio/es/countries/spain.mp3": 1.58,
+    "audio/fr/countries/spain.mp3": 1.27,
+    "audio/countries/spain_capital.mp3": 1.85,
+    "audio/es/countries/spain_capital.mp3": 1.97,
+    "audio/fr/countries/spain_capital.mp3": 1.90,
+    "audio/countries/france.mp3": 1.51,
+    "audio/es/countries/france.mp3": 1.56,
+    "audio/fr/countries/france.mp3": 1.30,
+    "audio/countries/france_capital.mp3": 1.99,
+    "audio/es/countries/france_capital.mp3": 2.02,
+    "audio/fr/countries/france_capital.mp3": 1.78,
+    "audio/countries/italy.mp3": 1.34,
+    "audio/es/countries/italy.mp3": 1.54,
+    "audio/fr/countries/italy.mp3": 1.15,
+    "audio/countries/italy_capital.mp3": 1.80,
+    "audio/es/countries/italy_capital.mp3": 1.90,
+    "audio/fr/countries/italy_capital.mp3": 1.80,
+    "audio/countries/unitedkingdom.mp3": 2.21,
+    "audio/es/countries/unitedkingdom.mp3": 2.16,
+    "audio/fr/countries/unitedkingdom.mp3": 1.49,
+    "audio/countries/unitedkingdom_capital.mp3": 1.87,
+    "audio/es/countries/unitedkingdom_capital.mp3": 2.09,
+    "audio/fr/countries/unitedkingdom_capital.mp3": 1.90,
+    "audio/countries/germany.mp3": 1.46,
+    "audio/es/countries/germany.mp3": 1.63,
+    "audio/fr/countries/germany.mp3": 1.25,
+    "audio/countries/germany_capital.mp3": 1.90,
+    "audio/es/countries/germany_capital.mp3": 1.94,
+    "audio/fr/countries/germany_capital.mp3": 1.85,
+    "audio/countries/brazil.mp3": 1.42,
+    "audio/es/countries/brazil.mp3": 1.49,
+    "audio/fr/countries/brazil.mp3": 1.32,
+    "audio/countries/brazil_capital.mp3": 1.99,
+    "audio/es/countries/brazil_capital.mp3": 2.11,
+    "audio/fr/countries/brazil_capital.mp3": 2.04,
+    "audio/countries/argentina.mp3": 1.61,
+    "audio/es/countries/argentina.mp3": 1.73,
+    "audio/fr/countries/argentina.mp3": 1.39,
+    "audio/countries/argentina_capital.mp3": 2.64,
+    "audio/es/countries/argentina_capital.mp3": 2.57,
+    "audio/fr/countries/argentina_capital.mp3": 2.40,
+    "audio/countries/peru.mp3": 1.34,
+    "audio/es/countries/peru.mp3": 1.30,
+    "audio/fr/countries/peru.mp3": 1.15,
+    "audio/countries/peru_capital.mp3": 1.75,
+    "audio/es/countries/peru_capital.mp3": 1.90,
+    "audio/fr/countries/peru_capital.mp3": 1.75,
+    "audio/countries/chile.mp3": 1.37,
+    "audio/es/countries/chile.mp3": 1.37,
+    "audio/fr/countries/chile.mp3": 1.18,
+    "audio/countries/chile_capital.mp3": 2.21,
+    "audio/es/countries/chile_capital.mp3": 2.09,
+    "audio/fr/countries/chile_capital.mp3": 2.09,
+    "audio/countries/canada.mp3": 1.37,
+    "audio/es/countries/canada.mp3": 1.46,
+    "audio/fr/countries/canada.mp3": 1.32,
+    "audio/countries/canada_capital.mp3": 1.80,
+    "audio/es/countries/canada_capital.mp3": 1.99,
+    "audio/fr/countries/canada_capital.mp3": 1.97,
+    "audio/countries/japan.mp3": 1.46,
+    "audio/es/countries/japan.mp3": 1.46,
+    "audio/fr/countries/japan.mp3": 1.18,
+    "audio/countries/japan_capital.mp3": 1.99,
+    "audio/es/countries/japan_capital.mp3": 1.94,
+    "audio/fr/countries/japan_capital.mp3": 1.85,
+    "audio/countries/china.mp3": 1.30,
+    "audio/es/countries/china.mp3": 1.39,
+    "audio/fr/countries/china.mp3": 1.18,
+    "audio/countries/china_capital.mp3": 1.97,
+    "audio/es/countries/china_capital.mp3": 1.99,
+    "audio/fr/countries/china_capital.mp3": 1.82,
+    "audio/countries/egypt.mp3": 1.37,
+    "audio/es/countries/egypt.mp3": 1.54,
+    "audio/fr/countries/egypt.mp3": 1.22,
+    "audio/countries/egypt_capital.mp3": 1.90,
+    "audio/es/countries/egypt_capital.mp3": 2.28,
+    "audio/fr/countries/egypt_capital.mp3": 2.14,
+    "audio/countries/australia.mp3": 1.58,
+    "audio/es/countries/australia.mp3": 1.63,
+    "audio/fr/countries/australia.mp3": 1.25,
+    "audio/countries/australia_capital.mp3": 1.90,
+    "audio/es/countries/australia_capital.mp3": 2.06,
+    "audio/fr/countries/australia_capital.mp3": 2.02,
+    "audio/countries/india.mp3": 1.30,
+    "audio/es/countries/india.mp3": 1.44,
+    "audio/fr/countries/india.mp3": 0.96,
+    "audio/countries/india_capital.mp3": 2.21,
+    "audio/es/countries/india_capital.mp3": 2.33,
+    "audio/fr/countries/india_capital.mp3": 2.23,
+    "audio/countries/russia.mp3": 1.32,
+    "audio/es/countries/russia.mp3": 1.49,
+    "audio/fr/countries/russia.mp3": 1.22,
+    "audio/countries/russia_capital.mp3": 2.04,
+    "audio/es/countries/russia_capital.mp3": 1.94,
+    "audio/fr/countries/russia_capital.mp3": 1.87,
+    "audio/countries/cuba.mp3": 1.30,
+    "audio/es/countries/cuba.mp3": 1.39,
+    "audio/fr/countries/cuba.mp3": 1.03,
+    "audio/countries/cuba_capital.mp3": 1.85,
+    "audio/es/countries/cuba_capital.mp3": 2.21,
+    "audio/fr/countries/cuba_capital.mp3": 2.16,
 }
 
 
