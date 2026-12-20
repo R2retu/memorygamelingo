@@ -18,8 +18,10 @@ también Brasil, Argentina, Perú y Chile (país + capital) y el
 país Canadá (9 figuras, mismo tratamiento; relleno desenfocado en
 las cinco de país; la de Canadá llegó pequeña, 298×167). El
 2026-12-20 se guardó también Ottawa, capital de Canadá (recorte;
-el Parlamento queda completo). Faltan 14 figuras: Japón, China,
-Egipto, Australia, India, Rusia y Cuba (país + capital).
+el Parlamento queda completo). El 2026-12-20 se guardaron también
+Japón, China, Egipto y Australia (8 figuras, mismo tratamiento;
+relleno desenfocado en las cuatro de país). Faltan 6 figuras:
+India, Rusia y Cuba (país + capital).
 
 ## Regla aprobada
 
