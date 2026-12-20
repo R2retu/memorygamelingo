@@ -12,6 +12,23 @@ from services.speech_service import SpeechPracticeService
 from shared.language import COUNTRIES, choose_country_keys
 
 
+def wrong_capital_card(a, b):
+    """Capital card to mark with a red X, or None.
+
+    Arturo, 2026-12-20: in Countries & Capitals, when the two
+    flipped cards are one country and one capital but not a pair,
+    the capital card gets a small red X so the player confirms
+    that is not that country's capital. Country + country,
+    capital + capital and a correct pair get no X. Normal topics
+    have face "" on both cards, so they never get one either.
+    """
+    if a.key == b.key:
+        return None
+    if {a.face, b.face} != {"country", "capital"}:
+        return None
+    return a if a.face == "capital" else b
+
+
 class GameController:
     def __init__(
         self,
@@ -183,6 +200,15 @@ class GameController:
             self.state.practice_label = ""
         self.state.notify()
 
+    def _mark_wrong_capital(self, a, b):
+        # Red X on the capital card only (see wrong_capital_card);
+        # shown while both cards stay visible, cleared on flip back.
+        marked = wrong_capital_card(a, b)
+        a.show_wrong_x = marked is a
+        b.show_wrong_x = marked is b
+        if marked is not None:
+            self.state.notify()
+
     async def _compare_two(self):
         if not self.state.deck:
             return
@@ -193,6 +219,7 @@ class GameController:
         a_id, b_id = self.state.flipped_ids[0], self.state.flipped_ids[1]
         a = self.state.cards[a_id]
         b = self.state.cards[b_id]
+        self._mark_wrong_capital(a, b)
 
         await asyncio.sleep(0.8)
 
@@ -218,6 +245,8 @@ class GameController:
         else:
             a.is_face_up = False
             b.is_face_up = False
+            a.show_wrong_x = False
+            b.show_wrong_x = False
 
         self.state.clear_flips()
 
@@ -285,6 +314,8 @@ class GameController:
 
         # 2) segunda carta: igual, resolver solo tras oírla completa.
         self._flip_for_robokob(b_id, play=False)
+        self._mark_wrong_capital(self.state.cards[a_id],
+                                 self.state.cards[b_id])
         await self.audio.play(self.state.cards[b_id].audio_src)
 
         # preparar comparación
@@ -304,6 +335,8 @@ class GameController:
         else:
             a.is_face_up = False
             b.is_face_up = False
+            a.show_wrong_x = False
+            b.show_wrong_x = False
 
         self.state.clear_flips()
 

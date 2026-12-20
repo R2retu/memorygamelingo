@@ -13,5 +13,9 @@ class Card:
     # pair share the same key (the country), so matching by key and
     # Robokob's memory need no special case. "" for normal topics.
     face: str = ""
+    # Countries & Capitals (Arturo, 2026-12-20): small red X on the
+    # capital card when the two flipped cards are country + capital
+    # but not a pair, confirming that is not that country's capital.
+    show_wrong_x: bool = False
     is_face_up: bool = False
     is_matched: bool = False

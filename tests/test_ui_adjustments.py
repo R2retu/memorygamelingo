@@ -303,10 +303,12 @@ def test_board_cards_show_figure_only_no_text():
         view.refresh()
         for container in view.card_controls:
             controls = container.content.controls
-            assert len(controls) == 1, (topic, controls)
+            # Figure + hidden red-X overlay (Countries wrong-capital
+            # mark); no word/phrase text sign on the card.
+            assert len(controls) == 2, (topic, controls)
             image = controls[0]
             assert isinstance(image, ft.Image), (topic, image)
-            assert not any(isinstance(c, ft.Text) for c in controls)
+            assert controls[1].visible is False
             assert image.height == int(container.height * 0.94)
             assert image.width == int(container.width * 0.94)
 
@@ -1913,6 +1915,50 @@ def test_countries_board_pairs_country_with_capital():
     new_keys = {c.key for c in state.cards}
     assert len(new_keys) == 10
     assert set(COUNTRIES["fixed"]) <= new_keys
+
+
+def test_countries_wrong_capital_gets_red_x():
+    # Arturo, 2026-12-20: country + capital that is not a pair ->
+    # small red X on the capital card while both stay visible.
+    # Country + country, capital + capital and a correct pair: no X.
+    from controllers.game_controller import wrong_capital_card
+    from models.card import Card
+
+    def card(key, face):
+        return Card(id=0, key=key, image_src="", audio_src="", face=face)
+
+    colombia, bogota = card("colombia", "country"), card("colombia", "capital")
+    peru, lima = card("peru", "country"), card("peru", "capital")
+    assert wrong_capital_card(colombia, lima) is lima
+    assert wrong_capital_card(lima, colombia) is lima
+    assert wrong_capital_card(colombia, peru) is None
+    assert wrong_capital_card(bogota, lima) is None
+    assert wrong_capital_card(colombia, bogota) is None
+    assert wrong_capital_card(bogota, colombia) is None
+    # Normal topics (face "" on both) never get an X.
+    assert wrong_capital_card(card("cat", ""), card("dog", "")) is None
+
+    # On the board the X overlay follows the mark and hides again
+    # when the cards flip back.
+    from models.deck import Deck
+    from services.asset_service import LocalAssetService
+
+    view, state = make_game()
+    state.topic = "countries"
+    state.deck = Deck.build_from_pairs(
+        LocalAssetService().get_country_pairs(language="en"))
+    view.card_controls = []
+    view.refresh()
+    marked = next(c for c in state.cards if c.face == "capital")
+    marked.is_face_up = True
+    marked.show_wrong_x = True
+    view.refresh()
+    assert view.card_x_controls[marked.id].visible is True
+    assert view.card_x_controls[marked.id].content.value == "✕"
+    marked.is_face_up = False
+    marked.show_wrong_x = False
+    view.refresh()
+    assert view.card_x_controls[marked.id].visible is False
 
 
 if __name__ == "__main__":

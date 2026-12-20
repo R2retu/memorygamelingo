@@ -72,6 +72,9 @@ class GameView(ft.View):
         # Grid + cards
         self.grid: ft.GridView | None = None
         self.card_controls: list[ft.Container] = []
+        # Small red X overlay per card (Countries & Capitals wrong
+        # capital mark); hidden except while that rule applies.
+        self.card_x_controls: list[ft.Container] = []
 
         # Responsive (same as original)
         self.page_ref.on_resized = self._on_page_resized
@@ -177,14 +180,24 @@ class GameView(ft.View):
             c.width = card_size
             c.height = card_size
             c.border_radius = radius
-            # content is Column([Image]) — figure only, no text
-            col = c.content
-            if isinstance(col, ft.Column) and col.controls:
-                img = col.controls[0]
+            # content is Stack([Image, red-X overlay]) — figure
+            # only, no word text; the X stays small in the corner.
+            stack = c.content
+            if isinstance(stack, ft.Stack) and stack.controls:
+                stack.width = card_size
+                stack.height = card_size
+                img = stack.controls[0]
                 if isinstance(img, ft.Image):
                     img.fit = ft.BoxFit.CONTAIN
                     img.width = int(card_size * 0.94)
                     img.height = int(card_size * 0.94)
+                    img.left = int(card_size * 0.03)
+                    img.top = int(card_size * 0.03)
+                if len(stack.controls) > 1:
+                    x_box = stack.controls[1]
+                    x_text = x_box.content
+                    if isinstance(x_text, ft.Text):
+                        x_text.size = max(14, int(card_size * 0.2))
 
         try:
             self.page_ref.update()
@@ -238,10 +251,14 @@ class GameView(ft.View):
         if self.state.deck and self.card_controls:
             for card in self.state.cards:
                 container = self.card_controls[card.id]
-                col: ft.Column = container.content  # type: ignore
-                img: ft.Image = col.controls[0]  # type: ignore
+                stack: ft.Stack = container.content  # type: ignore
+                img: ft.Image = stack.controls[0]  # type: ignore
                 face_up = card.is_face_up or card.is_matched
                 img.src = card.image_src if face_up else "imagesp/card_back.jpg"
+                # Red X only while the wrong capital stays visible.
+                if card.id < len(self.card_x_controls):
+                    self.card_x_controls[card.id].visible = bool(
+                        face_up and getattr(card, "show_wrong_x", False))
 
                 # green border if matched (as original)
                 if card.is_matched:
@@ -275,6 +292,7 @@ class GameView(ft.View):
         )
 
         self.card_controls.clear()
+        self.card_x_controls.clear()
         self.grid.controls.clear()
 
         # Create card containers (110x110, fit contain). Figure
@@ -283,13 +301,25 @@ class GameView(ft.View):
             def make_on_click(card_id: int):
                 return lambda e: self.controller.on_card_click(card_id)
 
-            img = ft.Image(src="imagesp/card_back.jpg", fit=ft.BoxFit.CONTAIN, width=103, height=103)
-            face = ft.Column(
-                [img],
-                spacing=0,
-                alignment=ft.MainAxisAlignment.CENTER,
-                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            img = ft.Image(src="imagesp/card_back.jpg", fit=ft.BoxFit.CONTAIN,
+                           width=103, height=103, left=3, top=3)
+            # Small red X in the top-right corner, on a pale disc so
+            # it reads over any photo. No on_click of its own: taps
+            # still land on the card container, and the board lock
+            # is unchanged. Hidden unless the controller marks this
+            # capital card as the wrong capital for the flipped
+            # country (Arturo, 2026-12-20).
+            x_mark = ft.Container(
+                content=ft.Text(
+                    "✕", size=22, color=ft.Colors.RED,
+                    weight=ft.FontWeight.BOLD,
+                    text_align=ft.TextAlign.CENTER),
+                top=4, right=4, visible=False,
+                bgcolor=ft.Colors.with_opacity(0.85, ft.Colors.WHITE),
+                border_radius=14,
+                padding=ft.padding.symmetric(horizontal=5, vertical=0),
             )
+            face = ft.Stack([img, x_mark], width=110, height=110)
             c = ft.Container(
                 content=face,
                 width=110,
@@ -300,4 +330,5 @@ class GameView(ft.View):
                 on_click=make_on_click(card.id),
             )
             self.card_controls.append(c)
+            self.card_x_controls.append(x_mark)
             self.grid.controls.append(c)
