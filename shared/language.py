@@ -1582,6 +1582,123 @@ TOPICS = {
     },
 }
 
+# ------------------------------------------------------------------
+# Countries & Capitals (approved by Arturo 2026-12-20; PREPARED,
+# not active yet). This topic is deliberately NOT in TOPICS: the
+# home selector iterates TOPICS, so it stays hidden until the
+# figures and audios exist and Arturo confirms removing South
+# America, Central America and Mexico & Caribbean.
+#
+# Pair rule (approved): one card is the country (flag + famous
+# place), its pair is the capital. Both faces share the same
+# Card.key (the country key), so matching, Robokob's memory and
+# the fixed match = repeat-turn rule work unchanged.
+# Each game deals the 5 fixed countries + 5 drawn at random from
+# the 15 rotating ones (see choose_country_keys).
+#
+# Assets (relative to assets/), once integrated:
+#   imagesp/countries/<key>.jpg          country face
+#   imagesp/countries/<key>_capital.jpg  capital face
+#   audio/countries/<key>.mp3            country phrase (EN)
+#   audio/countries/<key>_capital.mp3    capital phrase (EN)
+#   audio/es/countries/...  audio/fr/countries/...  (ES / FR)
+# Durations go in AUDIO_DURATIONS when the audios are integrated.
+COUNTRIES = {
+    "label": "Countries & Capitals",
+    "fixed": ["colombia", "unitedstates", "mexico", "spain", "france"],
+    "rotating": ["italy", "unitedkingdom", "germany", "brazil", "argentina", "peru", "chile", "canada", "japan", "china", "egypt", "australia", "india", "russia", "cuba"],
+    "items": {
+        "colombia": {
+            "country": {"en": "This is Colombia.", "fr": "C'est la Colombie.", "es": "Esta es Colombia."},
+            "capital": {"en": "Its capital is Bogota.", "fr": "Sa capitale est Bogota.", "es": "Su capital es Bogotá."},
+        },
+        "unitedstates": {
+            "country": {"en": "This is the United States.", "fr": "Ce sont les États-Unis.", "es": "Estos son los Estados Unidos."},
+            "capital": {"en": "Its capital is Washington.", "fr": "Sa capitale est Washington.", "es": "Su capital es Washington."},
+        },
+        "mexico": {
+            "country": {"en": "This is Mexico.", "fr": "C'est le Mexique.", "es": "Este es México."},
+            "capital": {"en": "Its capital is Mexico City.", "fr": "Sa capitale est Mexico.", "es": "Su capital es Ciudad de México."},
+        },
+        "spain": {
+            "country": {"en": "This is Spain.", "fr": "C'est l'Espagne.", "es": "Esta es España."},
+            "capital": {"en": "Its capital is Madrid.", "fr": "Sa capitale est Madrid.", "es": "Su capital es Madrid."},
+        },
+        "france": {
+            "country": {"en": "This is France.", "fr": "C'est la France.", "es": "Esta es Francia."},
+            "capital": {"en": "Its capital is Paris.", "fr": "Sa capitale est Paris.", "es": "Su capital es París."},
+        },
+        "italy": {
+            "country": {"en": "This is Italy.", "fr": "C'est l'Italie.", "es": "Esta es Italia."},
+            "capital": {"en": "Its capital is Rome.", "fr": "Sa capitale est Rome.", "es": "Su capital es Roma."},
+        },
+        "unitedkingdom": {
+            "country": {"en": "This is the United Kingdom.", "fr": "C'est le Royaume-Uni.", "es": "Este es el Reino Unido."},
+            "capital": {"en": "Its capital is London.", "fr": "Sa capitale est Londres.", "es": "Su capital es Londres."},
+        },
+        "germany": {
+            "country": {"en": "This is Germany.", "fr": "C'est l'Allemagne.", "es": "Esta es Alemania."},
+            "capital": {"en": "Its capital is Berlin.", "fr": "Sa capitale est Berlin.", "es": "Su capital es Berlín."},
+        },
+        "brazil": {
+            "country": {"en": "This is Brazil.", "fr": "C'est le Brésil.", "es": "Este es Brasil."},
+            "capital": {"en": "Its capital is Brasilia.", "fr": "Sa capitale est Brasilia.", "es": "Su capital es Brasilia."},
+        },
+        "argentina": {
+            "country": {"en": "This is Argentina.", "fr": "C'est l'Argentine.", "es": "Esta es Argentina."},
+            "capital": {"en": "Its capital is Buenos Aires.", "fr": "Sa capitale est Buenos Aires.", "es": "Su capital es Buenos Aires."},
+        },
+        "peru": {
+            "country": {"en": "This is Peru.", "fr": "C'est le Pérou.", "es": "Este es Perú."},
+            "capital": {"en": "Its capital is Lima.", "fr": "Sa capitale est Lima.", "es": "Su capital es Lima."},
+        },
+        "chile": {
+            "country": {"en": "This is Chile.", "fr": "C'est le Chili.", "es": "Este es Chile."},
+            "capital": {"en": "Its capital is Santiago.", "fr": "Sa capitale est Santiago.", "es": "Su capital es Santiago."},
+        },
+        "canada": {
+            "country": {"en": "This is Canada.", "fr": "C'est le Canada.", "es": "Este es Canadá."},
+            "capital": {"en": "Its capital is Ottawa.", "fr": "Sa capitale est Ottawa.", "es": "Su capital es Ottawa."},
+        },
+        "japan": {
+            "country": {"en": "This is Japan.", "fr": "C'est le Japon.", "es": "Este es Japón."},
+            "capital": {"en": "Its capital is Tokyo.", "fr": "Sa capitale est Tokyo.", "es": "Su capital es Tokio."},
+        },
+        "china": {
+            "country": {"en": "This is China.", "fr": "C'est la Chine.", "es": "Esta es China."},
+            "capital": {"en": "Its capital is Beijing.", "fr": "Sa capitale est Pékin.", "es": "Su capital es Pekín."},
+        },
+        "egypt": {
+            "country": {"en": "This is Egypt.", "fr": "C'est l'Égypte.", "es": "Este es Egipto."},
+            "capital": {"en": "Its capital is Cairo.", "fr": "Sa capitale est Le Caire.", "es": "Su capital es El Cairo."},
+        },
+        "australia": {
+            "country": {"en": "This is Australia.", "fr": "C'est l'Australie.", "es": "Esta es Australia."},
+            "capital": {"en": "Its capital is Canberra.", "fr": "Sa capitale est Canberra.", "es": "Su capital es Canberra."},
+        },
+        "india": {
+            "country": {"en": "This is India.", "fr": "C'est l'Inde.", "es": "Esta es India."},
+            "capital": {"en": "Its capital is New Delhi.", "fr": "Sa capitale est New Delhi.", "es": "Su capital es Nueva Delhi."},
+        },
+        "russia": {
+            "country": {"en": "This is Russia.", "fr": "C'est la Russie.", "es": "Esta es Rusia."},
+            "capital": {"en": "Its capital is Moscow.", "fr": "Sa capitale est Moscou.", "es": "Su capital es Moscú."},
+        },
+        "cuba": {
+            "country": {"en": "This is Cuba.", "fr": "C'est Cuba.", "es": "Esta es Cuba."},
+            "capital": {"en": "Its capital is Havana.", "fr": "Sa capitale est La Havane.", "es": "Su capital es La Habana."},
+        },
+    },
+}
+
+
+def choose_country_keys(rng=None):
+    """10 country keys for one game: 5 fixed + 5 rotating."""
+    import random as _random
+
+    rng = rng or _random
+    return list(COUNTRIES["fixed"]) + rng.sample(COUNTRIES["rotating"], 5)
+
 # Backwards-compatible alias (animals were the only topic before
 # 2026-12-08).
 ANIMAL_NAMES = TOPICS["animals"]["items"]

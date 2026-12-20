@@ -9,6 +9,7 @@ from services.asset_service import AssetService
 from services.audio_service import AudioService
 from controllers.robokob_controller import RobokobController
 from services.speech_service import SpeechPracticeService
+from shared.language import COUNTRIES, choose_country_keys
 
 
 class GameController:
@@ -43,6 +44,32 @@ class GameController:
         self.state.practice_label = ""
         self.state.practice_message = ""
         self.robokob.reset()
+
+        if self.state.topic == "countries":
+            # Countries & Capitals (approved 2026-12-20, hidden until
+            # figures/audios land): 5 fixed + 5 rotating countries,
+            # each pair is country card + capital card. "Same cards"
+            # redeals the same 10 countries; "New mix" redraws the
+            # rotating five. Match = repeat turn, unchanged.
+            known = COUNTRIES["items"]
+            if item_keys and len(item_keys) == 10 and \
+                    len(set(item_keys)) == 10 and \
+                    all(k in known for k in item_keys):
+                keys = list(item_keys)
+            else:
+                keys = choose_country_keys()
+            pairs = self.assets.get_country_pairs(
+                language=self.state.language, keys=keys)
+            self.state.last_item_keys = keys
+            self.state.deck = Deck.build_from_pairs(pairs)
+            for c in self.state.cards:
+                c.is_face_up = False
+                c.is_matched = False
+            preload = getattr(self.audio, "preload", None)
+            if preload is not None:
+                preload([c.audio_src for c in self.state.cards])
+            self.state.notify()
+            return
 
         items = self.assets.get_items(self.state.topic, language=self.state.language)
         if item_keys:

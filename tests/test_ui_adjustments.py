@@ -1870,6 +1870,102 @@ def test_third_tap_ignored_while_pair_resolves():
     asyncio.run(scenario())
 
 
+def test_countries_capitals_prepared_and_hidden():
+    # Approved 2026-12-20, prepared only: 20 countries with country
+    # and capital phrases in EN/ES/FR, but NOT in TOPICS, so the home
+    # selector does not offer it until figures/audios are integrated.
+    import random as _random
+
+    from shared.language import COUNTRIES, TOPICS, choose_country_keys
+    from services.asset_service import LocalAssetService
+
+    assert "countries" not in TOPICS
+    assert "countries" not in LocalAssetService().get_categories()
+    assert len(TOPICS) == 29
+    fixed, rotating, items = (COUNTRIES["fixed"], COUNTRIES["rotating"],
+                              COUNTRIES["items"])
+    assert fixed == ["colombia", "unitedstates", "mexico", "spain",
+                     "france"]
+    assert len(rotating) == 15 and len(items) == 20
+    assert set(fixed) | set(rotating) == set(items)
+    assert not set(fixed) & set(rotating)
+    for key, faces in items.items():
+        for face in ("country", "capital"):
+            assert set(faces[face]) == {"en", "es", "fr"}, (key, face)
+            assert all(faces[face].values()), (key, face)
+    assert items["peru"]["country"]["es"] == "Este es Perú."
+    assert items["peru"]["capital"]["es"] == "Su capital es Lima."
+    assert items["spain"]["country"]["es"] == "Esta es España."
+    assert items["spain"]["country"]["fr"] == "C'est l'Espagne."
+
+    # Every draw: the 5 fixed + 5 distinct rotating.
+    for seed in range(20):
+        keys = choose_country_keys(_random.Random(seed))
+        assert len(keys) == 10 and len(set(keys)) == 10
+        assert set(fixed) <= set(keys)
+        assert len(set(keys) & set(rotating)) == 5
+
+    # Pair assets: both faces share the country key; paths relative.
+    pairs = LocalAssetService().get_country_pairs(language="es",
+                                                  keys=fixed)
+    assert len(pairs) == 5
+    country, capital = pairs[0]
+    assert country.key == capital.key == "colombia"
+    assert (country.face, capital.face) == ("country", "capital")
+    assert country.image_src == "imagesp/countries/colombia.jpg"
+    assert capital.image_src == "imagesp/countries/colombia_capital.jpg"
+    assert country.audio_src == "audio/es/countries/colombia.mp3"
+    assert capital.audio_src == "audio/es/countries/colombia_capital.mp3"
+    assert country.label == "Esta es Colombia."
+    assert capital.label == "Su capital es Bogotá."
+
+
+def test_countries_board_pairs_country_with_capital():
+    # Board: 20 cards, each country key exactly twice (one country
+    # face, one capital face), so key matching pairs country-capital
+    # and Robokob's key memory works unchanged.
+    import random as _random
+
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+    from shared.language import COUNTRIES
+
+    state = GameState()
+    controller = GameController(
+        state=state,
+        asset_service=LocalAssetService(),
+        audio_service=SimpleNamespace(),
+        robokob=RobokobController(),
+        navigate=lambda path: None,
+    )
+    _random.seed(3)
+    controller.start_game("3", "en", "countries")
+    assert len(state.cards) == 20
+    keys = {c.key for c in state.cards}
+    assert len(keys) == 10
+    assert set(COUNTRIES["fixed"]) <= keys
+    assert set(state.last_item_keys) == keys
+    for key in keys:
+        faces = sorted(c.face for c in state.cards if c.key == key)
+        assert faces == ["capital", "country"], (key, faces)
+    # Robokob remembers by key: seeing both faces is a known pair.
+    robokob = RobokobController()
+    state.difficulty = "3"
+    same = [c.id for c in state.cards if c.key == "colombia"]
+    for cid in same:
+        robokob.remember(cid, "colombia", state)
+    assert set(robokob.pick_pair(state)) == set(same)
+    # Same cards keeps the 10 countries; New mix keeps the 5 fixed.
+    controller.play_again(same_cards=True)
+    assert {c.key for c in state.cards} == keys
+    _random.seed(11)
+    controller.play_again(same_cards=False)
+    new_keys = {c.key for c in state.cards}
+    assert len(new_keys) == 10
+    assert set(COUNTRIES["fixed"]) <= new_keys
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]
