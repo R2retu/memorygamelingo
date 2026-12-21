@@ -1195,8 +1195,8 @@ def test_family_body_pools_draw_ten_pairs():
     labels = {c.label for c in state.cards}
     assert len(labels) == 10 and labels <= {
         "Mamá", "Papá", "Hermana", "Hermano", "Abuela", "Abuelo",
-        "Hijo", "Hija", "Tía", "Tío", "Primo", "Esposo", "Esposa",
-        "Niños", "Padres", "Gemelos", "Amigo", "Vecino", "Bebé",
+        "Hijo", "Hija", "Tía", "Tío", "Primos", "Esposo", "Esposa",
+        "Niños", "Padres", "Gemelas", "Amigas", "Vecina", "Bebé",
         "Familia"}
     controller.start_game("1", "fr", "body")
     assert state.topic == "body"
