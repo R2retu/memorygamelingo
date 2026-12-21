@@ -13,7 +13,8 @@ from shared.theme import Theme
 
 class PlayerEntryView(ft.View):
     def __init__(self, on_named, on_guest, saved_players=None,
-                 title="Who is playing?", route="/", on_back=None):
+                 title="Who is playing?", route="/", on_back=None,
+                 initial_error=""):
         super().__init__(route=route, bgcolor=ft.Colors.BLACK, scroll=ft.ScrollMode.AUTO)
         self._on_named = on_named
         self._on_guest = on_guest
@@ -35,7 +36,7 @@ class PlayerEntryView(ft.View):
             color=ft.Colors.WHITE, bgcolor=ft.Colors.GREY_900,
             border_color=Theme.GOLD, focused_border_color=Theme.GOLD)
         self._error = ft.Text(
-            "", size=15, color=ft.Colors.RED_200,
+            initial_error, size=15, color=ft.Colors.RED_200,
             text_align=ft.TextAlign.CENTER)
         self._enter_btn = ft.ElevatedButton(
             "Enter with my name", on_click=lambda _: self._enter(),

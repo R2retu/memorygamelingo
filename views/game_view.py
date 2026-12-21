@@ -1,3 +1,5 @@
+import asyncio
+
 import flet as ft
 
 
@@ -75,6 +77,13 @@ class GameView(ft.View):
         # Small red X overlay per card (Countries & Capitals wrong
         # capital mark); hidden except while that rule applies.
         self.card_x_controls: list[ft.Container] = []
+        # Card flip animation (Arturo, 2026-12-21): the card
+        # narrows around its vertical axis, swaps back/figure at
+        # the midpoint, then opens again. Visual only: game
+        # state, audio timing, locks and turns are unchanged.
+        self._displayed_face_up: dict[int, bool] = {}
+        self._flip_target: dict[int, bool] = {}
+        self._flip_generation: dict[int, int] = {}
 
         # Responsive (same as original)
         self.page_ref.on_resized = self._on_page_resized
@@ -279,11 +288,7 @@ class GameView(ft.View):
                 stack: ft.Stack = container.content  # type: ignore
                 img: ft.Image = stack.controls[0]  # type: ignore
                 face_up = card.is_face_up or card.is_matched
-                img.src = card.image_src if face_up else "imagesp/card_back.jpg"
-                # Red X only while the wrong capital stays visible.
-                if card.id < len(self.card_x_controls):
-                    self.card_x_controls[card.id].visible = bool(
-                        face_up and getattr(card, "show_wrong_x", False))
+                self._sync_card_face(card, container, img, face_up)
 
                 # green border if matched (as original)
                 if card.is_matched:
@@ -304,6 +309,72 @@ class GameView(ft.View):
 
         self.apply_responsive_layout()
 
+    def _sync_card_face(self, card, container, img, face_up: bool):
+        displayed = self._displayed_face_up.get(card.id)
+        if displayed is None:
+            self._displayed_face_up[card.id] = face_up
+            self._flip_target[card.id] = face_up
+            img.src = card.image_src if face_up else "imagesp/card_back.jpg"
+            self._sync_wrong_x(card, face_up)
+            return
+        if face_up == displayed:
+            self._flip_target[card.id] = face_up
+            self._flip_generation[card.id] = (
+                self._flip_generation.get(card.id, 0) + 1)
+            img.src = card.image_src if face_up else "imagesp/card_back.jpg"
+            container.scale = ft.Scale(scale_x=1)
+            self._sync_wrong_x(card, face_up)
+            return
+        if self._flip_target.get(card.id) == face_up:
+            # Animation already heading to this face.
+            self._sync_wrong_x(card, displayed)
+            return
+        self._flip_target[card.id] = face_up
+        run_task = getattr(self.page_ref, "run_task", None)
+        if run_task is None:
+            # Headless/tests: swap immediately, no animation host.
+            self._displayed_face_up[card.id] = face_up
+            img.src = card.image_src if face_up else "imagesp/card_back.jpg"
+            container.scale = ft.Scale(scale_x=1)
+            self._sync_wrong_x(card, face_up)
+            return
+        generation = self._flip_generation.get(card.id, 0) + 1
+        self._flip_generation[card.id] = generation
+        self._sync_wrong_x(card, displayed)
+        run_task(self._animate_card_flip, card, container, img,
+                 face_up, generation)
+
+    def _sync_wrong_x(self, card, displayed_face_up: bool):
+        # Red X only while the wrong capital stays visible.
+        if card.id < len(self.card_x_controls):
+            self.card_x_controls[card.id].visible = bool(
+                displayed_face_up
+                and getattr(card, "show_wrong_x", False))
+
+    async def _animate_card_flip(self, card, container, img,
+                                 face_up: bool, generation: int):
+        # Narrow to the vertical axis, swap the face, open again.
+        # ~220 ms total; the controller/audio do not wait for it.
+        container.scale = ft.Scale(scale_x=0.05)
+        self._update_card(container)
+        await asyncio.sleep(0.115)
+        if self._flip_generation.get(card.id) != generation:
+            return
+        self._displayed_face_up[card.id] = face_up
+        img.src = card.image_src if face_up else "imagesp/card_back.jpg"
+        self._sync_wrong_x(card, face_up)
+        container.scale = ft.Scale(scale_x=1)
+        self._update_card(container)
+
+    def _update_card(self, container):
+        try:
+            container.update()
+        except Exception:
+            try:
+                self.page_ref.update()
+            except Exception:
+                pass
+
     def _build_grid(self):
         # Grid as the original
         self.grid = ft.GridView(
@@ -318,6 +389,9 @@ class GameView(ft.View):
 
         self.card_controls.clear()
         self.card_x_controls.clear()
+        self._displayed_face_up.clear()
+        self._flip_target.clear()
+        self._flip_generation.clear()
         self.grid.controls.clear()
 
         # Create card containers (110x110, fit contain). Figure
@@ -353,6 +427,9 @@ class GameView(ft.View):
                 border_radius=12,
                 border=ft.border.all(1, ft.Colors.WHITE24),
                 on_click=make_on_click(card.id),
+                animate_scale=ft.Animation(
+                    110, ft.AnimationCurve.EASE_IN_OUT),
+                scale=ft.Scale(scale_x=1),
             )
             self.card_controls.append(c)
             self.card_x_controls.append(x_mark)

@@ -2247,6 +2247,56 @@ def test_two_players_turns_scores_and_stats():
 
 
 
+def test_card_flip_animation_swaps_face_at_midpoint():
+    import asyncio
+
+    from models.deck import Deck
+    from services.asset_service import LocalAssetService
+
+    scheduled = []
+    page = SimpleNamespace(
+        width=400, height=800, update=lambda: None,
+        run_task=lambda coro, *args: scheduled.append((coro, args)))
+    state = GameState()
+    state.deck = Deck.build_from_items(
+        LocalAssetService().get_items("animals", language="en")[:10])
+    controller = SimpleNamespace(on_card_click=lambda cid: None)
+    view = GameView(page=page, state=state, controller=controller)
+    card = state.cards[0]
+    container = view.card_controls[card.id]
+    img = container.content.controls[0]
+    assert img.src == "imagesp/card_back.jpg"
+    assert container.animate_scale.duration == 110
+
+    async def run_scheduled():
+        coro, args = scheduled.pop()
+        task = asyncio.create_task(coro(*args))
+        await asyncio.sleep(0)
+        # Narrowing around the vertical axis, old face still shown.
+        assert container.scale.scale_x == 0.05
+        await task
+
+    async def scenario():
+        # Flip up: figure appears at the midpoint, then opens.
+        card.is_face_up = True
+        view.refresh()
+        assert len(scheduled) == 1
+        assert img.src == "imagesp/card_back.jpg"
+        await run_scheduled()
+        assert img.src == card.image_src
+        assert container.scale.scale_x == 1
+        # Flip back down: same animation in reverse.
+        card.is_face_up = False
+        view.refresh()
+        assert len(scheduled) == 1
+        assert img.src == card.image_src
+        await run_scheduled()
+        assert img.src == "imagesp/card_back.jpg"
+        assert container.scale.scale_x == 1
+
+    asyncio.run(scenario())
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]

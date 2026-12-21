@@ -70,6 +70,7 @@ def main(page: ft.Page):
         render_route("/")
 
     pending_game = {}
+    player2_error = ""
 
     def start_from_home(difficulty, language, topic):
         if state.is_two_players:
@@ -90,6 +91,14 @@ def main(page: ft.Page):
         page.go("/game")
 
     def enter_player2_named(first_name, last_name):
+        nonlocal player2_error
+        if (not state.is_guest
+                and first_name.casefold() == state.player_first_name.casefold()
+                and last_name.casefold() == state.player_last_name.casefold()):
+            player2_error = "Player 2 must be a different person."
+            render_route("/player2")
+            return
+        player2_error = ""
         state.player2_first_name = first_name
         state.player2_last_name = last_name
         state.player2_is_guest = False
@@ -127,10 +136,17 @@ def main(page: ft.Page):
             page.views.append(PlayerEntryView(
                 on_named=enter_player2_named,
                 on_guest=enter_player2_guest,
-                saved_players=player_stats.cached_players(),
+                saved_players=[
+                    player for player in player_stats.cached_players()
+                    if state.is_guest or (
+                        player.get("first_name", "").casefold()
+                        != state.player_first_name.casefold()
+                        or player.get("last_name", "").casefold()
+                        != state.player_last_name.casefold())],
                 title="Player 2",
                 route="/player2",
-                on_back=lambda: render_route("/")))
+                on_back=lambda: render_route("/"),
+                initial_error=player2_error))
 
         elif r == "/":
             player_name = (
