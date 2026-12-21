@@ -1,6 +1,7 @@
 from __future__ import annotations
 import asyncio
 import random
+import time
 from typing import Callable, Optional
 
 from models.deck import Deck
@@ -38,6 +39,7 @@ class GameController:
         robokob: RobokobController,
         navigate: Callable[[str], None],
         speech_service=None,
+        on_game_finished=None,
     ):
         self.state = state
         self.assets = asset_service
@@ -46,6 +48,9 @@ class GameController:
         self.navigate = navigate
         # Optional pronunciation practice; injectable for tests.
         self.speech = speech_service or SpeechPracticeService()
+        # Named-player statistics callback (app.py); Guest games
+        # are ignored by the stats service.
+        self.on_game_finished = on_game_finished
 
         self._task: Optional[asyncio.Task] = None
 
@@ -60,6 +65,13 @@ class GameController:
         self.state.clear_flips()
         self.state.practice_label = ""
         self.state.practice_message = ""
+        self.state.game_started_at = time.monotonic()
+        self.state.human_attempts = 0
+        self.state.human_hits = 0
+        self.state.current_missed_words = {}
+        self.state.current_seen_words = []
+        self.state.current_learned_words = []
+        self.state.stats_recorded = False
         self.robokob.reset()
 
         if self.state.topic == "countries":
@@ -78,6 +90,7 @@ class GameController:
             pairs = self.assets.get_country_pairs(
                 language=self.state.language, keys=keys)
             self.state.last_item_keys = keys
+            self._reset_seen_words()
             self.state.deck = Deck.build_from_pairs(pairs)
             for c in self.state.cards:
                 c.is_face_up = False
@@ -103,6 +116,7 @@ class GameController:
             # pairs at random. A pool of exactly 10 deals all.
             items = random.sample(items, 10)
         self.state.last_item_keys = [it.key for it in items]
+        self._reset_seen_words()
         self.state.deck = Deck.build_from_items(items)
 
         for c in self.state.cards:
@@ -117,6 +131,51 @@ class GameController:
             preload([c.audio_src for c in self.state.cards])
 
         self.state.notify()
+
+    def _reset_seen_words(self):
+        self.state.current_seen_words = [
+            f"{self.state.topic}:{key}" for key in self.state.last_item_keys
+        ]
+
+    def _record_human_attempt(self, a, b, matched: bool):
+        if self.state.turn != "human":
+            return
+        self.state.human_attempts += 1
+        if matched:
+            self.state.human_hits += 1
+            word = f"{self.state.topic}:{a.key}"
+            if word not in self.state.current_learned_words:
+                self.state.current_learned_words.append(word)
+            return
+        # Both flipped words are useful practice targets. Labels
+        # are what the player heard in the chosen language.
+        for card in (a, b):
+            label = card.label or card.key
+            self.state.current_missed_words[label] = (
+                self.state.current_missed_words.get(label, 0) + 1)
+
+    def _finish_game(self):
+        if self.state.stats_recorded:
+            return
+        self.state.stats_recorded = True
+        if self.on_game_finished is None:
+            return
+        duration = 0.0
+        if self.state.game_started_at:
+            duration = max(0.0, time.monotonic() - self.state.game_started_at)
+        self.on_game_finished({
+            "first_name": self.state.player_first_name,
+            "last_name": self.state.player_last_name,
+            "is_guest": self.state.is_guest,
+            "human_score": self.state.human_score,
+            "robokob_score": self.state.robokob_score,
+            "attempts": self.state.human_attempts,
+            "hits": self.state.human_hits,
+            "duration_seconds": duration,
+            "seen_words": list(self.state.current_seen_words),
+            "learned_words": list(self.state.current_learned_words),
+            "missed_words": dict(self.state.current_missed_words),
+        })
 
     def play_again(self, same_cards: bool):
         """Immediate rematch: same topic/language/difficulty.
@@ -230,6 +289,7 @@ class GameController:
             await wait_idle()
 
         matched = (a.key == b.key)
+        self._record_human_attempt(a, b, matched)
 
         if matched:
             a.is_matched = True
@@ -252,6 +312,7 @@ class GameController:
 
         # fin del juego
         if self.state.all_matched():
+            self._finish_game()
             self.state.locked = False
             self.state.notify()
             self.navigate("/results")
@@ -342,6 +403,7 @@ class GameController:
 
         # fin del juego
         if self.state.all_matched():
+            self._finish_game()
             self.state.locked = False
             self.state.notify()
             self.navigate("/results")

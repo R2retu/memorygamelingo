@@ -20,11 +20,13 @@ DIFFICULTIES = [
 
 
 class HomeView(ft.View):
-    def __init__(self, on_start, on_exit):
+    def __init__(self, on_start, on_exit, player_name="", on_my_results=None):
         super().__init__(route="/", bgcolor=ft.Colors.BLACK, scroll=ft.ScrollMode.AUTO)
 
         self._on_start = on_start
         self._on_exit = on_exit
+        self.player_name = player_name
+        self._on_my_results = on_my_results
 
         self.difficulty = "1"
         self.language = "en"
@@ -269,17 +271,30 @@ class HomeView(ft.View):
         )
         self._exit_btn = exit_btn
 
-        # Help button only (the "El Rincón de Olga Lucia" line was
-        # removed from this screen on 2026-12-08).
+        # Help, plus My Results only for a named player (Guest
+        # has no saved statistics or dashboard).
+        self._my_results_btn = None
+        footer_controls = []
+        if player_name and on_my_results is not None:
+            self._my_results_btn = ft.ElevatedButton(
+                "My Results",
+                on_click=lambda _: on_my_results(),
+                bgcolor=Theme.GOLD,
+                color=Theme.GOLD_TEXT,
+                width=190,
+                height=42,
+            )
+            footer_controls.append(self._my_results_btn)
+        footer_controls.append(
+            ft.IconButton(
+                icon=ft.Icons.HELP_OUTLINE,
+                icon_color=ft.Colors.WHITE,
+                tooltip="Help",
+                on_click=help_click,
+            )
+        )
         footer = ft.Row(
-            [
-                ft.IconButton(
-                    icon=ft.Icons.HELP_OUTLINE,
-                    icon_color=ft.Colors.WHITE,
-                    tooltip="Help",
-                    on_click=help_click,
-                ),
-            ],
+            footer_controls,
             alignment=ft.MainAxisAlignment.CENTER,
             spacing=10,
         )

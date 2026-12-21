@@ -1974,6 +1974,125 @@ def test_countries_wrong_capital_gets_red_x():
     assert view.card_x_controls[marked.id].visible is False
 
 
+# ---------------- Player entry + statistics dashboard ----------------
+
+def test_player_entry_named_and_guest():
+    from views.player_views import PlayerEntryView
+
+    calls = []
+    view = PlayerEntryView(
+        on_named=lambda first, last: calls.append((first, last)),
+        on_guest=lambda: calls.append("guest"))
+    texts = visible_texts(view)
+    assert "Who is playing?" in texts
+    assert "Enter with my name" in texts
+    assert "Guest" in texts
+    # Both first and last name are required for statistics.
+    view.first_name.value = "Arturo"
+    view._enter_btn.on_click(None)
+    assert calls == []
+    assert "first and last name" in view._error.value
+    view.last_name.value = "Parra"
+    view._enter_btn.on_click(None)
+    assert calls == [("Arturo", "Parra")]
+    view._guest_btn.on_click(None)
+    assert calls[-1] == "guest"
+
+
+def test_home_my_results_only_for_named_player():
+    guest = make_home()
+    assert "My Results" not in visible_texts(guest)
+    assert guest._my_results_btn is None
+    calls = []
+    named = HomeView(
+        on_start=lambda d, l, t: None, on_exit=lambda: None,
+        player_name="Arturo Parra",
+        on_my_results=lambda: calls.append(True))
+    assert "My Results" in visible_texts(named)
+    named._my_results_btn.on_click(None)
+    assert calls == [True]
+
+
+def test_player_stats_guest_not_saved_and_dashboard_values():
+    import asyncio
+
+    from services.player_stats import PlayerStatsService, dashboard_values
+
+    class FakeStorage:
+        def __init__(self):
+            self.data = {}
+        async def get(self, key):
+            return self.data.get(key)
+        async def set(self, key, value):
+            self.data[key] = value
+            return True
+
+    async def scenario():
+        storage = FakeStorage()
+        service = PlayerStatsService(storage=storage)
+        guest_summary = {
+            "is_guest": True, "first_name": "", "last_name": "",
+            "human_score": 6, "robokob_score": 4,
+            "attempts": 8, "hits": 6, "duration_seconds": 180,
+            "seen_words": ["animals:cat"], "learned_words": ["animals:cat"],
+            "missed_words": {"Owl": 2},
+        }
+        assert await service.record_game(guest_summary) is False
+        assert service.players == {}
+        assert storage.data == {}
+
+        await service.register("Arturo", "Parra")
+        summary = dict(guest_summary)
+        summary.update({
+            "is_guest": False, "first_name": "Arturo", "last_name": "Parra",
+            "seen_words": ["animals:cat", "animals:owl"],
+            "learned_words": ["animals:cat"],
+        })
+        assert await service.record_game(summary) is True
+        player = await service.get_player("arturo", "parra")
+        values = dashboard_values(player)
+        assert values["games"] == 1
+        assert values["wins"] == 1
+        assert values["accuracy"] == 75
+        assert values["learned_percent"] == 50
+        assert values["recent_pairs"] == [6]
+        assert values["best_time_seconds"] == 180
+        assert values["words_to_practice"] == [("Owl", 2)]
+        # A fresh service reads the same local record back.
+        service2 = PlayerStatsService(storage=storage)
+        assert (await service2.get_player("Arturo", "Parra"))["games"] == 1
+
+    asyncio.run(scenario())
+
+
+def test_dashboard_circles_bars_and_words():
+    from services.player_stats import apply_game, empty_player
+    from views.player_views import DashboardView
+
+    player = empty_player("Arturo", "Parra")
+    player = apply_game(player, {
+        "human_score": 6, "robokob_score": 4, "attempts": 8, "hits": 6,
+        "duration_seconds": 204,
+        "seen_words": ["animals:cat", "animals:owl"],
+        "learned_words": ["animals:cat"],
+        "missed_words": {"Owl": 4},
+    })
+    calls = []
+    view = DashboardView(player=player, on_home=lambda: calls.append(True))
+    texts = visible_texts(view)
+    for expected in ("My Results", "Arturo Parra · 1 games played",
+                     "Best time: 3:24", "75%", "1/1", "50%",
+                     "Accuracy", "Wins vs Robokob", "Words learned",
+                     "Pairs found per game", "Words to practice",
+                     "Owl · 4 misses", "Home"):
+        assert expected in texts, texts
+    rings = [node for c in view.controls for node in walk(c)
+             if isinstance(node, ft.ProgressRing)]
+    assert len(rings) == 3
+    view._home_btn.on_click(None)
+    assert calls == [True]
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]

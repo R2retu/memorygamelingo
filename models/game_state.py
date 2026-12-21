@@ -30,6 +30,20 @@ class GameState:
     practice_label: str = ""
     practice_message: str = ""
 
+    # Player entry (Arturo, 2026-12-20): named players get local
+    # statistics/dashboard; Guest plays without saving anything.
+    player_first_name: str = ""
+    player_last_name: str = ""
+    is_guest: bool = True
+    entered: bool = False
+    game_started_at: float = 0.0
+    human_attempts: int = 0
+    human_hits: int = 0
+    current_missed_words: dict = field(default_factory=dict)
+    current_seen_words: List[str] = field(default_factory=list)
+    current_learned_words: List[str] = field(default_factory=list)
+    stats_recorded: bool = False
+
     # observers (views subscribe)
     _listeners: List[Callable[[], None]] = field(default_factory=list, repr=False)
 
