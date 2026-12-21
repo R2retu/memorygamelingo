@@ -20,13 +20,16 @@ DIFFICULTIES = [
 
 
 class HomeView(ft.View):
-    def __init__(self, on_start, on_exit, player_name="", on_my_results=None):
+    def __init__(self, on_start, on_exit, player_name="", on_my_results=None,
+                 game_mode="robokob", on_mode_change=None):
         super().__init__(route="/", bgcolor=ft.Colors.BLACK, scroll=ft.ScrollMode.AUTO)
 
         self._on_start = on_start
         self._on_exit = on_exit
         self.player_name = player_name
         self._on_my_results = on_my_results
+        self._on_mode_change = on_mode_change
+        self.game_mode = game_mode if game_mode in ("robokob", "two_players") else "robokob"
 
         self.difficulty = "1"
         self.language = "en"
@@ -51,7 +54,8 @@ class HomeView(ft.View):
                 content=ft.Text(
                     "• Choose a topic, language and difficulty\n"
                     "• Find the pairs\n"
-                    "• If you miss, Robokob plays"
+                    "• If you miss, Robokob plays\n"
+                    "• 2 Players: take turns on this device"
                 ),
                 actions=[ft.TextButton("Close", on_click=lambda __: _set_dialog_open(False))],
             )
@@ -85,6 +89,7 @@ class HomeView(ft.View):
             return box, txt
 
         self._lang_pills = {}
+        self._mode_pills = {}
         self._diff_pills = {}
         self._topic_pills = {}
 
@@ -101,6 +106,20 @@ class HomeView(ft.View):
         def set_language(v: str):
             self.language = v
             refresh_pills(self._lang_pills, v)
+            try:
+                self.update()
+            except Exception:
+                pass
+
+        def set_mode(v: str, notify=True):
+            self.game_mode = v
+            refresh_pills(self._mode_pills, v)
+            # Difficulty only controls Robokob; hide it in
+            # 2-player mode so the choice is not confusing.
+            self._diff_title.visible = (v == "robokob")
+            self._diff_row.visible = (v == "robokob")
+            if notify and self._on_mode_change is not None:
+                self._on_mode_change(v)
             try:
                 self.update()
             except Exception:
@@ -125,6 +144,10 @@ class HomeView(ft.View):
 
         for code, label in LANGUAGES:
             self._lang_pills[code] = pill(label, code, code == self.language, set_language)
+        for label, value in (("Vs Robokob", "robokob"),
+                             ("2 Players", "two_players")):
+            self._mode_pills[value] = pill(
+                label, value, value == self.game_mode, set_mode, width=132)
         for label, value in DIFFICULTIES:
             self._diff_pills[value] = pill(label, value, value == self.difficulty, set_difficulty)
         for topic_key, data in TOPICS.items():
@@ -135,6 +158,11 @@ class HomeView(ft.View):
             [box for box, _ in self._lang_pills.values()],
             alignment=ft.MainAxisAlignment.CENTER, spacing=8, wrap=True,
         )
+        mode_row = ft.Row(
+            [box for box, _ in self._mode_pills.values()],
+            alignment=ft.MainAxisAlignment.CENTER, spacing=8, wrap=True,
+        )
+        self._mode_row = mode_row
         diff_row = ft.Row(
             [box for box, _ in self._diff_pills.values()],
             alignment=ft.MainAxisAlignment.CENTER, spacing=8, wrap=True,
@@ -236,7 +264,10 @@ class HomeView(ft.View):
         )
 
         lang_title = ft.Text("Language", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
+        mode_title = ft.Text("Mode", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
+        self._mode_title = mode_title
         diff_title = ft.Text("Difficulty", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
+        self._diff_title = diff_title
         topic_title = ft.Text("Topic", size=12, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
 
         start_btn = ft.ElevatedButton(
@@ -315,12 +346,17 @@ class HomeView(ft.View):
                         ft.Container(height=8),
                         banner,
 
-                        ft.Container(height=10),
+                        ft.Container(height=8),
                         lang_title,
                         ft.Container(height=4),
                         lang_row,
 
-                        # Air between the language and difficulty sections
+                        ft.Container(height=8),
+                        mode_title,
+                        ft.Container(height=4),
+                        mode_row,
+
+                        # Air between the mode and difficulty sections
                         ft.Container(height=8),
                         diff_title,
                         ft.Container(height=4),
@@ -366,3 +402,4 @@ class HomeView(ft.View):
 
         set_language("en")
         set_difficulty("1")
+        set_mode(self.game_mode, notify=False)

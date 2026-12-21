@@ -206,24 +206,43 @@ class GameView(ft.View):
 
     # ---------- UI refresh ----------
     def refresh(self):
-        # Score with turn colors: the player whose turn it is shows in
-        # GREEN, the other in RED. The turn indicator is green too.
+        # Score with turn colors. Solo keeps Human/Robokob and
+        # green/red. 2 Players shows both names: Player 1 green,
+        # Player 2 blue, inactive name muted; turn line names the
+        # player who must tap next.
         human_turn = self.state.turn == "human"
-        human_color = ft.Colors.GREEN if human_turn else ft.Colors.RED
-        robo_color = ft.Colors.RED if human_turn else ft.Colors.GREEN
+        two_players = bool(getattr(self.state, "is_two_players", False))
+        if two_players:
+            p1_name = self.state.player_display_name("human")
+            p2_name = self.state.player_display_name("player2")
+            human_color = ft.Colors.GREEN if human_turn else ft.Colors.WHITE70
+            robo_color = ft.Colors.BLUE_300 if not human_turn else ft.Colors.WHITE70
+            score_size = 24
+            left_label = f"{p1_name}: {self.state.human_score}"
+            right_label = f"{p2_name}: {self.state.robokob_score}"
+            turn_name = p1_name if human_turn else p2_name
+            turn_color = ft.Colors.GREEN if human_turn else ft.Colors.BLUE_300
+        else:
+            human_color = ft.Colors.GREEN if human_turn else ft.Colors.RED
+            robo_color = ft.Colors.RED if human_turn else ft.Colors.GREEN
+            score_size = 28
+            left_label = f"Human: {self.state.human_score}"
+            right_label = f"Robokob: {self.state.robokob_score}"
+            turn_name = "Player" if human_turn else "Robokob"
+            turn_color = ft.Colors.GREEN
         self.score_text.spans = [
             ft.TextSpan(
-                f"Human: {self.state.human_score}",
-                ft.TextStyle(color=human_color, size=28, weight=ft.FontWeight.BOLD),
+                left_label,
+                ft.TextStyle(color=human_color, size=score_size, weight=ft.FontWeight.BOLD),
             ),
             ft.TextSpan("    "),
             ft.TextSpan(
-                f"Robokob: {self.state.robokob_score}",
-                ft.TextStyle(color=robo_color, size=28, weight=ft.FontWeight.BOLD),
+                right_label,
+                ft.TextStyle(color=robo_color, size=score_size, weight=ft.FontWeight.BOLD),
             ),
         ]
-        self.turn_text.value = f"Turn: {'Player' if human_turn else 'Robokob'}"
-        self.turn_text.color = ft.Colors.GREEN
+        self.turn_text.value = f"Turn: {turn_name}"
+        self.turn_text.color = turn_color
         # Optional practice: the button is always in the same
         # fixed spot. Pale red + no click while there is no
         # fresh human pair to say; pale green + clickable right
@@ -240,8 +259,14 @@ class GameView(ft.View):
         self.practice_message.value = practice_msg
         self.practice_area.visible = True
         self.practice_area.height = 68
-        # Turn asterisk: green = human, red = Robokob
-        self.turn_asterisk.color = ft.Colors.GREEN if human_turn else ft.Colors.RED
+        # Turn asterisk: green = Player 1/human, blue = Player 2,
+        # red = Robokob.
+        if human_turn:
+            self.turn_asterisk.color = ft.Colors.GREEN
+        elif two_players:
+            self.turn_asterisk.color = ft.Colors.BLUE_300
+        else:
+            self.turn_asterisk.color = ft.Colors.RED
 
         # build grid if it does not exist yet or the deck changed
         if self.state.deck and (self.grid is None or len(self.card_controls) != len(self.state.cards)):

@@ -81,12 +81,15 @@ def apply_game(player: dict, summary: dict) -> dict:
     """Return updated stats for one completed named-player game."""
     updated = normalize_player(player, player.get("first_name", ""), player.get("last_name", ""))
     updated["games"] += 1
-    if int(summary.get("human_score", 0)) > int(summary.get("robokob_score", 0)):
+    own_score = summary.get("own_score", summary.get("human_score", 0))
+    opponent_score = summary.get(
+        "opponent_score", summary.get("robokob_score", 0))
+    if int(own_score) > int(opponent_score):
         updated["wins"] += 1
     updated["attempts"] += max(0, int(summary.get("attempts", 0)))
     updated["hits"] += max(0, int(summary.get("hits", 0)))
     updated["recent_pairs"] = (
-        updated["recent_pairs"] + [max(0, min(10, int(summary.get("human_score", 0))))]
+        updated["recent_pairs"] + [max(0, min(10, int(own_score)))]
     )[-20:]
     duration = summary.get("duration_seconds")
     if isinstance(duration, (int, float)) and duration > 0:
@@ -192,6 +195,19 @@ class PlayerStatsService:
             await self._save_locked()
             return dict(self.players[key])
 
+    def cached_players(self) -> list[dict]:
+        """Saved named players already loaded, sorted for choosing."""
+        players = [dict(player) for player in self.players.values()
+                   if player.get("first_name") and player.get("last_name")]
+        return sorted(
+            players,
+            key=lambda p: (
+                p["first_name"].casefold(), p["last_name"].casefold()))
+
+    async def saved_players(self) -> list[dict]:
+        await self.load()
+        return self.cached_players()
+
     async def get_player(self, first_name: str, last_name: str) -> dict:
         await self.load()
         key = player_key(first_name, last_name)
@@ -212,3 +228,17 @@ class PlayerStatsService:
             self.players[key] = apply_game(current, summary)
             await self._save_locked()
             return True
+
+    async def record_games(self, summaries) -> int:
+        """Record one summary or several (2-player mode).
+
+        Each named player is saved under their own name; Guest
+        summaries are ignored by record_game.
+        """
+        if isinstance(summaries, dict):
+            summaries = [summaries]
+        recorded = 0
+        for summary in summaries or []:
+            if await self.record_game(summary):
+                recorded += 1
+        return recorded

@@ -25,20 +25,27 @@ class ResultsView(ft.View):
         self._on_new_mix = on_new_mix or on_play_again
         self._on_home = on_home or on_play_again
 
-        # Determine the winner
+        # Determine the winner. 2 Players names the winning
+        # player; solo keeps the familiar You/Robokob wording.
+        two_players = bool(getattr(self.state, "is_two_players", False))
         if self.state.human_score > self.state.robokob_score:
             winner = "human"
-            winner_text = "You won!"
+            winner_text = (
+                f"{self.state.player_display_name('human')} won!"
+                if two_players else "You won!")
             title_color = ft.Colors.GREEN
         elif self.state.human_score < self.state.robokob_score:
-            winner = "robokob"
-            winner_text = "Robokob won"
-            title_color = ft.Colors.RED
+            winner = "player2" if two_players else "robokob"
+            winner_text = (
+                f"{self.state.player_display_name('player2')} won!"
+                if two_players else "Robokob won")
+            title_color = ft.Colors.BLUE_300 if two_players else ft.Colors.RED
         else:
             winner = "tie"
             winner_text = "It's a tie"
             title_color = ft.Colors.AMBER
         self._winner = winner
+        self._winner_text = winner_text
 
         # Arturo, 2026-12-20: his artwork banner also heads the
         # results page (home + results only; the board stays
@@ -56,14 +63,16 @@ class ResultsView(ft.View):
         winner_txt = ft.Text(winner_text, size=17, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD)
 
         # Level played, as a small pill under the winner message
-        level_label = LEVEL_LABELS.get(str(getattr(self.state, "difficulty", "1")), "Easy")
+        level_label = (
+            "2 Players" if two_players else
+            LEVEL_LABELS.get(str(getattr(self.state, "difficulty", "1")), "Easy"))
         level_pill = ft.Container(
             padding=ft.padding.symmetric(horizontal=14, vertical=4),
             border_radius=12,
             bgcolor=ft.Colors.GREY_900,
             border=ft.border.all(1, Theme.GOLD),
             content=ft.Text(
-                f"Level: {level_label}",
+                level_label if two_players else f"Level: {level_label}",
                 size=13,
                 color=ft.Colors.WHITE,
                 weight=ft.FontWeight.BOLD,
@@ -71,8 +80,14 @@ class ResultsView(ft.View):
         )
         self._level_pill = level_pill
 
+        score_label = (
+            f"{self.state.player_display_name('human')}: {self.state.human_score}"
+            f"  ·  {self.state.player_display_name('player2')}: "
+            f"{self.state.robokob_score}"
+            if two_players else
+            f"Human: {self.state.human_score}  ·  Robokob: {self.state.robokob_score}")
         score_txt = ft.Text(
-            f"Human: {self.state.human_score}  ·  Robokob: {self.state.robokob_score}",
+            score_label,
             size=17,
             color=ft.Colors.WHITE,
             weight=ft.FontWeight.BOLD,

@@ -36,12 +36,24 @@ class GameState:
     player_last_name: str = ""
     is_guest: bool = True
     entered: bool = False
+    # Arturo, 2026-12-21: saved names + optional local 2-player
+    # mode. Player 1 is the entered player above; Player 2 is
+    # chosen from saved names, a new name, or Guest. The legacy
+    # human/robokob score fields are Player 1 / opponent scores.
+    game_mode: str = "robokob"  # "robokob" | "two_players"
+    player2_first_name: str = ""
+    player2_last_name: str = ""
+    player2_is_guest: bool = True
     game_started_at: float = 0.0
     human_attempts: int = 0
     human_hits: int = 0
     current_missed_words: dict = field(default_factory=dict)
     current_seen_words: List[str] = field(default_factory=list)
     current_learned_words: List[str] = field(default_factory=list)
+    player2_attempts: int = 0
+    player2_hits: int = 0
+    player2_missed_words: dict = field(default_factory=dict)
+    player2_learned_words: List[str] = field(default_factory=list)
     stats_recorded: bool = False
 
     # observers (views subscribe)
@@ -56,6 +68,22 @@ class GameState:
                 fn()
             except Exception:
                 pass
+
+    @property
+    def is_two_players(self) -> bool:
+        return self.game_mode == "two_players"
+
+    def player_display_name(self, side: str) -> str:
+        """Short board/results name for human, player2 or robokob."""
+        if side == "robokob":
+            return "Robokob"
+        if side == "player2":
+            if self.player2_is_guest or not self.player2_first_name:
+                return "Player 2"
+            return self.player2_first_name
+        if self.is_guest or not self.player_first_name:
+            return "Player 1" if self.is_two_players else "You"
+        return self.player_first_name
 
     @property
     def cards(self) -> List[Card]:

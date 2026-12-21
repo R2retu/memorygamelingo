@@ -34,8 +34,10 @@ def main(page: ft.Page):
         page.run_task(handler, *args)
 
     def on_game_finished(summary):
-        # Guest summaries are ignored inside the service.
-        schedule(player_stats.record_game, summary)
+        # One summary solo, two in 2-player mode. Guest summaries
+        # are ignored inside the service; each named player is
+        # saved under their own name.
+        schedule(player_stats.record_games, summary)
 
     controller = GameController(
         state=state,
@@ -67,6 +69,39 @@ def main(page: ft.Page):
         state.entered = True
         render_route("/")
 
+    pending_game = {}
+
+    def start_from_home(difficulty, language, topic):
+        if state.is_two_players:
+            # Choose Player 2 (saved, new or Guest) before dealing.
+            pending_game.update(
+                difficulty=difficulty, language=language, topic=topic)
+            render_route("/player2")
+            return
+        controller.start_game(difficulty, language, topic)
+        page.go("/game")
+
+    def begin_two_player_game():
+        controller.start_game(
+            pending_game.get("difficulty", state.difficulty),
+            pending_game.get("language", state.language),
+            pending_game.get("topic", state.topic),
+            game_mode="two_players")
+        page.go("/game")
+
+    def enter_player2_named(first_name, last_name):
+        state.player2_first_name = first_name
+        state.player2_last_name = last_name
+        state.player2_is_guest = False
+        schedule(player_stats.register, first_name, last_name)
+        begin_two_player_game()
+
+    def enter_player2_guest():
+        state.player2_first_name = ""
+        state.player2_last_name = ""
+        state.player2_is_guest = True
+        begin_two_player_game()
+
     async def open_dashboard():
         if state.is_guest or not state.player_first_name:
             render_route("/")
@@ -85,7 +120,17 @@ def main(page: ft.Page):
 
         if r == "/" and not state.entered:
             page.views.append(PlayerEntryView(
-                on_named=enter_named, on_guest=enter_guest))
+                on_named=enter_named, on_guest=enter_guest,
+                saved_players=player_stats.cached_players()))
+
+        elif r == "/player2":
+            page.views.append(PlayerEntryView(
+                on_named=enter_player2_named,
+                on_guest=enter_player2_guest,
+                saved_players=player_stats.cached_players(),
+                title="Player 2",
+                route="/player2",
+                on_back=lambda: render_route("/")))
 
         elif r == "/":
             player_name = (
@@ -93,12 +138,15 @@ def main(page: ft.Page):
                 if not state.is_guest else "")
             page.views.append(
                 HomeView(
-                    on_start=lambda difficulty, language, topic: (controller.start_game(difficulty, language, topic), page.go("/game")),
+                    on_start=start_from_home,
                     on_exit=do_exit,
                     player_name=player_name,
                     on_my_results=(
                         (lambda: schedule(open_dashboard))
                         if player_name else None),
+                    game_mode=state.game_mode,
+                    on_mode_change=lambda mode: setattr(
+                        state, "game_mode", mode),
                 )
             )
 
@@ -163,5 +211,13 @@ def main(page: ft.Page):
     if not page.route:
         page.route = "/"
     render_route(page.route)
-    # Warm the local stats cache; entry remains usable meanwhile.
-    schedule(player_stats.load)
+
+    async def load_saved_players():
+        # Warm the local stats cache, then refresh the entry
+        # screen so saved-name buttons appear without typing.
+        await player_stats.load()
+        if (not state.entered and (page.route or "/") == "/") or \
+                page.route == "/player2":
+            render_route(page.route or "/")
+
+    schedule(load_saved_players)

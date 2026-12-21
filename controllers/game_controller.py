@@ -55,7 +55,9 @@ class GameController:
         self._task: Optional[asyncio.Task] = None
 
     def start_game(self, difficulty: str, language: str = "en", topic: str = "animals",
-                   item_keys: Optional[list] = None):
+                   item_keys: Optional[list] = None, game_mode: Optional[str] = None):
+        if game_mode in ("robokob", "two_players"):
+            self.state.game_mode = game_mode
         self.state.difficulty = str(difficulty)
         self.state.language = str(language)
         self.state.topic = str(topic)
@@ -71,6 +73,10 @@ class GameController:
         self.state.current_missed_words = {}
         self.state.current_seen_words = []
         self.state.current_learned_words = []
+        self.state.player2_attempts = 0
+        self.state.player2_hits = 0
+        self.state.player2_missed_words = {}
+        self.state.player2_learned_words = []
         self.state.stats_recorded = False
         self.robokob.reset()
 
@@ -138,21 +144,36 @@ class GameController:
         ]
 
     def _record_human_attempt(self, a, b, matched: bool):
-        if self.state.turn != "human":
+        """Record the current human player's attempt.
+
+        In 2-player mode Player 2 has separate counters/words so
+        each named player gets their own dashboard statistics.
+        Robokob attempts are never recorded as a human's.
+        """
+        if self.state.turn == "human":
+            self.state.human_attempts += 1
+            learned = self.state.current_learned_words
+            missed = self.state.current_missed_words
+            if matched:
+                self.state.human_hits += 1
+        elif self.state.is_two_players and self.state.turn == "player2":
+            self.state.player2_attempts += 1
+            learned = self.state.player2_learned_words
+            missed = self.state.player2_missed_words
+            if matched:
+                self.state.player2_hits += 1
+        else:
             return
-        self.state.human_attempts += 1
         if matched:
-            self.state.human_hits += 1
             word = f"{self.state.topic}:{a.key}"
-            if word not in self.state.current_learned_words:
-                self.state.current_learned_words.append(word)
+            if word not in learned:
+                learned.append(word)
             return
         # Both flipped words are useful practice targets. Labels
         # are what the player heard in the chosen language.
         for card in (a, b):
             label = card.label or card.key
-            self.state.current_missed_words[label] = (
-                self.state.current_missed_words.get(label, 0) + 1)
+            missed[label] = missed.get(label, 0) + 1
 
     def _finish_game(self):
         if self.state.stats_recorded:
@@ -163,19 +184,40 @@ class GameController:
         duration = 0.0
         if self.state.game_started_at:
             duration = max(0.0, time.monotonic() - self.state.game_started_at)
-        self.on_game_finished({
+        summaries = [{
             "first_name": self.state.player_first_name,
             "last_name": self.state.player_last_name,
             "is_guest": self.state.is_guest,
             "human_score": self.state.human_score,
             "robokob_score": self.state.robokob_score,
+            "own_score": self.state.human_score,
+            "opponent_score": self.state.robokob_score,
             "attempts": self.state.human_attempts,
             "hits": self.state.human_hits,
             "duration_seconds": duration,
             "seen_words": list(self.state.current_seen_words),
             "learned_words": list(self.state.current_learned_words),
             "missed_words": dict(self.state.current_missed_words),
-        })
+        }]
+        if self.state.is_two_players:
+            summaries.append({
+                "first_name": self.state.player2_first_name,
+                "last_name": self.state.player2_last_name,
+                "is_guest": self.state.player2_is_guest,
+                "human_score": self.state.robokob_score,
+                "robokob_score": self.state.human_score,
+                "own_score": self.state.robokob_score,
+                "opponent_score": self.state.human_score,
+                "attempts": self.state.player2_attempts,
+                "hits": self.state.player2_hits,
+                "duration_seconds": duration,
+                "seen_words": list(self.state.current_seen_words),
+                "learned_words": list(self.state.player2_learned_words),
+                "missed_words": dict(self.state.player2_missed_words),
+            })
+            self.on_game_finished(summaries)
+        else:
+            self.on_game_finished(summaries[0])
 
     def play_again(self, same_cards: bool):
         """Immediate rematch: same topic/language/difficulty.
@@ -194,7 +236,11 @@ class GameController:
     def on_card_click(self, card_id: int):
         if self.state.locked or not self.state.deck:
             return
-        if self.state.turn != "human":
+        # Solo: only the human taps. 2 players: whoever's turn it
+        # is taps on the same device; Robokob never taps here.
+        if self.state.turn not in ("human", "player2"):
+            return
+        if self.state.turn == "player2" and not self.state.is_two_players:
             return
         if len(self.state.flipped_ids) >= 2:
             # Two cards already up: board stays blocked until the
@@ -296,12 +342,13 @@ class GameController:
             b.is_matched = True
             if self.state.turn == "human":
                 self.state.human_score += 1
+            else:
+                self.state.robokob_score += 1
+            if self.state.turn in ("human", "player2"):
                 # Optional pronunciation practice for this pair;
                 # the button is an offer, never a gate.
                 self.state.practice_label = a.label
                 self.state.practice_message = ""
-            else:
-                self.state.robokob_score += 1
         else:
             a.is_face_up = False
             b.is_face_up = False
@@ -322,8 +369,11 @@ class GameController:
         # - si haces pareja, repites turno
         # - si fallas, cambias turno
         if matched:
-            # mantiene turno
+            # mantiene turno (match = repeat turn, both modes)
             pass
+        elif self.state.is_two_players:
+            self.state.turn = (
+                "player2" if self.state.turn == "human" else "human")
         else:
             self.state.turn = "robokob" if self.state.turn == "human" else "human"
 

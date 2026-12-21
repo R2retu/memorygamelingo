@@ -2082,7 +2082,7 @@ def test_dashboard_circles_bars_and_words():
     texts = visible_texts(view)
     for expected in ("My Results", "Arturo Parra · 1 games played",
                      "Best time: 3:24", "75%", "1/1", "50%",
-                     "Accuracy", "Wins vs Robokob", "Words learned",
+                     "Accuracy", "Wins", "Words learned",
                      "Pairs found per game", "Words to practice",
                      "Owl · 4 misses", "Home"):
         assert expected in texts, texts
@@ -2091,6 +2091,160 @@ def test_dashboard_circles_bars_and_words():
     assert len(rings) == 3
     view._home_btn.on_click(None)
     assert calls == [True]
+
+
+def test_saved_players_can_be_chosen_without_typing():
+    import asyncio
+
+    from services.player_stats import PlayerStatsService
+    from views.player_views import PlayerEntryView
+
+    class FakeStorage:
+        def __init__(self):
+            self.data = {}
+        async def get(self, key):
+            return self.data.get(key)
+        async def set(self, key, value):
+            self.data[key] = value
+            return True
+
+    async def scenario():
+        storage = FakeStorage()
+        service = PlayerStatsService(storage=storage)
+        await service.register("Olga", "Robayo")
+        await service.register("Arturo", "Parra")
+        # A fresh service (next launch) reads both saved names.
+        service2 = PlayerStatsService(storage=storage)
+        saved = await service2.saved_players()
+        assert [(p["first_name"], p["last_name"]) for p in saved] == [
+            ("Arturo", "Parra"), ("Olga", "Robayo")]
+        return saved
+
+    saved = asyncio.run(scenario())
+    calls = []
+    view = PlayerEntryView(
+        on_named=lambda first, last: calls.append((first, last)),
+        on_guest=lambda: calls.append("guest"),
+        saved_players=saved, title="Player 2")
+    texts = visible_texts(view)
+    assert "Player 2" in texts
+    assert "Saved players" in texts
+    assert "Arturo Parra" in texts and "Olga Robayo" in texts
+    assert len(view._saved_buttons) == 2
+    view._saved_buttons[1].on_click(None)
+    assert calls == [("Olga", "Robayo")]
+
+
+def test_home_mode_selector_two_players():
+    calls = []
+    home = HomeView(
+        on_start=lambda d, l, t: None, on_exit=lambda: None,
+        on_mode_change=lambda mode: calls.append(mode))
+    texts = visible_texts(home)
+    assert "Mode" in texts
+    assert "Vs Robokob" in texts and "2 Players" in texts
+    assert home.game_mode == "robokob"
+    assert home._diff_row.visible is True
+    home._mode_pills["two_players"][0].on_click(None)
+    assert home.game_mode == "two_players"
+    assert calls == ["two_players"]
+    # Difficulty controls Robokob only, so it hides in 2 Players.
+    assert home._diff_row.visible is False
+    home._mode_pills["robokob"][0].on_click(None)
+    assert home._diff_row.visible is True
+
+
+def test_two_players_turns_scores_and_stats():
+    import asyncio
+
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+    from services.player_stats import PlayerStatsService
+
+    async def scenario():
+        state = GameState()
+        state.player_first_name = "Arturo"
+        state.player_last_name = "Parra"
+        state.is_guest = False
+        state.player2_first_name = "Olga"
+        state.player2_last_name = "Robayo"
+        state.player2_is_guest = False
+        summaries = []
+        routes = []
+        controller = GameController(
+            state=state,
+            asset_service=LocalAssetService(),
+            audio_service=SimpleNamespace(
+                play=lambda src: asyncio.sleep(0),
+                wait_idle=lambda: asyncio.sleep(0)),
+            robokob=RobokobController(),
+            navigate=lambda path: routes.append(path),
+            on_game_finished=lambda summary: summaries.append(summary),
+        )
+        controller.start_game("1", "en", "animals",
+                              game_mode="two_players")
+        assert state.is_two_players and state.turn == "human"
+
+        # Player 1 misses -> turn passes to Player 2 (no Robokob).
+        first = state.cards[0]
+        second = next(c for c in state.cards if c.key != first.key)
+        controller.on_card_click(first.id)
+        controller.on_card_click(second.id)
+        await asyncio.sleep(1.0)
+        assert state.turn == "player2"
+        assert state.human_attempts == 1 and state.player2_attempts == 0
+
+        # Player 2 makes a pair -> score + repeat turn.
+        pair_key = next(
+            c.key for c in state.cards if not c.is_matched)
+        pair = [c for c in state.cards if c.key == pair_key]
+        controller.on_card_click(pair[0].id)
+        controller.on_card_click(pair[1].id)
+        await asyncio.sleep(1.0)
+        assert state.robokob_score == 1  # opponent score = Player 2
+        assert state.turn == "player2"
+        assert state.player2_attempts == 1 and state.player2_hits == 1
+
+        # Player 2 misses -> back to Player 1.
+        rest = [c for c in state.cards if not c.is_matched]
+        miss_a = rest[0]
+        miss_b = next(c for c in rest if c.key != miss_a.key)
+        controller.on_card_click(miss_a.id)
+        controller.on_card_click(miss_b.id)
+        await asyncio.sleep(1.0)
+        assert state.turn == "human"
+
+        # Finish: both named players get their own summary/stats.
+        state.human_score = 6
+        state.robokob_score = 4
+        controller._finish_game()
+        assert len(summaries) == 1 and len(summaries[0]) == 2
+        service = PlayerStatsService(storage=None)
+        assert await service.record_games(summaries[0]) == 2
+        arturo = await service.get_player("Arturo", "Parra")
+        olga = await service.get_player("Olga", "Robayo")
+        assert arturo["games"] == 1 and arturo["wins"] == 1
+        assert olga["games"] == 1 and olga["wins"] == 0
+        assert arturo["recent_pairs"] == [6]
+        assert olga["recent_pairs"] == [4]
+
+        # Board/results name both players.
+        view = GameView(
+            page=SimpleNamespace(width=850, height=950),
+            state=state, controller=controller)
+        span_text = "".join(
+            span.text for span in view.score_text.spans)
+        assert "Arturo: 6" in span_text and "Olga: 4" in span_text
+        assert view.turn_text.value == "Turn: Arturo"
+        results = ResultsView(state=state, on_play_again=lambda: None)
+        texts = visible_texts(results)
+        assert "Arturo won!" in texts
+        assert "2 Players" in texts
+        assert any("Arturo: 6" in t and "Olga: 4" in t for t in texts)
+
+    asyncio.run(scenario())
+
 
 
 if __name__ == "__main__":

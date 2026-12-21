@@ -12,10 +12,14 @@ from shared.theme import Theme
 
 
 class PlayerEntryView(ft.View):
-    def __init__(self, on_named, on_guest):
-        super().__init__(route="/", bgcolor=ft.Colors.BLACK, scroll=ft.ScrollMode.AUTO)
+    def __init__(self, on_named, on_guest, saved_players=None,
+                 title="Who is playing?", route="/", on_back=None):
+        super().__init__(route=route, bgcolor=ft.Colors.BLACK, scroll=ft.ScrollMode.AUTO)
         self._on_named = on_named
         self._on_guest = on_guest
+        self.saved_players = list(saved_players or [])
+        self._title = title
+        self._on_back = on_back
 
         self._banner = ft.Image(
             src="imagesp/banner_home.jpg", width=320, height=138,
@@ -41,6 +45,26 @@ class PlayerEntryView(ft.View):
             "Guest", on_click=lambda _: self._on_guest(),
             bgcolor=ft.Colors.GREY_700, color=ft.Colors.WHITE,
             width=300, height=56)
+        # Saved names (Arturo, 2026-12-21): one big button per
+        # named player already stored on this device, so nobody
+        # has to type their name again.
+        self._saved_buttons = []
+        for player in self.saved_players:
+            first = clean_name_part(player.get("first_name", ""))
+            last = clean_name_part(player.get("last_name", ""))
+            if not first or not last:
+                continue
+            self._saved_buttons.append(ft.ElevatedButton(
+                f"{first} {last}",
+                on_click=(lambda f, l: lambda _: self._on_named(f, l))(first, last),
+                bgcolor=Theme.GOLD, color=Theme.GOLD_TEXT,
+                width=300, height=56))
+        self._back_btn = None
+        if on_back is not None:
+            self._back_btn = ft.ElevatedButton(
+                "Back", on_click=lambda _: on_back(),
+                bgcolor=ft.Colors.GREY_800, color=ft.Colors.WHITE,
+                width=300, height=52)
 
         self.controls = [
             ft.SafeArea(
@@ -49,16 +73,29 @@ class PlayerEntryView(ft.View):
                         ft.Container(height=18),
                         self._banner,
                         ft.Container(height=24),
-                        ft.Text("Who is playing?", size=28,
+                        ft.Text(self._title, size=28,
                                 color=ft.Colors.WHITE,
                                 weight=ft.FontWeight.BOLD),
                         ft.Container(height=8),
                         ft.Text(
-                            "Enter your name to save your results.\n"
+                            "Choose a saved name, enter a new name to "
+                            "save your results.\n"
                             "Guest plays without saving results.",
                             size=16, color=ft.Colors.WHITE70,
                             text_align=ft.TextAlign.CENTER),
-                        ft.Container(height=22),
+                        ft.Container(height=18),
+                        *([ft.Text("Saved players", size=18,
+                                   color=Theme.GOLD,
+                                   weight=ft.FontWeight.BOLD),
+                           ft.Container(height=10)]
+                          if self._saved_buttons else []),
+                        *[control for button in self._saved_buttons
+                          for control in (button, ft.Container(height=12))],
+                        *([ft.Text("New player", size=18,
+                                   color=Theme.GOLD,
+                                   weight=ft.FontWeight.BOLD),
+                           ft.Container(height=10)]
+                          if self._saved_buttons else []),
                         self.first_name,
                         ft.Container(height=14),
                         self.last_name,
@@ -68,6 +105,8 @@ class PlayerEntryView(ft.View):
                         self._enter_btn,
                         ft.Container(height=14),
                         self._guest_btn,
+                        *([ft.Container(height=14), self._back_btn]
+                          if self._back_btn is not None else []),
                         ft.Container(height=24),
                     ],
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -137,7 +176,7 @@ class DashboardView(ft.View):
                 _circle(
                     f"{values['wins']}/{values['games']}",
                     round(100 * values["wins"] / values["games"]) if values["games"] else 0,
-                    "Wins vs Robokob"),
+                    "Wins"),
                 _circle(
                     f"{values['learned_percent']}%",
                     values["learned_percent"], "Words learned"),
