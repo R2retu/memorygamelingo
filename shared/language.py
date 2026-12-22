@@ -1617,15 +1617,10 @@ TOPICS["countries"] = {
               for key, faces in COUNTRIES["items"].items()},
 }
 
-# Vegetables (requested by Arturo 2026-12-21; PREPARED, NOT ACTIVE).
+# Vegetables (requested by Arturo 2026-12-21; ACTIVE 2026-12-22).
 # One large vegetable per card, singular phrases with gender checked
-# in EN/ES/FR (prompts + audio script in the proactivity folder).
-# All 20 figures integrated 2026-12-22. Audios pending: gTTS gave
-# 429 on 2026-12-22, so Arturo runs audios_vegetables.py on his PC.
-# Do NOT add to TOPICS until the 60 audios are in:
-# the board deals 10 pairs and every item needs figure + audio +
-# AUDIO_DURATIONS entry, so activating early would break the game.
-# Activation: TOPICS["vegetables"] = VEGETABLES (plus Roku data.brs).
+# in EN/ES/FR. All 20 figures and 60 audios integrated 2026-12-22;
+# Arturo generated the audios on his PC after gTTS gave 429 here.
 VEGETABLES = {
     "label": "Vegetables",
     "items": {
@@ -1651,6 +1646,7 @@ VEGETABLES = {
         "sweetpotato": {"en": "This is the sweet potato.", "fr": "C'est la patate douce.", "es": "Esta es la batata."},
     },
 }
+TOPICS["vegetables"] = VEGETABLES
 
 # Backwards-compatible alias (animals were the only topic before
 # 2026-12-08).
@@ -3550,6 +3546,67 @@ AUDIO_DURATIONS = {
     "audio/countries/cuba_capital.mp3": 1.85,
     "audio/es/countries/cuba_capital.mp3": 2.21,
     "audio/fr/countries/cuba_capital.mp3": 2.16,
+    # Vegetables (2026-12-22): singular phrases EN/ES/FR.
+    "audio/vegetables/carrot.mp3": 1.44,
+    "audio/es/vegetables/carrot.mp3": 1.80,
+    "audio/fr/vegetables/carrot.mp3": 1.30,
+    "audio/vegetables/tomato.mp3": 1.63,
+    "audio/es/vegetables/tomato.mp3": 1.63,
+    "audio/fr/vegetables/tomato.mp3": 1.27,
+    "audio/vegetables/potato.mp3": 1.63,
+    "audio/es/vegetables/potato.mp3": 1.51,
+    "audio/fr/vegetables/potato.mp3": 1.80,
+    "audio/vegetables/onion.mp3": 1.46,
+    "audio/es/vegetables/onion.mp3": 1.66,
+    "audio/fr/vegetables/onion.mp3": 1.03,
+    "audio/vegetables/garlic.mp3": 1.54,
+    "audio/es/vegetables/garlic.mp3": 1.49,
+    "audio/fr/vegetables/garlic.mp3": 0.98,
+    "audio/vegetables/cucumber.mp3": 1.78,
+    "audio/es/vegetables/cucumber.mp3": 1.66,
+    "audio/fr/vegetables/cucumber.mp3": 1.34,
+    "audio/vegetables/lettuce.mp3": 1.61,
+    "audio/es/vegetables/lettuce.mp3": 1.61,
+    "audio/fr/vegetables/lettuce.mp3": 1.20,
+    "audio/vegetables/broccoli.mp3": 1.63,
+    "audio/es/vegetables/broccoli.mp3": 1.66,
+    "audio/fr/vegetables/broccoli.mp3": 1.34,
+    "audio/vegetables/cauliflower.mp3": 1.90,
+    "audio/es/vegetables/cauliflower.mp3": 1.68,
+    "audio/fr/vegetables/cauliflower.mp3": 1.39,
+    "audio/vegetables/corn.mp3": 1.49,
+    "audio/es/vegetables/corn.mp3": 1.63,
+    "audio/fr/vegetables/corn.mp3": 1.27,
+    "audio/vegetables/pepper.mp3": 1.51,
+    "audio/es/vegetables/pepper.mp3": 1.73,
+    "audio/fr/vegetables/pepper.mp3": 1.22,
+    "audio/vegetables/eggplant.mp3": 1.61,
+    "audio/es/vegetables/eggplant.mp3": 1.73,
+    "audio/fr/vegetables/eggplant.mp3": 1.34,
+    "audio/vegetables/pumpkin.mp3": 1.61,
+    "audio/es/vegetables/pumpkin.mp3": 1.78,
+    "audio/fr/vegetables/pumpkin.mp3": 1.32,
+    "audio/vegetables/cabbage.mp3": 1.66,
+    "audio/es/vegetables/cabbage.mp3": 1.68,
+    "audio/fr/vegetables/cabbage.mp3": 1.01,
+    "audio/vegetables/mushroom.mp3": 1.66,
+    "audio/es/vegetables/mushroom.mp3": 1.80,
+    "audio/fr/vegetables/mushroom.mp3": 1.37,
+    "audio/vegetables/celery.mp3": 1.63,
+    "audio/es/vegetables/celery.mp3": 1.51,
+    "audio/fr/vegetables/celery.mp3": 1.30,
+    "audio/vegetables/zucchini.mp3": 1.73,
+    "audio/es/vegetables/zucchini.mp3": 1.87,
+    "audio/fr/vegetables/zucchini.mp3": 1.39,
+    "audio/vegetables/beet.mp3": 1.32,
+    "audio/es/vegetables/beet.mp3": 1.78,
+    "audio/fr/vegetables/beet.mp3": 1.37,
+    "audio/vegetables/radish.mp3": 1.63,
+    "audio/es/vegetables/radish.mp3": 1.63,
+    "audio/fr/vegetables/radish.mp3": 1.13,
+    "audio/vegetables/sweetpotato.mp3": 2.16,
+    "audio/es/vegetables/sweetpotato.mp3": 1.63,
+    "audio/fr/vegetables/sweetpotato.mp3": 1.63,
     # Talking Help (2026-12-22): 8 steps x EN/ES/FR.
     "audio/help/en/step1.mp3": 5.98,
     "audio/help/en/step2.mp3": 5.42,
