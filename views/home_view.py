@@ -21,7 +21,8 @@ DIFFICULTIES = [
 
 class HomeView(ft.View):
     def __init__(self, on_start, on_exit, player_name="", on_my_results=None,
-                 game_mode="robokob", on_mode_change=None, on_help=None):
+                 game_mode="robokob", on_mode_change=None, on_help=None,
+                 on_players=None):
         super().__init__(route="/", bgcolor=ft.Colors.BLACK, scroll=ft.ScrollMode.AUTO)
 
         self._on_start = on_start
@@ -330,10 +331,24 @@ class HomeView(ft.View):
             height=42,
         )
         footer_controls.append(self._help_btn)
+        # Players CRUD (Arturo, 2026-12-22): add/edit/delete
+        # saved players and see their 3-digit codes.
+        self._players_btn = None
+        if on_players is not None:
+            self._players_btn = ft.ElevatedButton(
+                "Players",
+                on_click=lambda _: on_players(),
+                bgcolor=ft.Colors.GREY_800,
+                color=ft.Colors.WHITE,
+                width=130,
+                height=42,
+            )
+            footer_controls.append(self._players_btn)
         footer = ft.Row(
             footer_controls,
             alignment=ft.MainAxisAlignment.CENTER,
             spacing=10,
+            wrap=True,
         )
 
         # Compact vertical rhythm (small spacers) so the whole home

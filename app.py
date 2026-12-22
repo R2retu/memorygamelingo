@@ -4,7 +4,7 @@ from models.game_state import GameState
 from services.app_exit import exit_app
 from services.asset_service import LocalAssetService
 from services.audio_service import AudioService
-from services.player_stats import PlayerStatsService
+from services.player_stats import ROBOKOB_CODE, PlayerStatsService
 
 from controllers.robokob_controller import RobokobController
 from controllers.game_controller import GameController
@@ -13,7 +13,8 @@ from views.home_view import HomeView
 from views.help_view import HelpView
 from shared.help_content import help_audio_path
 from views.game_view import GameView
-from views.player_views import DashboardView, PlayerEntryView
+from views.player_views import (DashboardView, PlayerEntryView,
+                                PlayersManageView)
 from views.results_view import ResultsView
 
 
@@ -56,7 +57,12 @@ def main(page: ft.Page):
     def do_exit():
         exit_app(page)
 
+    entry_error = ""
+    players_message = ""
+
     def enter_named(first_name, last_name):
+        nonlocal entry_error
+        entry_error = ""
         state.player_first_name = first_name
         state.player_last_name = last_name
         state.is_guest = False
@@ -70,6 +76,22 @@ def main(page: ft.Page):
         state.is_guest = True
         state.entered = True
         render_route("/")
+
+    async def enter_by_code(code):
+        # 3-digit player code (Arturo, 2026-12-22). 888 is
+        # Robokob: choosing it here plays as Guest vs Robokob.
+        nonlocal entry_error
+        if int(code) == ROBOKOB_CODE:
+            entry_error = ""
+            state.game_mode = "robokob"
+            enter_guest()
+            return
+        player = await player_stats.player_by_code(code)
+        if player is None:
+            entry_error = f"Code {code} not found."
+            render_route("/")
+            return
+        enter_named(player["first_name"], player["last_name"])
 
     pending_game = {}
     player2_error = ""
@@ -92,6 +114,33 @@ def main(page: ft.Page):
             game_mode="two_players")
         page.go("/game")
 
+    def begin_robokob_game():
+        state.game_mode = "robokob"
+        controller.start_game(
+            pending_game.get("difficulty", state.difficulty),
+            pending_game.get("language", state.language),
+            pending_game.get("topic", state.topic),
+            game_mode="robokob")
+        page.go("/game")
+
+    async def enter_player2_by_code(code):
+        # 888 chooses Robokob as the opponent, same as the
+        # Vs Robokob mode; a person's code chooses that person.
+        nonlocal player2_error
+        if int(code) == ROBOKOB_CODE:
+            player2_error = ""
+            state.player2_first_name = ""
+            state.player2_last_name = ""
+            state.player2_is_guest = True
+            begin_robokob_game()
+            return
+        player = await player_stats.player_by_code(code)
+        if player is None:
+            player2_error = f"Code {code} not found."
+            render_route("/player2")
+            return
+        enter_player2_named(player["first_name"], player["last_name"])
+
     def enter_player2_named(first_name, last_name):
         nonlocal player2_error
         if (not state.is_guest
@@ -112,6 +161,61 @@ def main(page: ft.Page):
         state.player2_last_name = ""
         state.player2_is_guest = True
         begin_two_player_game()
+
+    # Players CRUD (Arturo, 2026-12-22): add/edit/delete
+    # saved players; codes are automatic, 888 is Robokob.
+    async def add_player(first_name, last_name):
+        nonlocal players_message
+        player = await player_stats.register(first_name, last_name)
+        players_message = (
+            f"Saved: {player['code']} · "
+            f"{player['first_name']} {player['last_name']}")
+        render_route("/players")
+
+    async def rename_player(old_first, old_last, first_name, last_name):
+        nonlocal players_message
+        try:
+            player = await player_stats.rename_player(
+                old_first, old_last, first_name, last_name)
+        except ValueError as error:
+            players_message = str(error)
+            render_route("/players")
+            return
+        if (not state.is_guest
+                and state.player_first_name.casefold() == old_first.casefold()
+                and state.player_last_name.casefold() == old_last.casefold()):
+            state.player_first_name = player["first_name"]
+            state.player_last_name = player["last_name"]
+        if (not state.player2_is_guest
+                and state.player2_first_name.casefold() == old_first.casefold()
+                and state.player2_last_name.casefold() == old_last.casefold()):
+            state.player2_first_name = player["first_name"]
+            state.player2_last_name = player["last_name"]
+        players_message = (
+            f"Saved: {player['code']} · "
+            f"{player['first_name']} {player['last_name']}")
+        render_route("/players")
+
+    async def delete_player(first_name, last_name):
+        nonlocal players_message
+        await player_stats.delete_player(first_name, last_name)
+        # A deleted chosen player falls back to Guest (Player 1)
+        # or Robokob (Player 2), like the Roku slots.
+        if (not state.is_guest
+                and state.player_first_name.casefold() == first_name.casefold()
+                and state.player_last_name.casefold() == last_name.casefold()):
+            state.player_first_name = ""
+            state.player_last_name = ""
+            state.is_guest = True
+        if (not state.player2_is_guest
+                and state.player2_first_name.casefold() == first_name.casefold()
+                and state.player2_last_name.casefold() == last_name.casefold()):
+            state.player2_first_name = ""
+            state.player2_last_name = ""
+            state.player2_is_guest = True
+            state.game_mode = "robokob"
+        players_message = f"Deleted {first_name} {last_name}."
+        render_route("/players")
 
     async def open_dashboard():
         if state.is_guest or not state.player_first_name:
@@ -147,7 +251,9 @@ def main(page: ft.Page):
         if r == "/" and not state.entered:
             page.views.append(PlayerEntryView(
                 on_named=enter_named, on_guest=enter_guest,
-                saved_players=player_stats.cached_players()))
+                saved_players=player_stats.cached_players(),
+                initial_error=entry_error,
+                on_code=lambda code: schedule(enter_by_code, code)))
 
         elif r == "/player2":
             page.views.append(PlayerEntryView(
@@ -163,7 +269,9 @@ def main(page: ft.Page):
                 title="Player 2",
                 route="/player2",
                 on_back=lambda: render_route("/"),
-                initial_error=player2_error))
+                initial_error=player2_error,
+                on_code=lambda code: schedule(
+                    enter_player2_by_code, code)))
 
         elif r == "/":
             player_name = (
@@ -181,8 +289,21 @@ def main(page: ft.Page):
                     on_mode_change=lambda mode: setattr(
                         state, "game_mode", mode),
                     on_help=open_help,
+                    on_players=lambda: render_route("/players"),
                 )
             )
+
+        elif r == "/players":
+            page.views.append(PlayersManageView(
+                players=player_stats.cached_players(),
+                on_add=lambda first, last: schedule(
+                    add_player, first, last),
+                on_rename=lambda of, ol, first, last: schedule(
+                    rename_player, of, ol, first, last),
+                on_delete=lambda first, last: schedule(
+                    delete_player, first, last),
+                on_home=lambda: render_route("/"),
+                message=players_message))
 
         elif r == "/my-results":
             if state.is_guest or not state.player_first_name:
@@ -251,7 +372,7 @@ def main(page: ft.Page):
         # screen so saved-name buttons appear without typing.
         await player_stats.load()
         if (not state.entered and (page.route or "/") == "/") or \
-                page.route == "/player2":
+                page.route in ("/player2", "/players"):
             render_route(page.route or "/")
 
     schedule(load_saved_players)

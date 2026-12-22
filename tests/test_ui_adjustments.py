@@ -2130,7 +2130,7 @@ def test_saved_players_can_be_chosen_without_typing():
     texts = visible_texts(view)
     assert "Player 2" in texts
     assert "Saved players" in texts
-    assert "Arturo Parra" in texts and "Olga Robayo" in texts
+    assert "101 · Olga Robayo" in texts and "102 · Arturo Parra" in texts
     assert len(view._saved_buttons) == 2
     view._saved_buttons[1].on_click(None)
     assert calls == [("Olga", "Robayo")]
@@ -2246,6 +2246,96 @@ def test_two_players_turns_scores_and_stats():
 
     asyncio.run(scenario())
 
+
+
+def test_player_codes_crud_and_robokob_888():
+    import asyncio
+    import json
+
+    from services.player_stats import ROBOKOB_CODE, PlayerStatsService
+    from views.player_views import PlayerEntryView, PlayersManageView
+
+    class FakeStorage:
+        def __init__(self):
+            self.data = {}
+        async def get(self, key):
+            return self.data.get(key)
+        async def set(self, key, value):
+            self.data[key] = value
+            return True
+
+    async def scenario():
+        storage = FakeStorage()
+        # Players saved before codes existed get codes on load,
+        # alphabetical, statistics kept.
+        storage.data["memory_game_lingo_player_stats_v1"] = json.dumps({
+            "players": {
+                "tita|jj": {"first_name": "Tita", "last_name": "Jj",
+                            "games": 3, "wins": 1},
+                "arturo|parra": {"first_name": "Arturo",
+                                  "last_name": "Parra", "games": 5},
+            }})
+        service = PlayerStatsService(storage=storage)
+        saved = await service.saved_players()
+        assert [(p["code"], p["first_name"]) for p in saved] == [
+            (101, "Arturo"), (102, "Tita")]
+        assert saved[1]["games"] == 3
+        # New player gets the next code; 888 is Robokob only.
+        olga = await service.register("Olga", "Robayo")
+        assert olga["code"] == 103
+        assert (await service.player_by_code(103))["first_name"] == "Olga"
+        assert await service.player_by_code(ROBOKOB_CODE) is None
+        assert await service.player_by_code(999) is None
+        # Edit keeps code and statistics.
+        renamed = await service.rename_player("Tita", "Jj", "Tita", "Perez")
+        assert renamed["code"] == 102 and renamed["games"] == 3
+        assert (await service.player_by_code("102"))["last_name"] == "Perez"
+        # Delete removes stats and the code is never reused.
+        assert await service.delete_player("Olga", "Robayo") is True
+        assert await service.player_by_code(103) is None
+        nuevo = await service.register("Nuevo", "Jugador")
+        assert nuevo["code"] == 104
+        # Codes survive a fresh service (next launch).
+        service2 = PlayerStatsService(storage=storage)
+        assert (await service2.player_by_code(104))["first_name"] == "Nuevo"
+
+    asyncio.run(scenario())
+
+    # Entry by code + manage view buttons.
+    codes = []
+    view = PlayerEntryView(
+        on_named=lambda f, l: None, on_guest=lambda: None,
+        on_code=codes.append)
+    view.code_field.value = "888"
+    view._code_btn.on_click(None)
+    assert codes == ["888"]
+    view.code_field.value = "12"
+    view._code_btn.on_click(None)
+    assert codes == ["888"] and "3-digit" in view._error.value
+
+    calls = []
+    manage = PlayersManageView(
+        players=[{"first_name": "Tita", "last_name": "Jj",
+                  "code": 102, "games": 3}],
+        on_add=lambda f, l: calls.append(("add", f, l)),
+        on_rename=lambda of, ol, f, l: calls.append(("rename", of, ol, f, l)),
+        on_delete=lambda f, l: calls.append(("delete", f, l)),
+        on_home=lambda: calls.append("home"))
+    texts = visible_texts(manage)
+    assert "Players" in texts and "102 · Tita Jj · 3 games" in texts
+    manage.first_name.value = "Ana"
+    manage.last_name.value = "Diaz"
+    manage._save_btn.on_click(None)
+    assert calls[-1] == ("add", "Ana", "Diaz")
+    manage._edit_buttons[0].on_click(None)
+    assert manage._save_btn.text == "Save changes"
+    manage.last_name.value = "Perez"
+    manage._save_btn.on_click(None)
+    assert calls[-1] == ("rename", "Tita", "Jj", "Tita", "Perez")
+    manage._delete_buttons[0].on_click(None)
+    assert calls[-1][0] == "rename"  # delete asks first
+    manage._confirm_delete_btn.on_click(None)
+    assert calls[-1] == ("delete", "Tita", "Jj")
 
 
 def test_card_flip_animation_swaps_face_at_midpoint():
