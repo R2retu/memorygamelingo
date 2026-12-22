@@ -2,14 +2,26 @@
 
 Arturo approved 2026-12-20: a player may enter first and last
 name, or play as Guest. Statistics are kept only for named
-players, only on this device/browser (Flet SharedPreferences),
-and are never sent to a server. Guest games are not recorded.
+players and are never sent to a cloud database. Guest games
+are not recorded.
+
+Local database version (Arturo, 2026-12-22): players, codes
+and statistics live in SQLite. On Android/desktop the SQLite
+file is in the app's local data storage. In web mode the
+Python process is shared by visitors, so each browser session
+gets its own in-memory SQLite database; the browser's
+SharedPreferences only carries that session database snapshot
+between visits. Render's disk is never used for players, so
+visitors cannot see each other's players.
 """
 from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
+import sqlite3
+from pathlib import Path
 
 STORAGE_KEY = "memory_game_lingo_player_stats_v1"
 
@@ -20,6 +32,16 @@ STORAGE_KEY = "memory_game_lingo_player_stats_v1"
 # person. A deleted player's code is never reused.
 FIRST_PLAYER_CODE = 101
 ROBOKOB_CODE = 888
+DATABASE_FILENAME = "memory_game_lingo.db"
+DATABASE_SCHEMA_VERSION = 1
+
+
+def default_database_path() -> Path:
+    """SQLite file inside the packaged app's local storage."""
+    base = os.environ.get("FLET_APP_STORAGE_DATA")
+    if base:
+        return Path(base) / DATABASE_FILENAME
+    return Path.home() / ".memory_game_lingo" / DATABASE_FILENAME
 
 
 def clean_name_part(value: str) -> str:
@@ -141,14 +163,237 @@ def dashboard_values(player: dict) -> dict:
 
 
 class PlayerStatsService:
-    """Async local storage wrapper; injectable storage for tests."""
+    """SQLite-backed local players/statistics service.
 
-    def __init__(self, storage=None):
+    ``storage`` is the legacy/browser SharedPreferences bridge.
+    ``db_path`` is a filesystem path on Android/desktop, or
+    ``":memory:"`` for one web session. The default is memory
+    so tests and web sessions stay isolated; app.py passes the
+    persistent local path for packaged apps.
+    """
+
+    def __init__(self, storage=None, db_path=None):
         self.storage = storage
+        self.database_path = str(db_path) if db_path is not None else ":memory:"
+        self.db_is_persistent = self.database_path != ":memory:"
+        self._db: sqlite3.Connection | None = None
         self.players: dict[str, dict] = {}
         self.next_code = FIRST_PLAYER_CODE
         self.loaded = False
         self._lock = asyncio.Lock()
+
+    # ---------- SQLite local database ----------
+
+    def _connect(self) -> sqlite3.Connection:
+        if self._db is not None:
+            return self._db
+        try:
+            if self.db_is_persistent:
+                Path(self.database_path).expanduser().parent.mkdir(
+                    parents=True, exist_ok=True)
+            conn = sqlite3.connect(
+                self.database_path, check_same_thread=False)
+        except (OSError, sqlite3.Error):
+            # Statistics must never break the game. If the local
+            # file cannot be opened, this session still gets a
+            # real SQLite database in memory.
+            self.database_path = ":memory:"
+            self.db_is_persistent = False
+            conn = sqlite3.connect(":memory:", check_same_thread=False)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        conn.executescript("""
+            CREATE TABLE IF NOT EXISTS metadata (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS players (
+                code INTEGER PRIMARY KEY
+                    CHECK (code >= 101 AND code <> 888),
+                first_name TEXT NOT NULL,
+                last_name TEXT NOT NULL,
+                name_key TEXT NOT NULL UNIQUE
+            );
+            CREATE TABLE IF NOT EXISTS player_statistics (
+                player_code INTEGER PRIMARY KEY
+                    REFERENCES players(code) ON DELETE CASCADE,
+                games INTEGER NOT NULL DEFAULT 0,
+                wins INTEGER NOT NULL DEFAULT 0,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                hits INTEGER NOT NULL DEFAULT 0,
+                best_time_seconds REAL
+            );
+            CREATE TABLE IF NOT EXISTS game_results (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                player_code INTEGER NOT NULL
+                    REFERENCES players(code) ON DELETE CASCADE,
+                own_score INTEGER NOT NULL,
+                opponent_score INTEGER NOT NULL,
+                attempts INTEGER NOT NULL,
+                hits INTEGER NOT NULL,
+                duration_seconds REAL,
+                played_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS player_words (
+                player_code INTEGER NOT NULL
+                    REFERENCES players(code) ON DELETE CASCADE,
+                word TEXT NOT NULL,
+                seen INTEGER NOT NULL DEFAULT 0,
+                learned INTEGER NOT NULL DEFAULT 0,
+                missed_count INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (player_code, word)
+            );
+            CREATE TABLE IF NOT EXISTS player_recent_pairs (
+                player_code INTEGER NOT NULL
+                    REFERENCES players(code) ON DELETE CASCADE,
+                position INTEGER NOT NULL,
+                pairs INTEGER NOT NULL,
+                PRIMARY KEY (player_code, position)
+            );
+        """)
+        conn.execute(
+            "INSERT OR IGNORE INTO metadata(key, value) VALUES (?, ?)",
+            ("schema_version", str(DATABASE_SCHEMA_VERSION)))
+        conn.commit()
+        self._db = conn
+        return conn
+
+    def close(self) -> None:
+        if self._db is not None:
+            self._db.close()
+            self._db = None
+
+    def _read_database(self) -> tuple[dict[str, dict], int, bool]:
+        conn = self._connect()
+        metadata = {
+            row["key"]: row["value"]
+            for row in conn.execute("SELECT key, value FROM metadata")
+        }
+        try:
+            next_code = int(metadata.get("next_code", FIRST_PLAYER_CODE))
+        except (TypeError, ValueError):
+            next_code = FIRST_PLAYER_CODE
+        players: dict[str, dict] = {}
+        rows = conn.execute("""
+            SELECT p.code, p.first_name, p.last_name, p.name_key,
+                   s.games, s.wins, s.attempts, s.hits,
+                   s.best_time_seconds
+            FROM players p
+            LEFT JOIN player_statistics s ON s.player_code = p.code
+            ORDER BY p.code
+        """).fetchall()
+        for row in rows:
+            player = empty_player(row["first_name"], row["last_name"])
+            player.update({
+                "code": int(row["code"]),
+                "games": int(row["games"] or 0),
+                "wins": int(row["wins"] or 0),
+                "attempts": int(row["attempts"] or 0),
+                "hits": int(row["hits"] or 0),
+                "best_time_seconds": row["best_time_seconds"],
+            })
+            for word in conn.execute(
+                    "SELECT word, seen, learned, missed_count "
+                    "FROM player_words WHERE player_code = ?",
+                    (player["code"],)):
+                if word["seen"]:
+                    player["seen_words"].append(word["word"])
+                if word["learned"]:
+                    player["learned_words"].append(word["word"])
+                if word["missed_count"]:
+                    player["missed_words"][word["word"]] = int(
+                        word["missed_count"])
+            player["recent_pairs"] = [
+                int(item["pairs"]) for item in conn.execute(
+                    "SELECT pairs FROM player_recent_pairs "
+                    "WHERE player_code = ? ORDER BY position",
+                    (player["code"],))
+            ]
+            players[row["name_key"]] = normalize_player(player)
+        return players, max(FIRST_PLAYER_CODE, next_code), \
+            metadata.get("legacy_migrated") == "1"
+
+    def _sync_database_locked(self) -> None:
+        """Write the current players/statistics into SQLite."""
+        conn = self._connect()
+        current_codes = {
+            int(player["code"]) for player in self.players.values()
+            if player.get("code")
+        }
+        with conn:
+            existing_codes = {
+                int(row[0]) for row in conn.execute(
+                    "SELECT code FROM players")
+            }
+            for code in existing_codes - current_codes:
+                conn.execute("DELETE FROM players WHERE code = ?", (code,))
+            for key, raw_player in self.players.items():
+                player = normalize_player(raw_player)
+                if not player["first_name"] or not player["last_name"]:
+                    continue
+                if not player["code"]:
+                    continue
+                conn.execute("""
+                    INSERT INTO players(code, first_name, last_name, name_key)
+                    VALUES (?, ?, ?, ?)
+                    ON CONFLICT(code) DO UPDATE SET
+                        first_name = excluded.first_name,
+                        last_name = excluded.last_name,
+                        name_key = excluded.name_key
+                """, (player["code"], player["first_name"],
+                      player["last_name"], key))
+                conn.execute("""
+                    INSERT INTO player_statistics(
+                        player_code, games, wins, attempts, hits,
+                        best_time_seconds)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(player_code) DO UPDATE SET
+                        games = excluded.games,
+                        wins = excluded.wins,
+                        attempts = excluded.attempts,
+                        hits = excluded.hits,
+                        best_time_seconds = excluded.best_time_seconds
+                """, (player["code"], player["games"], player["wins"],
+                      player["attempts"], player["hits"],
+                      player["best_time_seconds"]))
+                conn.execute(
+                    "DELETE FROM player_words WHERE player_code = ?",
+                    (player["code"],))
+                words = (
+                    set(player["seen_words"])
+                    | set(player["learned_words"])
+                    | set(player["missed_words"]))
+                conn.executemany("""
+                    INSERT INTO player_words(
+                        player_code, word, seen, learned, missed_count)
+                    VALUES (?, ?, ?, ?, ?)
+                """, [
+                    (player["code"], word,
+                     int(word in player["seen_words"]),
+                     int(word in player["learned_words"]),
+                     int(player["missed_words"].get(word, 0)))
+                    for word in sorted(words)
+                ])
+                conn.execute(
+                    "DELETE FROM player_recent_pairs WHERE player_code = ?",
+                    (player["code"],))
+                conn.executemany("""
+                    INSERT INTO player_recent_pairs(
+                        player_code, position, pairs)
+                    VALUES (?, ?, ?)
+                """, [
+                    (player["code"], position, pairs)
+                    for position, pairs in enumerate(player["recent_pairs"])
+                ])
+            conn.execute("""
+                INSERT INTO metadata(key, value) VALUES ('next_code', ?)
+                ON CONFLICT(key) DO UPDATE SET value = excluded.value
+            """, (str(self.next_code),))
+            conn.execute("""
+                INSERT INTO metadata(key, value)
+                VALUES ('legacy_migrated', '1')
+                ON CONFLICT(key) DO UPDATE SET value = '1'
+            """)
 
     def attach(self, page) -> None:
         """Attach SharedPreferences to the current Flet view.
@@ -178,21 +423,72 @@ class PlayerStatsService:
                 data = json.loads(raw) if isinstance(raw, str) and raw else raw
             except (TypeError, ValueError):
                 data = {}
-            players = data.get("players", {}) if isinstance(data, dict) else {}
-            self.players = {
-                str(key): normalize_player(value)
-                for key, value in players.items()
+            legacy_players = data.get("players", {}) \
+                if isinstance(data, dict) else {}
+            legacy_players = {
+                player_key(
+                    normalize_player(value).get("first_name", ""),
+                    normalize_player(value).get("last_name", "")):
+                normalize_player(value)
+                for value in legacy_players.values()
                 if isinstance(value, dict)
-            } if isinstance(players, dict) else {}
+                and normalize_player(value).get("first_name")
+                and normalize_player(value).get("last_name")
+            } if isinstance(legacy_players, dict) else {}
             try:
-                stored_next = int(data.get("next_code", FIRST_PLAYER_CODE)) \
+                legacy_next = int(data.get("next_code", FIRST_PLAYER_CODE)) \
                     if isinstance(data, dict) else FIRST_PLAYER_CODE
             except (TypeError, ValueError):
-                stored_next = FIRST_PLAYER_CODE
-            self.next_code = max(FIRST_PLAYER_CODE, stored_next)
-            if self._assign_missing_codes():
-                await self._save_locked()
+                legacy_next = FIRST_PLAYER_CODE
+
+            db_players, db_next, migrated = self._read_database()
+            if db_players or migrated:
+                # SQLite is authoritative after migration. A stale
+                # legacy snapshot must not resurrect deleted players.
+                self.players = db_players
+                self.next_code = max(FIRST_PLAYER_CODE, db_next)
+                changed = self._assign_missing_codes()
+                if changed:
+                    self._sync_database_locked()
+                if self.db_is_persistent and raw:
+                    await self._clear_legacy_locked()
+                elif not self.db_is_persistent and changed:
+                    await self._export_snapshot_locked()
+            else:
+                # First launch of the DB version: migrate every
+                # player/statistic from the old local snapshot.
+                self.players = legacy_players
+                self.next_code = max(FIRST_PLAYER_CODE, legacy_next)
+                self._assign_missing_codes()
+                self._sync_database_locked()
+                if self.db_is_persistent:
+                    if raw:
+                        await self._clear_legacy_locked()
+                elif self.players or self.next_code > FIRST_PLAYER_CODE or raw:
+                    await self._export_snapshot_locked()
             self.loaded = True
+
+    async def _export_snapshot_locked(self) -> None:
+        """Carry a web-session SQLite snapshot in this browser."""
+        if self.storage is None:
+            return
+        try:
+            await self.storage.set(
+                STORAGE_KEY, json.dumps(
+                    {"players": self.players, "next_code": self.next_code},
+                    ensure_ascii=False))
+        except Exception:
+            pass
+
+    async def _clear_legacy_locked(self) -> None:
+        if self.storage is None:
+            return
+        try:
+            await self.storage.set(STORAGE_KEY, json.dumps(
+                {"players": {}, "next_code": self.next_code,
+                 "migrated_to_sqlite": True}, ensure_ascii=False))
+        except Exception:
+            pass
 
     def _code_in_use(self, code: int) -> bool:
         return any(p.get("code") == code for p in self.players.values())
@@ -241,16 +537,21 @@ class PlayerStatsService:
         return changed
 
     async def _save_locked(self) -> None:
-        if self.storage is None:
-            return
+        """Persist CRUD/statistics in SQLite.
+
+        Packaged apps keep the SQLite file locally and clear the
+        old snapshot. Web sessions export only their own snapshot
+        back to that browser; no shared server database is used.
+        """
         try:
-            await self.storage.set(
-                STORAGE_KEY, json.dumps(
-                    {"players": self.players, "next_code": self.next_code},
-                    ensure_ascii=False))
-        except Exception:
+            self._sync_database_locked()
+        except sqlite3.Error:
             # Statistics must never break the game.
-            pass
+            return
+        if self.db_is_persistent:
+            await self._clear_legacy_locked()
+        else:
+            await self._export_snapshot_locked()
 
     async def register(self, first_name: str, last_name: str) -> dict:
         first = clean_name_part(first_name)
@@ -281,12 +582,19 @@ class PlayerStatsService:
 
     async def saved_players(self) -> list[dict]:
         await self.load()
-        return self.cached_players()
+        async with self._lock:
+            self.players, db_next, _ = self._read_database()
+            self.next_code = max(self.next_code, db_next)
+            return self.cached_players()
 
     async def get_player(self, first_name: str, last_name: str) -> dict:
         await self.load()
-        key = player_key(first_name, last_name)
-        return dict(self.players.get(key) or empty_player(first_name, last_name))
+        async with self._lock:
+            self.players, db_next, _ = self._read_database()
+            self.next_code = max(self.next_code, db_next)
+            key = player_key(first_name, last_name)
+            return dict(self.players.get(key)
+                        or empty_player(first_name, last_name))
 
     async def player_by_code(self, code) -> dict | None:
         """Saved person with this 3-digit code, or None.
@@ -301,10 +609,16 @@ class PlayerStatsService:
         if code == ROBOKOB_CODE:
             return None
         await self.load()
-        for player in self.players.values():
-            if player.get("code") == code:
-                return dict(player)
-        return None
+        async with self._lock:
+            row = self._connect().execute(
+                "SELECT name_key FROM players WHERE code = ?",
+                (code,)).fetchone()
+            if row is None:
+                return None
+            self.players, db_next, _ = self._read_database()
+            self.next_code = max(self.next_code, db_next)
+            player = self.players.get(row["name_key"])
+            return dict(player) if player else None
 
     def cached_player_by_code(self, code) -> dict | None:
         try:
@@ -374,8 +688,32 @@ class PlayerStatsService:
             current = self.players.get(key) or empty_player(first, last)
             if not current.get("code"):
                 current["code"] = self._allocate_code()
-            self.players[key] = apply_game(current, summary)
+            updated = apply_game(current, summary)
+            self.players[key] = updated
             await self._save_locked()
+            try:
+                conn = self._connect()
+                with conn:
+                    conn.execute("""
+                        INSERT INTO game_results(
+                            player_code, own_score, opponent_score,
+                            attempts, hits, duration_seconds)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                    """, (
+                        updated["code"],
+                        max(0, int(summary.get(
+                            "own_score", summary.get("human_score", 0)))),
+                        max(0, int(summary.get(
+                            "opponent_score",
+                            summary.get("robokob_score", 0)))),
+                        max(0, int(summary.get("attempts", 0))),
+                        max(0, int(summary.get("hits", 0))),
+                        summary.get("duration_seconds")
+                        if isinstance(summary.get("duration_seconds"),
+                                      (int, float)) else None,
+                    ))
+            except (sqlite3.Error, TypeError, ValueError):
+                pass
             return True
 
     async def record_games(self, summaries) -> int:

@@ -2338,6 +2338,79 @@ def test_player_codes_crud_and_robokob_888():
     assert calls[-1] == ("delete", "Tita", "Jj")
 
 
+
+def test_sqlite_local_database_migration_crud_and_games():
+    import asyncio
+    import json
+    import sqlite3
+    import tempfile
+    from pathlib import Path
+
+    from services.player_stats import PlayerStatsService
+
+    class FakeStorage:
+        def __init__(self):
+            self.data = {}
+        async def get(self, key):
+            return self.data.get(key)
+        async def set(self, key, value):
+            self.data[key] = value
+            return True
+
+    async def scenario(db_path):
+        storage = FakeStorage()
+        storage.data["memory_game_lingo_player_stats_v1"] = json.dumps({
+            "players": {
+                "tita|jj": {
+                    "first_name": "Tita", "last_name": "Jj", "code": 102,
+                    "games": 3, "wins": 1, "attempts": 20, "hits": 12,
+                    "recent_pairs": [4, 6], "best_time_seconds": 190,
+                    "seen_words": ["animals:cat"],
+                    "learned_words": ["animals:cat"],
+                    "missed_words": {"Owl": 2},
+                }},
+            "next_code": 103,
+        })
+        service = PlayerStatsService(storage=storage, db_path=db_path)
+        tita = await service.player_by_code(102)
+        assert tita["games"] == 3 and tita["recent_pairs"] == [4, 6]
+        assert tita["missed_words"] == {"Owl": 2}
+        # Legacy snapshot is cleared after migration to the file.
+        assert json.loads(storage.data[
+            "memory_game_lingo_player_stats_v1"])["players"] == {}
+        assert await service.record_game({
+            "is_guest": False, "first_name": "Tita", "last_name": "Jj",
+            "own_score": 7, "opponent_score": 3, "attempts": 9,
+            "hits": 7, "duration_seconds": 170,
+            "seen_words": ["animals:owl"], "learned_words": [],
+            "missed_words": {},
+        }) is True
+        assert await service.record_game({
+            "is_guest": True, "first_name": "", "last_name": ""}) is False
+        renamed = await service.rename_player("Tita", "Jj", "Tita", "Perez")
+        assert renamed["code"] == 102 and renamed["games"] == 4
+        service.close()
+
+        conn = sqlite3.connect(db_path)
+        tables = {row[0] for row in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'")}
+        assert {"players", "player_statistics", "game_results",
+                "player_words", "metadata"} <= tables
+        assert conn.execute(
+            "SELECT COUNT(*) FROM game_results").fetchone()[0] == 1
+        conn.close()
+
+        # A fresh service with no legacy snapshot reads SQLite.
+        service2 = PlayerStatsService(storage=FakeStorage(), db_path=db_path)
+        assert (await service2.player_by_code("102"))["last_name"] == "Perez"
+        assert await service2.delete_player("Tita", "Perez") is True
+        nuevo = await service2.register("Nuevo", "Jugador")
+        assert nuevo["code"] == 103  # deleted 102 is never reused
+        service2.close()
+
+    with tempfile.TemporaryDirectory() as tmp:
+        asyncio.run(scenario(Path(tmp) / "players.db"))
+
 def test_card_flip_animation_swaps_face_at_midpoint():
     import asyncio
 

@@ -4,7 +4,8 @@ from models.game_state import GameState
 from services.app_exit import exit_app
 from services.asset_service import LocalAssetService
 from services.audio_service import AudioService
-from services.player_stats import ROBOKOB_CODE, PlayerStatsService
+from services.player_stats import (ROBOKOB_CODE, PlayerStatsService,
+                                   default_database_path)
 
 from controllers.robokob_controller import RobokobController
 from controllers.game_controller import GameController
@@ -26,9 +27,15 @@ def main(page: ft.Page):
 
     asset_service = LocalAssetService()
     audio_service = AudioService(page)
-    # Local-only named-player statistics. SharedPreferences is a
+    # Local DB version: packaged apps use a SQLite file in the
+    # app's local storage. Web sessions use in-memory SQLite and
+    # SharedPreferences only as that browser's snapshot bridge,
+    # never a shared Render database. SharedPreferences is a
     # Flet service and must be attached to the current view.
-    player_stats = PlayerStatsService(storage=ft.SharedPreferences())
+    player_stats = PlayerStatsService(
+        storage=ft.SharedPreferences(),
+        db_path=":memory:" if getattr(page, "web", False)
+        else default_database_path())
 
     state = GameState()
     robokob = RobokobController()
