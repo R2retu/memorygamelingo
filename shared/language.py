@@ -1620,8 +1620,9 @@ TOPICS["countries"] = {
 # Vegetables (requested by Arturo 2026-12-21; PREPARED, NOT ACTIVE).
 # One large vegetable per card, singular phrases with gender checked
 # in EN/ES/FR (prompts + audio script in the proactivity folder).
-# Batch 1 figures integrated 2026-12-22 (carrot..lettuce, 7/20).
-# Do NOT add to TOPICS until all 20 figures and the 60 audios are in:
+# All 20 figures integrated 2026-12-22. Audios pending: gTTS gave
+# 429 on 2026-12-22, so Arturo runs audios_vegetables.py on his PC.
+# Do NOT add to TOPICS until the 60 audios are in:
 # the board deals 10 pairs and every item needs figure + audio +
 # AUDIO_DURATIONS entry, so activating early would break the game.
 # Activation: TOPICS["vegetables"] = VEGETABLES (plus Roku data.brs).
