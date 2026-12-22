@@ -21,7 +21,7 @@ DIFFICULTIES = [
 
 class HomeView(ft.View):
     def __init__(self, on_start, on_exit, player_name="", on_my_results=None,
-                 game_mode="robokob", on_mode_change=None):
+                 game_mode="robokob", on_mode_change=None, on_help=None):
         super().__init__(route="/", bgcolor=ft.Colors.BLACK, scroll=ft.ScrollMode.AUTO)
 
         self._on_start = on_start
@@ -48,6 +48,11 @@ class HomeView(ft.View):
                 pass
 
         def help_click(_):
+            # Talking Help (2026-12-22): voice + big figure per
+            # step, in the language chosen on this page.
+            if on_help is not None:
+                on_help(self.language)
+                return
             self.page.dialog = ft.AlertDialog(
                 modal=True,
                 title=ft.Text("Help", weight=ft.FontWeight.BOLD),
@@ -316,14 +321,15 @@ class HomeView(ft.View):
                 height=42,
             )
             footer_controls.append(self._my_results_btn)
-        footer_controls.append(
-            ft.IconButton(
-                icon=ft.Icons.HELP_OUTLINE,
-                icon_color=ft.Colors.WHITE,
-                tooltip="Help",
-                on_click=help_click,
-            )
+        self._help_btn = ft.ElevatedButton(
+            "🔊 Help",
+            on_click=help_click,
+            bgcolor=ft.Colors.GREY_800,
+            color=ft.Colors.WHITE,
+            width=130,
+            height=42,
         )
+        footer_controls.append(self._help_btn)
         footer = ft.Row(
             footer_controls,
             alignment=ft.MainAxisAlignment.CENTER,

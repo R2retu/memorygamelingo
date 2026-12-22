@@ -10,6 +10,8 @@ from controllers.robokob_controller import RobokobController
 from controllers.game_controller import GameController
 
 from views.home_view import HomeView
+from views.help_view import HelpView
+from shared.help_content import help_audio_path
 from views.game_view import GameView
 from views.player_views import DashboardView, PlayerEntryView
 from views.results_view import ResultsView
@@ -123,6 +125,21 @@ def main(page: ft.Page):
         player_stats.attach(page)
         page.update()
 
+    def open_help(language):
+        # Inside the Help tap: preload + unlock the step clips
+        # (web/Safari gesture rule, see AudioService), show the
+        # view and speak step 1 right away.
+        audio_service.preload(
+            [help_audio_path(language, i) for i in range(8)])
+        page.views.clear()
+        page.views.append(HelpView(
+            language=language,
+            on_play=lambda src: schedule(audio_service.play, src),
+            on_home=lambda: render_route("/")))
+        player_stats.attach(page)
+        page.update()
+        schedule(audio_service.play, help_audio_path(language, 0))
+
     def render_route(route: str):
         r = route or "/"
         page.views.clear()
@@ -163,6 +180,7 @@ def main(page: ft.Page):
                     game_mode=state.game_mode,
                     on_mode_change=lambda mode: setattr(
                         state, "game_mode", mode),
+                    on_help=open_help,
                 )
             )
 
