@@ -1617,6 +1617,40 @@ TOPICS["countries"] = {
               for key, faces in COUNTRIES["items"].items()},
 }
 
+# Vegetables (requested by Arturo 2026-12-21; PREPARED, NOT ACTIVE).
+# One large vegetable per card, singular phrases with gender checked
+# in EN/ES/FR (prompts + audio script in the proactivity folder).
+# Batch 1 figures integrated 2026-12-22 (carrot..lettuce, 7/20).
+# Do NOT add to TOPICS until all 20 figures and the 60 audios are in:
+# the board deals 10 pairs and every item needs figure + audio +
+# AUDIO_DURATIONS entry, so activating early would break the game.
+# Activation: TOPICS["vegetables"] = VEGETABLES (plus Roku data.brs).
+VEGETABLES = {
+    "label": "Vegetables",
+    "items": {
+        "carrot": {"en": "This is the carrot.", "fr": "C'est la carotte.", "es": "Esta es la zanahoria."},
+        "tomato": {"en": "This is the tomato.", "fr": "C'est la tomate.", "es": "Este es el tomate."},
+        "potato": {"en": "This is the potato.", "fr": "C'est la pomme de terre.", "es": "Esta es la papa."},
+        "onion": {"en": "This is the onion.", "fr": "C'est l'oignon.", "es": "Esta es la cebolla."},
+        "garlic": {"en": "This is the garlic.", "fr": "C'est l'ail.", "es": "Este es el ajo."},
+        "cucumber": {"en": "This is the cucumber.", "fr": "C'est le concombre.", "es": "Este es el pepino."},
+        "lettuce": {"en": "This is the lettuce.", "fr": "C'est la laitue.", "es": "Esta es la lechuga."},
+        "broccoli": {"en": "This is the broccoli.", "fr": "C'est le brocoli.", "es": "Este es el brócoli."},
+        "cauliflower": {"en": "This is the cauliflower.", "fr": "C'est le chou-fleur.", "es": "Esta es la coliflor."},
+        "corn": {"en": "This is the corn.", "fr": "C'est le maïs.", "es": "Este es el maíz."},
+        "pepper": {"en": "This is the pepper.", "fr": "C'est le poivron.", "es": "Este es el pimiento."},
+        "eggplant": {"en": "This is the eggplant.", "fr": "C'est l'aubergine.", "es": "Esta es la berenjena."},
+        "pumpkin": {"en": "This is the pumpkin.", "fr": "C'est la citrouille.", "es": "Esta es la calabaza."},
+        "cabbage": {"en": "This is the cabbage.", "fr": "C'est le chou.", "es": "Este es el repollo."},
+        "mushroom": {"en": "This is the mushroom.", "fr": "C'est le champignon.", "es": "Este es el champiñón."},
+        "celery": {"en": "This is the celery.", "fr": "C'est le céleri.", "es": "Este es el apio."},
+        "zucchini": {"en": "This is the zucchini.", "fr": "C'est la courgette.", "es": "Este es el calabacín."},
+        "beet": {"en": "This is the beet.", "fr": "C'est la betterave.", "es": "Esta es la remolacha."},
+        "radish": {"en": "This is the radish.", "fr": "C'est le radis.", "es": "Este es el rábano."},
+        "sweetpotato": {"en": "This is the sweet potato.", "fr": "C'est la patate douce.", "es": "Esta es la batata."},
+    },
+}
+
 # Backwards-compatible alias (animals were the only topic before
 # 2026-12-08).
 ANIMAL_NAMES = TOPICS["animals"]["items"]
