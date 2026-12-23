@@ -1131,9 +1131,9 @@ def test_colors_numbers_pools_draw_ten_pairs():
                for c in state.cards)
     labels = {c.label for c in state.cards}
     assert len(labels) == 10 and labels <= {
-        "Ella tiene los labios rojos.", "Él lleva una camisa azul.", "Él lleva una corbata verde.",
-        "Ella lleva un sombrero amarillo.", "Él lleva una bufanda naranja.", "Ella lleva gafas moradas.",
-        "Ella lleva un suéter rosa.", "Él lleva una chaqueta marrón.", "Ella tiene el pelo negro.",
+        "Ella lleva un traje de baño rojo.", "Él lleva un traje azul.", "Ella lleva un vestido de noche verde.",
+        "Ella lleva un vestido amarillo.", "Ella lleva un traje de baño naranja.", "Ella lleva un vestido de noche morado.",
+        "Ella lleva un vestido rosa.", "Él lleva una chaqueta marrón.", "Ella tiene el pelo negro.",
         "Él tiene la barba blanca.", "Ella tiene el pelo gris.", "Ella lleva aretes dorados.",
         "Ella lleva un collar plateado.", "Ella lleva un collar turquesa.", "Él lleva un suéter beige.",
         "Ella lleva una bufanda granate.", "Él lleva una chaqueta azul marino.", "Ella lleva una gorra verde lima.",
