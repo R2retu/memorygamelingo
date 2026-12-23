@@ -632,7 +632,7 @@ TOPICS = {
     "colors": {
         "label": "Colors",
         "items": {
-            "red": {"en": "She has red lips.", "fr": "Elle a les lèvres rouges.", "es": "Ella tiene los labios rojos."},
+            "red": {"en": "She wears a red swimsuit.", "fr": "Elle porte un maillot de bain rouge.", "es": "Ella lleva un traje de baño rojo."},
             "blue": {"en": "He wears a blue shirt.", "fr": "Il porte une chemise bleue.", "es": "Él lleva una camisa azul."},
             "green": {"en": "He wears a green tie.", "fr": "Il porte une cravate verte.", "es": "Él lleva una corbata verde."},
             "yellow": {"en": "She wears a yellow hat.", "fr": "Elle porte un chapeau jaune.", "es": "Ella lleva un sombrero amarillo."},
@@ -2405,9 +2405,9 @@ AUDIO_DURATIONS = {
     "audio/school/teacher.mp3": 1.58,
     "audio/es/school/teacher.mp3": 1.78,
     "audio/fr/school/teacher.mp3": 1.42,
-    "audio/colors/red.mp3": 1.75,
-    "audio/es/colors/red.mp3": 2.45,
-    "audio/fr/colors/red.mp3": 1.75,
+    "audio/colors/red.mp3": 2.14,
+    "audio/es/colors/red.mp3": 2.81,
+    "audio/fr/colors/red.mp3": 2.33,
     "audio/colors/blue.mp3": 1.92,
     "audio/es/colors/blue.mp3": 2.33,
     "audio/fr/colors/blue.mp3": 2.02,
