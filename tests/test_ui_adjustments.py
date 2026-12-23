@@ -1136,7 +1136,7 @@ def test_colors_numbers_pools_draw_ten_pairs():
         "Ella lleva un vestido rosa.", "Él lleva una chaqueta marrón.", "Ella lleva un vestido de noche negro.",
         "Ella lleva un vestido blanco.", "Él lleva un traje gris.", "Ella lleva un vestido de noche dorado.",
         "Ella lleva una cartera plateada.", "Ella lleva un traje de baño turquesa.", "Él lleva un abrigo beige.",
-        "Ella lleva un vestido de noche granate.", "Él lleva una chaqueta azul marino.", "Ella lleva un vestido verde lima.",
+        "Ella lleva un vestido de noche granate.", "Ella lleva un pantalón azul marino.", "Ella lleva un vestido verde lima.",
         "Ella lleva un vestido coral.", "Ella lleva un vestido lavanda.",}
     controller.start_game("1", "fr", "numbers")
     assert state.topic == "numbers"
