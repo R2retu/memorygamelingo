@@ -53,6 +53,14 @@ class LocalAssetService(AssetService):
         topic = TOPICS.get(category)
         if topic is None:
             return []
+        # Arturo's rule (2026-12-24): the Ñ only appears on the
+        # board in Spanish; in English and French it is never
+        # dealt (Letters pool 27 in es, 26 in en/fr).
+        keys = [
+            key for key in topic["items"]
+            if not (category == "letters" and key == "enie"
+                    and language != "es")
+        ]
         return [
             AssetItem(
                 category=category,
@@ -61,7 +69,7 @@ class LocalAssetService(AssetService):
                 image_src=image_path_for(category, key),
                 audio_src=audio_path_for(key, language, category),
             )
-            for key in topic["items"]
+            for key in keys
         ]
 
     def get_country_pairs(self, language: str = "en", keys=None):

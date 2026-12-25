@@ -88,7 +88,7 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector (Arturo, 2026-12-08): label + 28 pills in a
+    # Topic selector (Arturo, 2026-12-08): label + 29 pills in a
     # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
     for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
@@ -98,7 +98,7 @@ def test_home_topic_selector_pills():
                   "Supermarket", "Appliances", "Travel",
                   "Doctor", "Kitchen", "Hotel", "Shopping",
                   "Phone Calls", "Countries & Capitals",
-                  "Vegetables"):
+                  "Vegetables", "Letters"):
         assert label in texts, texts
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
                                        "nature", "food", "home",
@@ -109,7 +109,7 @@ def test_home_topic_selector_pills():
                                        "supermarket", "appliances",
                                        "travel", "doctor", "kitchen",
                                        "hotel", "shopping",
-                                       "phonecalls", "countries", "vegetables"]
+                                       "phonecalls", "countries", "vegetables", "letters"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -499,18 +499,24 @@ def test_all_topic_assets_resolve():
                                         "supermarket", "appliances",
                                         "travel", "doctor", "kitchen",
                                         "hotel", "shopping",
-                                        "phonecalls", "countries", "vegetables"]
+                                        "phonecalls", "countries", "vegetables", "letters"]
     for topic, data in TOPICS.items():
-        # All 28 topic pools have 20 items. Countries & Capitals
+        # 28 topic pools have 20 items; Letters (2026-12-24) has
+        # 27 (A-Z + Ñ). Countries & Capitals
         # (2026-12-20) replaced South America, Central America and
         # Mexico & Caribbean; its capital faces/assets are checked
         # in test_countries_capitals_active.
-        expected = 20
+        expected = 27 if topic == "letters" else 20
         assert len(data["items"]) == expected
         for language in ("en", "es", "fr"):
             items = service.get_items(topic, language=language)
-            assert len(items) == expected
-            assert {it.key for it in items} == set(data["items"])
+            # Arturo's rule: the Ñ only on the Spanish board.
+            pool = expected
+            if topic == "letters" and language != "es":
+                pool = 26
+                assert "enie" not in {it.key for it in items}
+            assert len(items) == pool
+            assert {it.key for it in items} <= set(data["items"])
             for it in items:
                 assert it.label, (topic, it.key, language)
                 assert os.path.isfile(os.path.join(assets, it.image_src)), it
@@ -1831,8 +1837,8 @@ def test_countries_capitals_active():
     from services.asset_service import LocalAssetService
 
     assert "countries" in TOPICS
-    assert LocalAssetService().get_categories()[-2:] == ["countries", "vegetables"]
-    assert len(TOPICS) == 28
+    assert LocalAssetService().get_categories()[-3:] == ["countries", "vegetables", "letters"]
+    assert len(TOPICS) == 29
     for topic in ("southamerica", "centralamerica", "mexicocaribbean"):
         assert topic not in TOPICS
     fixed, rotating, items = (COUNTRIES["fixed"], COUNTRIES["rotating"],
