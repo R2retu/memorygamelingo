@@ -2512,6 +2512,30 @@ def test_countries_rows_notice_and_fruits_singular():
     assert not state.cards[0].is_face_up
     controller.dismiss_countries_notice()
     assert state.countries_notice_pending is False
+    # Blocking by pick (Arturo, 2026-12-25): first pick country
+    # only (bottom blocked), second pick capital only (top
+    # blocked). Robokob also plays top first, then below.
+    for c in state.cards:
+        c.audio_src = ""
+    controller.on_card_click(10)
+    assert not state.cards[10].is_face_up and not state.flipped_ids
+    controller.on_card_click(0)
+    assert state.cards[0].is_face_up and state.flipped_ids == [0]
+    controller.on_card_click(1)
+    assert not state.cards[1].is_face_up and state.flipped_ids == [0]
+    robo = RobokobController()
+    for seed in range(20):
+        import random as _random
+        _random.seed(seed)
+        a, b = robo.pick_random_two(state)
+        assert state.cards[a].face == "country"
+        assert state.cards[b].face == "capital"
+    robo.memory = {state.cards[10].key: [10, next(
+        c.id for c in state.cards[:10] if c.key == state.cards[10].key)]}
+    state.difficulty = "3"
+    a, b = robo.pick_pair(state)
+    assert state.cards[a].face == "country"
+    assert state.cards[b].face == "capital"
     # Other topics never show the notice.
     controller.start_game("2", "en", "animals")
     assert state.countries_notice_pending is False

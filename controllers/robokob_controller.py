@@ -53,6 +53,10 @@ class RobokobController:
         for key, ids in self.memory.items():
             valid = [cid for cid in ids if not state.cards[cid].is_matched]
             if len(valid) >= 2:
+                if state.topic == "countries":
+                    # Robokob also plays country first (top), then
+                    # capital (below), Arturo 2026-12-25.
+                    valid.sort(key=lambda cid: state.cards[cid].face != "country")
                 return valid[0], valid[1]
         return None
 
@@ -60,6 +64,14 @@ class RobokobController:
         """
         Elige dos cartas al azar que no estén matched y que estén face-down (idealmente).
         """
+        if state.topic == "countries":
+            countries = [c.id for c in state.cards
+                         if not c.is_matched and c.face == "country"]
+            capitals = [c.id for c in state.cards
+                        if not c.is_matched and c.face == "capital"]
+            if not countries or not capitals:
+                return 0, 0
+            return random.choice(countries), random.choice(capitals)
         candidates = [c.id for c in state.cards if not c.is_matched]
         if len(candidates) < 2:
             return 0, 0

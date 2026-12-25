@@ -271,6 +271,13 @@ class GameController:
         card = self.state.cards[card_id]
         if card.is_matched or card.is_face_up:
             return
+        if self.state.topic == "countries":
+            # Arturo, 2026-12-25: first pick must be a country
+            # (top two rows, bottom blocked); second pick must be
+            # a capital (bottom two rows, top blocked).
+            want = "country" if len(self.state.flipped_ids) == 0 else "capital"
+            if card.face != want:
+                return
 
         # Playing on dismisses the optional practice offer.
         self.state.practice_label = ""
