@@ -558,7 +558,7 @@ def test_start_game_uses_selected_topic():
                       "Bicicleta", "Moto", "Camión", "Helicóptero",
                       "Cohete", "Taxi", "Ambulancia",
                       "Camión de bomberos", "Carro de policía",
-                      "Tractor", "Patineta", "Metro",
+                      "Tractor", "Patineta eléctrica", "Metro",
                       "Globo aerostático", "Tranvía", "Submarino"}
     # Home pool grew to 20 (2026-12-09): 10 distinct pairs drawn
     # at random, French labels and audios.
@@ -1210,7 +1210,7 @@ def test_family_body_pools_draw_ten_pairs():
     assert len(state.cards) == 20
     body_pool = {"head", "eye", "nose", "mouth", "ear", "hand",
                  "foot", "arm", "leg", "hair", "tooth", "finger",
-                 "shoulder", "knee", "back", "heart", "stomach",
+                 "shoulder", "knee", "back", "eyebrows", "stomach",
                  "neck", "elbow", "toe"}
     drawn = {c.key for c in state.cards}
     assert len(drawn) == 10 and drawn <= body_pool
