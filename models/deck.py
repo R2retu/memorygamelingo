@@ -37,16 +37,26 @@ class Deck:
         Las dos caras comparten key (el país), así que la pareja se
         reconoce por key igual que en los temas normales.
         """
-        cards: List[Card] = []
+        # Arturo, 2026-12-25: the 10 country cards sit in the
+        # top two rows of the board and the 10 capital cards in
+        # the bottom two rows (5 per row), shuffled within each
+        # half. Board order is row-major, so countries first.
+        countries: List[Card] = []
+        capitals: List[Card] = []
         for country, capital in pairs:
             assert country.key == capital.key, (country, capital)
-            for it in (country, capital):
-                cards.append(Card(id=len(cards), key=it.key,
-                                  image_src=it.image_src,
-                                  audio_src=it.audio_src,
-                                  label=it.label, face=it.face))
+            countries.append(Card(id=0, key=country.key,
+                                  image_src=country.image_src,
+                                  audio_src=country.audio_src,
+                                  label=country.label, face=country.face))
+            capitals.append(Card(id=0, key=capital.key,
+                                 image_src=capital.image_src,
+                                 audio_src=capital.audio_src,
+                                 label=capital.label, face=capital.face))
 
-        random.shuffle(cards)
+        random.shuffle(countries)
+        random.shuffle(capitals)
+        cards = countries + capitals
 
         for i, c in enumerate(cards):
             c.id = i

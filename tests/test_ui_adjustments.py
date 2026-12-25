@@ -2467,6 +2467,55 @@ def test_card_flip_animation_swaps_face_at_midpoint():
     asyncio.run(scenario())
 
 
+
+def test_countries_rows_notice_and_fruits_singular():
+    # Arturo, 2026-12-25: avocado/coconut singular in EN/ES/FR;
+    # Countries deals countries in the top two rows and capitals
+    # in the bottom two, shuffled within each half, after a
+    # spoken notice screen that OK/tap dismisses.
+    from controllers.game_controller import GameController
+    from controllers.robokob_controller import RobokobController
+    from services.asset_service import LocalAssetService
+    from shared.language import (AUDIO_DURATIONS, COUNTRIES_NOTICE,
+                                 TOPICS, countries_notice_audio_path)
+
+    fruits = TOPICS["fruits"]["items"]
+    assert fruits["avocado"] == {
+        "en": "This is the avocado.", "es": "Este es el aguacate.",
+        "fr": "C'est l'avocat."}
+    assert fruits["coconut"] == {
+        "en": "This is the coconut.", "es": "Este es el coco.",
+        "fr": "C'est la noix de coco."}
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for lang in ("en", "es", "fr"):
+        notice = countries_notice_audio_path(lang)
+        assert os.path.isfile(os.path.join(root, "assets", notice))
+        assert notice in AUDIO_DURATIONS
+        assert COUNTRIES_NOTICE[lang]
+
+    state = GameState()
+    controller = GameController(
+        state=state, asset_service=LocalAssetService(),
+        audio_service=SimpleNamespace(), robokob=RobokobController(),
+        navigate=lambda path: None)
+    for seed in range(10):
+        import random as _random
+        _random.seed(seed)
+        controller.start_game("2", "es", "countries")
+        assert state.countries_notice_pending is True
+        assert [c.face for c in state.cards[:10]] == ["country"] * 10
+        assert [c.face for c in state.cards[10:]] == ["capital"] * 10
+        assert {c.key for c in state.cards[:10]} == \
+            {c.key for c in state.cards[10:]}
+    # Card taps are blocked while the notice is up; OK starts.
+    controller.on_card_click(0)
+    assert not state.cards[0].is_face_up
+    controller.dismiss_countries_notice()
+    assert state.countries_notice_pending is False
+    # Other topics never show the notice.
+    controller.start_game("2", "en", "animals")
+    assert state.countries_notice_pending is False
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]

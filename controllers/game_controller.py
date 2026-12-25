@@ -10,7 +10,8 @@ from services.asset_service import AssetService
 from services.audio_service import AudioService
 from controllers.robokob_controller import RobokobController
 from services.speech_service import SpeechPracticeService
-from shared.language import COUNTRIES, choose_country_keys
+from shared.language import (COUNTRIES, choose_country_keys,
+                             countries_notice_audio_path)
 
 
 def wrong_capital_card(a, b):
@@ -98,6 +99,9 @@ class GameController:
             self.state.last_item_keys = keys
             self._reset_seen_words()
             self.state.deck = Deck.build_from_pairs(pairs)
+            # Spoken notice first (Arturo, 2026-12-25): countries
+            # on top, capitals below; OK/tap starts the game.
+            self.state.countries_notice_pending = True
             for c in self.state.cards:
                 c.is_face_up = False
                 c.is_matched = False
@@ -107,6 +111,7 @@ class GameController:
             self.state.notify()
             return
 
+        self.state.countries_notice_pending = False
         items = self.assets.get_items(self.state.topic, language=self.state.language)
         if item_keys:
             # "Same cards": redeal exactly the pairs of the game
@@ -233,8 +238,24 @@ class GameController:
         self.start_game(self.state.difficulty, self.state.language, self.state.topic)
         self.navigate("/")
 
+    def play_countries_notice(self):
+        """Speak the Countries notice in the chosen language."""
+        if not self.state.countries_notice_pending:
+            return
+        asyncio.create_task(self.audio.play(
+            countries_notice_audio_path(self.state.language)))
+
+    def dismiss_countries_notice(self):
+        """OK/tap on the notice: the Countries game starts."""
+        if not self.state.countries_notice_pending:
+            return
+        self.state.countries_notice_pending = False
+        self.state.notify()
+
     def on_card_click(self, card_id: int):
         if self.state.locked or not self.state.deck:
+            return
+        if getattr(self.state, "countries_notice_pending", False):
             return
         # Solo: only the human taps. 2 players: whoever's turn it
         # is taps on the same device; Robokob never taps here.

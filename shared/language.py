@@ -78,8 +78,8 @@ TOPICS = {
             "cherry": {"en": "These are the cherries.", "fr": "Ce sont les cerises.", "es": "Estas son las cerezas."},
             "kiwi": {"en": "These are the kiwis.", "fr": "Ce sont les kiwis.", "es": "Estos son los kiwis."},
             "plum": {"en": "These are the plums.", "fr": "Ce sont les prunes.", "es": "Estas son las ciruelas."},
-            "coconut": {"en": "These are the coconuts.", "fr": "Ce sont les noix de coco.", "es": "Estos son los cocos."},
-            "avocado": {"en": "These are the avocados.", "fr": "Ce sont les avocats.", "es": "Estos son los aguacates."},
+            "coconut": {"en": "This is the coconut.", "fr": "C'est la noix de coco.", "es": "Este es el coco."},
+            "avocado": {"en": "This is the avocado.", "fr": "C'est l'avocat.", "es": "Este es el aguacate."},
             "blueberry": {"en": "These are the blueberries.", "fr": "Ce sont les myrtilles.", "es": "Estos son los arándanos."},
             "raspberry": {"en": "These are the raspberries.", "fr": "Ce sont les framboises.", "es": "Estas son las frambuesas."},
             "fig": {"en": "These are the figs.", "fr": "Ce sont les figues.", "es": "Estos son los higos."},
@@ -1608,6 +1608,28 @@ def choose_country_keys(rng=None):
     return list(COUNTRIES["fixed"]) + rng.sample(COUNTRIES["rotating"], 5)
 
 
+# Spoken notice at the start of a Countries & Capitals game
+# (Arturo, 2026-12-25): this topic deals differently -- the 10
+# country cards sit in the top two rows and the 10 capital cards
+# in the bottom two rows, shuffled within each half. A short
+# screen with this text + voice explains it before dealing;
+# the player taps OK and the game starts. Countries only.
+COUNTRIES_NOTICE = {
+    "en": "Countries are in the top two rows. Capitals are in the bottom two rows.",
+    "es": "Los países están en las dos filas de arriba y las capitales en las dos de abajo.",
+    "fr": "Les pays sont dans les deux rangées du haut et les capitales dans les deux du bas.",
+}
+
+
+def countries_notice_audio_path(language: str) -> str:
+    """Spoken Countries notice clip, relative to assets/."""
+    if language == "es":
+        return "audio/es/countries/notice.mp3"
+    if language == "fr":
+        return "audio/fr/countries/notice.mp3"
+    return "audio/countries/notice.mp3"
+
+
 # Visible selector entry (home pill + preview figures). Items carry
 # the country phrase; the board itself is built from pairs via
 # LocalAssetService.get_country_pairs(), never get_items().
@@ -2277,12 +2299,12 @@ AUDIO_DURATIONS = {
     "audio/fruits/plum.mp3": 1.58,
     "audio/es/fruits/plum.mp3": 1.85,
     "audio/fr/fruits/plum.mp3": 1.37,
-    "audio/fruits/coconut.mp3": 1.78,
-    "audio/es/fruits/coconut.mp3": 1.78,
-    "audio/fr/fruits/coconut.mp3": 1.92,
-    "audio/fruits/avocado.mp3": 1.99,
-    "audio/es/fruits/avocado.mp3": 2.04,
-    "audio/fr/fruits/avocado.mp3": 1.49,
+    "audio/fruits/coconut.mp3": 1.56,
+    "audio/es/fruits/coconut.mp3": 1.54,
+    "audio/fr/fruits/coconut.mp3": 1.73,
+    "audio/fruits/avocado.mp3": 1.82,
+    "audio/es/fruits/avocado.mp3": 1.78,
+    "audio/fr/fruits/avocado.mp3": 1.18,
     "audio/fruits/blueberry.mp3": 1.80,
     "audio/es/fruits/blueberry.mp3": 1.92,
     "audio/fr/fruits/blueberry.mp3": 1.54,
@@ -3753,6 +3775,10 @@ AUDIO_DURATIONS = {
     "audio/letters/z.mp3": 1.27,
     "audio/es/letters/z.mp3": 1.51,
     "audio/fr/letters/z.mp3": 1.42,
+    # Countries & Capitals spoken notice (Arturo, 2026-12-25).
+    "audio/countries/notice.mp3": 5.38,
+    "audio/es/countries/notice.mp3": 6.12,
+    "audio/fr/countries/notice.mp3": 4.70,
 }
 
 

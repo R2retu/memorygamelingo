@@ -2,6 +2,8 @@ import asyncio
 
 import flet as ft
 
+from shared.language import COUNTRIES_NOTICE
+
 
 class GameView(ft.View):
     def __init__(self, page: ft.Page, state, controller):
@@ -88,6 +90,39 @@ class GameView(ft.View):
         # Responsive (same as original)
         self.page_ref.on_resized = self._on_page_resized
 
+        # Countries & Capitals spoken notice (Arturo, 2026-12-25):
+        # short screen before the board -- countries in the top
+        # two rows, capitals in the bottom two -- with text and
+        # voice in the chosen language. OK/tap starts the game.
+        self._notice_spoken = False
+        self.notice_title = ft.Text(
+            "Countries & Capitals", size=30, weight=ft.FontWeight.BOLD,
+            color=ft.Colors.YELLOW, text_align=ft.TextAlign.CENTER)
+        self.notice_text = ft.Text(
+            "", size=24, color=ft.Colors.WHITE,
+            text_align=ft.TextAlign.CENTER)
+        self.notice_ok = ft.Container(
+            content=ft.Text("OK", size=24, weight=ft.FontWeight.BOLD,
+                            color=ft.Colors.WHITE,
+                            text_align=ft.TextAlign.CENTER),
+            width=220, height=64, bgcolor=ft.Colors.GREEN_700,
+            border_radius=32, alignment=ft.Alignment(0, 0),
+            on_click=lambda e: self._dismiss_notice(),
+        )
+        self.notice_area = ft.Container(
+            content=ft.Column(
+                [self.notice_title, ft.Container(height=24),
+                 self.notice_text, ft.Container(height=36),
+                 ft.Row([self.notice_ok],
+                        alignment=ft.MainAxisAlignment.CENTER)],
+                spacing=0,
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER),
+            padding=ft.padding.symmetric(horizontal=28, vertical=36),
+            visible=False,
+            on_click=lambda e: self._dismiss_notice(),
+        )
+        self.grid_row = ft.Row([], alignment=ft.MainAxisAlignment.CENTER)
+
         # Centered layout (clean board, no back button)
         self.controls = [
             ft.SafeArea(
@@ -98,7 +133,8 @@ class GameView(ft.View):
                         self.turn_text,
                         ft.Container(height=8),
                         self.practice_area,
-                        ft.Row([], alignment=ft.MainAxisAlignment.CENTER),  # grid goes here
+                        self.notice_area,
+                        self.grid_row,  # grid goes here
                         # Air around the turn asterisk so it never
                         # sticks to the board or to the bottom edge.
                         ft.Container(height=18),
@@ -130,6 +166,11 @@ class GameView(ft.View):
         if handler is not None:
             handler()
 
+    def _dismiss_notice(self):
+        handler = getattr(self.controller, "dismiss_countries_notice", None)
+        if handler is not None:
+            handler()
+
     # ---------- RESPONSIVE LAYOUT (copied from the original) ----------
     def _on_page_resized(self, e):
         self.apply_responsive_layout()
@@ -137,8 +178,10 @@ class GameView(ft.View):
     def apply_responsive_layout(self):
         """
         Adjusts card and grid size to page.width/page.height.
-        Keeps 4 columns x 5 rows.
-        (same logic as the original main.py)
+        Keeps 4 columns x 5 rows, except Countries & Capitals:
+        5 columns x 4 rows, so the 10 country cards fill the
+        top two rows and the 10 capitals the bottom two
+        (Arturo, 2026-12-25).
         """
         if not self.grid or not self.card_controls:
             return
@@ -146,8 +189,12 @@ class GameView(ft.View):
         w = self.page_ref.width or 850
         h = self.page_ref.height or 950
 
-        cols = 4
-        rows = 5
+        if getattr(self.state, "topic", "") == "countries":
+            cols = 5
+            rows = 4
+        else:
+            cols = 4
+            rows = 5
 
         side_padding = 16
         # The "Say it" area is always reserved (68 px), so the
@@ -277,6 +324,28 @@ class GameView(ft.View):
         else:
             self.turn_asterisk.color = ft.Colors.RED
 
+        # Countries notice screen instead of the board until OK.
+        notice_pending = bool(
+            getattr(self.state, "countries_notice_pending", False))
+        self.notice_area.visible = notice_pending
+        self.grid_row.visible = not notice_pending
+        if notice_pending:
+            lang = getattr(self.state, "language", "en")
+            self.notice_text.value = COUNTRIES_NOTICE.get(
+                lang, COUNTRIES_NOTICE["en"])
+            self.practice_area.visible = False
+            if not self._notice_spoken:
+                self._notice_spoken = True
+                play = getattr(
+                    self.controller, "play_countries_notice", None)
+                if play is not None:
+                    try:
+                        play()
+                    except Exception:
+                        pass
+        else:
+            self._notice_spoken = False
+
         # build grid if it does not exist yet or the deck changed
         if self.state.deck and (self.grid is None or len(self.card_controls) != len(self.state.cards)):
             self._build_grid()
@@ -297,10 +366,9 @@ class GameView(ft.View):
                     container.border = ft.border.all(1, ft.Colors.WHITE24)
 
         # make sure the grid is inserted centered
-        column = self.controls[0].content  # SafeArea -> Column
-        row_holder: ft.Row = next(c for c in column.controls if isinstance(c, ft.Row))
-        if self.grid and (len(row_holder.controls) == 0 or row_holder.controls[0] is not self.grid):
-            row_holder.controls = [self.grid]
+        if self.grid and (len(self.grid_row.controls) == 0
+                          or self.grid_row.controls[0] is not self.grid):
+            self.grid_row.controls = [self.grid]
 
         try:
             self.update()
@@ -379,7 +447,7 @@ class GameView(ft.View):
         # Grid as the original
         self.grid = ft.GridView(
             expand=False,
-            runs_count=4,
+            runs_count=5 if getattr(self.state, "topic", "") == "countries" else 4,
             max_extent=110,
             spacing=10,
             run_spacing=10,
