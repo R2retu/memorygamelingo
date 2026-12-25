@@ -3764,7 +3764,7 @@ AUDIO_DURATIONS = {
     "audio/es/letters/v.mp3": 1.49,
     "audio/fr/letters/v.mp3": 1.27,
     "audio/letters/w.mp3": 1.44,
-    "audio/es/letters/w.mp3": 1.85,
+    "audio/es/letters/w.mp3": 1.68,
     "audio/fr/letters/w.mp3": 1.66,
     "audio/letters/x.mp3": 1.42,
     "audio/es/letters/x.mp3": 1.63,
