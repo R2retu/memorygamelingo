@@ -32,7 +32,7 @@ HELP_STEPS = [
         "es": "Si las dos cartas son pareja, ganas la pareja y juegas otra vez.",
         "fr": "Si les deux cartes forment une paire, tu gagnes la paire et tu joues encore.",
     }),
-    ("imagesp/shapes/heart.jpg", {
+    ("imagesp/shapes/trapezoid.jpg", {
         "en": "The player with the most pairs wins the game.",
         "es": "Gana la partida quien haga más parejas.",
         "fr": "Le joueur qui trouve le plus de paires gagne la partie.",

@@ -262,8 +262,9 @@ class GameView(ft.View):
 
     # ---------- UI refresh ----------
     def refresh(self):
-        # Score with turn colors. Solo keeps Human/Robokob and
-        # green/red. 2 Players shows both names: Player 1 green,
+        # Score with turn colors. Solo keeps Human/Robokob;
+        # whoever has the turn is green (Robokob too, Arturo
+        # 2026-12-25), the other back to normal white. 2 Players shows both names: Player 1 green,
         # Player 2 blue, inactive name muted; turn line names the
         # player who must tap next.
         human_turn = self.state.turn == "human"
@@ -279,8 +280,8 @@ class GameView(ft.View):
             turn_name = p1_name if human_turn else p2_name
             turn_color = ft.Colors.GREEN if human_turn else ft.Colors.BLUE_300
         else:
-            human_color = ft.Colors.GREEN if human_turn else ft.Colors.RED
-            robo_color = ft.Colors.RED if human_turn else ft.Colors.GREEN
+            human_color = ft.Colors.GREEN if human_turn else ft.Colors.WHITE
+            robo_color = ft.Colors.WHITE if human_turn else ft.Colors.GREEN
             score_size = 28
             left_label = f"Human: {self.state.human_score}"
             right_label = f"Robokob: {self.state.robokob_score}"
@@ -315,14 +316,14 @@ class GameView(ft.View):
         self.practice_message.value = practice_msg
         self.practice_area.visible = True
         self.practice_area.height = 68
-        # Turn asterisk: green = Player 1/human, blue = Player 2,
-        # red = Robokob.
+        # Turn asterisk: green = whoever has the turn (human or
+        # Robokob), blue = Player 2.
         if human_turn:
             self.turn_asterisk.color = ft.Colors.GREEN
         elif two_players:
             self.turn_asterisk.color = ft.Colors.BLUE_300
         else:
-            self.turn_asterisk.color = ft.Colors.RED
+            self.turn_asterisk.color = ft.Colors.GREEN
 
         # Countries notice screen instead of the board until OK.
         notice_pending = bool(

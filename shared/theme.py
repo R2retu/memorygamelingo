@@ -15,5 +15,5 @@ class Theme:
     GOLD_TEXT = ft.Colors.BLACK
 
     PLAYER_TURN_COLOR = ft.Colors.GREEN
-    ROBOKOB_TURN_COLOR = ft.Colors.RED
+    ROBOKOB_TURN_COLOR = ft.Colors.GREEN
     MATCH_BORDER_COLOR = ft.Colors.GREEN

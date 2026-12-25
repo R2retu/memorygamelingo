@@ -267,7 +267,8 @@ def test_board_turn_asterisk_colors():
     assert view.turn_asterisk.color == ft.Colors.GREEN  # human starts
     state.turn = "robokob"
     view.refresh()
-    assert view.turn_asterisk.color == ft.Colors.RED
+    # Arturo, 2026-12-25: Robokob green on his turn too.
+    assert view.turn_asterisk.color == ft.Colors.GREEN
     state.turn = "human"
     view.refresh()
     assert view.turn_asterisk.color == ft.Colors.GREEN
@@ -1268,7 +1269,7 @@ def test_clothes_shapes_pools_draw_ten_pairs():
     assert state.topic == "shapes"
     assert len(state.cards) == 20
     shapes_pool = {"circle", "square", "triangle", "rectangle",
-                   "oval", "heart", "diamond", "pentagon",
+                   "oval", "trapezoid", "diamond", "pentagon",
                    "hexagon", "octagon", "cube", "sphere",
                    "cylinder", "cone", "pyramid", "crescent",
                    "arrow", "cross", "spiral", "starshape"}
@@ -1283,7 +1284,7 @@ def test_clothes_shapes_pools_draw_ten_pairs():
     labels = {c.label for c in state.cards}
     assert len(labels) == 10 and labels <= {
         "Cercle", "Carré", "Triangle", "Rectangle", "Ovale",
-        "Cœur", "Losange", "Pentagone", "Hexagone", "Octogone",
+        "Trapèze", "Losange", "Pentagone", "Hexagone", "Octogone",
         "Cube", "Sphère", "Cylindre", "Cône", "Pyramide",
         "Croissant", "Flèche", "Croix", "Spirale", "Étoile"}
 
