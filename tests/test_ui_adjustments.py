@@ -1337,9 +1337,9 @@ def test_supermarket_appliances_pools_draw_ten_pairs():
     appliances_pool = {"microwave", "oven", "washer", "dryer",
                        "dishwasher", "vacuum", "blender", "toaster",
                        "coffeemaker", "airconditioner", "fan",
-                       "heater", "iron", "hairdryer",
+                       "homerobot", "iron", "hairdryer",
                        "sewingmachine", "kettle", "juicer", "mixer",
-                       "radio", "waterheater"}
+                       "smartrefrigerator", "waterheater"}
     drawn = {c.key for c in state.cards}
     assert len(drawn) == 10 and drawn <= appliances_pool
     for key in drawn:
@@ -1352,9 +1352,10 @@ def test_supermarket_appliances_pools_draw_ten_pairs():
     assert len(labels) == 10 and labels <= {
         "Micro-ondes", "Four", "Lave-linge", "Sèche-linge",
         "Lave-vaisselle", "Aspirateur", "Mixeur", "Grille-pain",
-        "Cafetière", "Climatiseur", "Ventilateur", "Radiateur",
+        "Cafetière", "Climatiseur", "Ventilateur", "Robot domestique",
         "Fer à repasser", "Sèche-cheveux", "Machine à coudre",
-        "Bouilloire", "Presse-agrumes", "Batteur", "Radio",
+        "Bouilloire", "Presse-agrumes", "Batteur",
+        "Réfrigérateur intelligent",
         "Chauffe-eau"}
 
 
