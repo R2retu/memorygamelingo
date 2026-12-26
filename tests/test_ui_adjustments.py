@@ -693,10 +693,10 @@ def test_start_game_uses_selected_topic():
     controller.start_game("1", "fr", "verbs")
     assert state.topic == "verbs"
     assert len(state.cards) == 20
-    verbs_pool = {"eat", "drink", "run", "dance", "sleep", "cook",
-                  "work", "speak", "swim", "read", "open", "close",
-                  "buy", "sell", "teach", "learn", "help", "wait",
-                  "listen", "watch"}
+    verbs_pool = {"be", "do", "get", "eat", "drink", "sleep", "cook",
+                  "read", "speak", "listen", "watch", "work", "learn",
+                  "teach", "help", "buy", "sell", "close", "swim",
+                  "wait"}
     drawn = {c.key for c in state.cards}
     assert len(drawn) == 10 and drawn <= verbs_pool
     for key in drawn:
@@ -704,22 +704,26 @@ def test_start_game_uses_selected_topic():
     assert all(c.audio_src.startswith("audio/fr/verbs/")
                for c in state.cards)
     fr_labels = {
-        "manger : je mange, il mange", "boire : je bois, il boit",
-        "courir : je cours, il court", "danser : je danse, il danse",
-        "dormir : je dors, il dort",
-        "cuisiner : je cuisine, il cuisine",
-        "travailler : je travaille, il travaille",
-        "parler : je parle, il parle", "nager : je nage, il nage",
-        "lire : je lis, il lit", "ouvrir : j'ouvre, il ouvre",
-        "fermer : je ferme, il ferme",
-        "acheter : j'achète, il achète",
-        "vendre : je vends, il vend",
-        "enseigner : j'enseigne, il enseigne",
-        "apprendre : j'apprends, il apprend",
-        "aider : j'aide, il aide",
-        "attendre : j'attends, il attend",
-        "écouter : j'écoute, il écoute",
-        "regarder : je regarde, il regarde"}
+        "Je suis heureuse aujourd'hui.",
+        "Je fais mes devoirs.",
+        "Elle reçoit un colis.",
+        "Elle mange une salade.",
+        "Elle boit du jus.",
+        "Elle dort dans son lit.",
+        "Elle cuisine une soupe.",
+        "Elle lit le journal.",
+        "Elle parle avec son ami.",
+        "Elle écoute de la musique.",
+        "Elle regarde les étoiles.",
+        "Elle travaille sur son ordinateur.",
+        "Il apprend dans un livre.",
+        "Elle enseigne aux enfants.",
+        "Elle aide la vieille dame.",
+        "Il achète de la nourriture.",
+        "Elle vend des légumes.",
+        "Je ferme la porte.",
+        "Elle nage dans la piscine.",
+        "Il attend patiemment."}
     labels = {c.label for c in state.cards}
     assert len(labels) == 10 and labels <= fr_labels
     # Animals still the default topic; its pool is 20, so a game
@@ -880,10 +884,10 @@ def test_animals_pool_draws_vary_between_games():
                for c in state.cards)
     # Verbs pool also grew to 20: 10 distinct pairs drawn.
     controller.start_game("1", "es", "verbs")
-    verbs_pool = {"eat", "drink", "run", "dance", "sleep", "cook",
-                  "work", "speak", "swim", "read", "open", "close",
-                  "buy", "sell", "teach", "learn", "help", "wait",
-                  "listen", "watch"}
+    verbs_pool = {"be", "do", "get", "eat", "drink", "sleep", "cook",
+                  "read", "speak", "listen", "watch", "work", "learn",
+                  "teach", "help", "buy", "sell", "close", "swim",
+                  "wait"}
     drawn = {c.key for c in state.cards}
     assert len(state.cards) == 20
     assert len(drawn) == 10 and drawn <= verbs_pool
