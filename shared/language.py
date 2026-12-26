@@ -1800,9 +1800,40 @@ PLACES = {
 }
 TOPICS["places"] = PLACES
 
+# Jobs (approved by Arturo 2026-12-25; ACTIVE, topic 33).
+# 20 professions, photorealistic and colorful, with elaborate
+# phrases EN/ES/FR (Hard). Voices retried 2026-12-26 after the
+# gTTS 429 of 2026-12-25.
+JOBS = {
+    "label": "Jobs",
+    "items": {
+        "firefighter": {"en": "The firefighter puts out the fire.", "fr": "Le pompier éteint le feu.", "es": "El bombero apaga el fuego."},
+        "policeofficer": {"en": "The police officer directs the traffic.", "fr": "La policière dirige la circulation.", "es": "La policía dirige el tráfico."},
+        "teacher": {"en": "The teacher teaches the children.", "fr": "La maîtresse enseigne aux enfants.", "es": "La maestra enseña a los niños."},
+        "doctor": {"en": "The doctor listens to the patient's heart.", "fr": "Le médecin écoute le cœur du patient.", "es": "El doctor escucha el corazón del paciente."},
+        "nurse": {"en": "The nurse takes care of the patient.", "fr": "L'infirmière prend soin de la patiente.", "es": "La enfermera cuida a la paciente."},
+        "chef": {"en": "The chef cooks with fire.", "fr": "Le chef cuisine avec le feu.", "es": "El chef cocina con fuego."},
+        "farmer": {"en": "The farmer harvests the vegetables.", "fr": "L'agriculteur récolte les légumes.", "es": "El agricultor cosecha las verduras."},
+        "pilot": {"en": "The pilot flies the airplane.", "fr": "La pilote conduit l'avion.", "es": "La piloto vuela el avión."},
+        "mechanic": {"en": "The mechanic fixes the car.", "fr": "Le mécanicien répare la voiture.", "es": "El mecánico arregla el carro."},
+        "electrician": {"en": "The electrician fixes the wires.", "fr": "L'électricienne répare les fils.", "es": "La electricista arregla los cables."},
+        "plumber": {"en": "The plumber fixes the pipe.", "fr": "Le plombier répare le tuyau.", "es": "El plomero arregla la tubería."},
+        "carpenter": {"en": "The carpenter makes a table.", "fr": "Le menuisier fabrique une table.", "es": "El carpintero hace una mesa."},
+        "painter": {"en": "The painter paints a picture.", "fr": "La peintre peint un tableau.", "es": "La pintora pinta un cuadro."},
+        "singer": {"en": "The singer sings on the stage.", "fr": "La chanteuse chante sur la scène.", "es": "La cantante canta en el escenario."},
+        "actor": {"en": "The actor acts in the theater.", "fr": "L'acteur joue au théâtre.", "es": "El actor actúa en el teatro."},
+        "scientist": {"en": "The scientist looks through the microscope.", "fr": "La scientifique regarde au microscope.", "es": "La científica mira por el microscopio."},
+        "engineer": {"en": "The engineer checks the bridge plans.", "fr": "L'ingénieur vérifie les plans du pont.", "es": "El ingeniero revisa los planos del puente."},
+        "driver": {"en": "The driver drives the bus.", "fr": "Le chauffeur conduit le bus.", "es": "El conductor maneja el autobús."},
+        "hairdresser": {"en": "The hairdresser fixes her hair.", "fr": "La coiffeuse lui arrange les cheveux.", "es": "La peluquera le arregla el pelo."},
+        "builder": {"en": "The builder lays the bricks.", "fr": "Le maçon pose les briques.", "es": "El constructor pone los ladrillos."},
+    },
+}
+TOPICS["jobs"] = JOBS
+
 # Difficulty also picks phrase complexity (Arturo, 2026-12-25):
 # Easy activates only the short-phrase topics, Hard only the
-# elaborate-phrase ones, Medium activates all 32. Inactive
+# elaborate-phrase ones, Medium activates all 33. Inactive
 # topics stay visible in grey; nothing is removed. Without
 # Robokob (2 humans) difficulty does not apply and every
 # topic is active. Difficulty values: "1" Easy, "2" Medium,
@@ -1816,6 +1847,7 @@ EASY_TOPICS = {
 HARD_TOPICS = {
     "verbs", "phrases", "restaurant", "travel", "doctor", "hotel",
     "shopping", "phonecalls", "countries", "city", "places",
+    "jobs",
 }
 
 
@@ -4086,6 +4118,67 @@ AUDIO_DURATIONS = {
     "audio/places/gym.mp3": 2.16,
     "audio/es/places/gym.mp3": 2.81,
     "audio/fr/places/gym.mp3": 3.02,
+    # Jobs (Arturo, 2026-12-26).
+    "audio/jobs/firefighter.mp3": 2.69,
+    "audio/es/jobs/firefighter.mp3": 2.4,
+    "audio/fr/jobs/firefighter.mp3": 2.06,
+    "audio/jobs/policeofficer.mp3": 3.02,
+    "audio/es/jobs/policeofficer.mp3": 2.64,
+    "audio/fr/jobs/policeofficer.mp3": 2.9,
+    "audio/jobs/teacher.mp3": 2.42,
+    "audio/es/jobs/teacher.mp3": 2.71,
+    "audio/fr/jobs/teacher.mp3": 2.35,
+    "audio/jobs/doctor.mp3": 2.86,
+    "audio/es/jobs/doctor.mp3": 3.24,
+    "audio/fr/jobs/doctor.mp3": 2.78,
+    "audio/jobs/nurse.mp3": 2.5,
+    "audio/es/jobs/nurse.mp3": 2.71,
+    "audio/fr/jobs/nurse.mp3": 2.76,
+    "audio/jobs/chef.mp3": 2.21,
+    "audio/es/jobs/chef.mp3": 2.26,
+    "audio/fr/jobs/chef.mp3": 2.3,
+    "audio/jobs/farmer.mp3": 2.74,
+    "audio/es/jobs/farmer.mp3": 2.95,
+    "audio/fr/jobs/farmer.mp3": 2.5,
+    "audio/jobs/pilot.mp3": 2.38,
+    "audio/es/jobs/pilot.mp3": 2.21,
+    "audio/fr/jobs/pilot.mp3": 1.9,
+    "audio/jobs/mechanic.mp3": 2.42,
+    "audio/es/jobs/mechanic.mp3": 2.47,
+    "audio/fr/jobs/mechanic.mp3": 2.76,
+    "audio/jobs/electrician.mp3": 2.88,
+    "audio/es/jobs/electrician.mp3": 3.07,
+    "audio/fr/jobs/electrician.mp3": 2.35,
+    "audio/jobs/plumber.mp3": 2.26,
+    "audio/es/jobs/plumber.mp3": 2.62,
+    "audio/fr/jobs/plumber.mp3": 2.33,
+    "audio/jobs/carpenter.mp3": 2.21,
+    "audio/es/jobs/carpenter.mp3": 2.59,
+    "audio/fr/jobs/carpenter.mp3": 2.47,
+    "audio/jobs/painter.mp3": 2.23,
+    "audio/es/jobs/painter.mp3": 2.4,
+    "audio/fr/jobs/painter.mp3": 2.06,
+    "audio/jobs/singer.mp3": 2.45,
+    "audio/es/jobs/singer.mp3": 2.81,
+    "audio/fr/jobs/singer.mp3": 2.4,
+    "audio/jobs/actor.mp3": 2.33,
+    "audio/es/jobs/actor.mp3": 2.47,
+    "audio/fr/jobs/actor.mp3": 1.87,
+    "audio/jobs/scientist.mp3": 2.88,
+    "audio/es/jobs/scientist.mp3": 3.07,
+    "audio/fr/jobs/scientist.mp3": 2.86,
+    "audio/jobs/engineer.mp3": 2.86,
+    "audio/es/jobs/engineer.mp3": 3.24,
+    "audio/fr/jobs/engineer.mp3": 2.64,
+    "audio/jobs/driver.mp3": 2.26,
+    "audio/es/jobs/driver.mp3": 2.71,
+    "audio/fr/jobs/driver.mp3": 2.23,
+    "audio/jobs/hairdresser.mp3": 2.52,
+    "audio/es/jobs/hairdresser.mp3": 2.57,
+    "audio/fr/jobs/hairdresser.mp3": 2.45,
+    "audio/jobs/builder.mp3": 2.18,
+    "audio/es/jobs/builder.mp3": 2.83,
+    "audio/fr/jobs/builder.mp3": 2.11,
     # Countries & Capitals spoken notice (Arturo, 2026-12-25).
     "audio/countries/notice.mp3": 5.38,
     "audio/es/countries/notice.mp3": 6.12,
