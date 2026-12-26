@@ -2,7 +2,13 @@ import random
 
 import flet as ft
 
-from shared.language import LANGUAGES, TOPICS, image_path_for
+from shared.language import (
+    LANGUAGES,
+    TOPICS,
+    first_active_topic,
+    image_path_for,
+    topic_active,
+)
 from shared.theme import Theme
 
 # Decorative figures per topic (6 of the topic's pool, picked at
@@ -117,9 +123,45 @@ class HomeView(ft.View):
             except Exception:
                 pass
 
+        def refresh_topic_pills():
+            # Difficulty also picks phrase complexity (Arturo,
+            # 2026-12-25): Easy = short phrases only, Hard =
+            # elaborate phrases only, Medium = all topics.
+            # Inactive topics stay visible in grey and cannot
+            # be picked; 2 Players activates everything.
+            vs_robokob = (self.game_mode == "robokob")
+            for value, (box, txt) in self._topic_pills.items():
+                if not topic_active(value, self.difficulty, vs_robokob):
+                    box.bgcolor = ft.Colors.GREY_900
+                    box.opacity = 0.45
+                    txt.color = ft.Colors.GREY_500
+                    continue
+                box.opacity = 1.0
+                if value == "home":
+                    box.bgcolor = ft.Colors.GREEN_200
+                    txt.color = ft.Colors.GREEN_900
+                    continue
+                active = (value == self.topic)
+                box.bgcolor = Theme.GOLD if active else ft.Colors.GREY_800
+                txt.color = Theme.GOLD_TEXT if active else ft.Colors.WHITE
+
+        def ensure_valid_topic():
+            # If the chosen topic turns inactive (difficulty or
+            # mode changed), fall back to the first active one
+            # instead of starting a game that should not run.
+            vs_robokob = (self.game_mode == "robokob")
+            if not topic_active(self.topic, self.difficulty, vs_robokob):
+                self.topic = first_active_topic(self.difficulty, vs_robokob)
+                try:
+                    refresh_figures()
+                except Exception:
+                    pass
+            refresh_topic_pills()
+
         def set_mode(v: str, notify=True):
             self.game_mode = v
             refresh_pills(self._mode_pills, v)
+            ensure_valid_topic()
             # Difficulty only controls Robokob; hide it in
             # 2-player mode so the choice is not confusing.
             self._diff_title.visible = (v == "robokob")
@@ -134,14 +176,19 @@ class HomeView(ft.View):
         def set_difficulty(v: str):
             self.difficulty = v
             refresh_pills(self._diff_pills, v)
+            ensure_valid_topic()
             try:
                 self.update()
             except Exception:
                 pass
 
         def set_topic(v: str):
+            # Grey (inactive) topics cannot be picked.
+            if not topic_active(v, self.difficulty,
+                                self.game_mode == "robokob"):
+                return
             self.topic = v
-            refresh_pills(self._topic_pills, v)
+            refresh_topic_pills()
             refresh_figures()
             try:
                 self.update()

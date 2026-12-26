@@ -454,6 +454,9 @@ VEHICLE_SRCS = {
 
 def test_home_figures_follow_selected_topic():
     home = make_home()
+    # Medium activates every topic (Easy/Hard grey some out,
+    # Arturo 2026-12-25); this test walks easy and hard topics.
+    home._diff_pills["2"][0].on_click(None)
     assert {img.src for img in home._animal_images} <= ANIMAL_SRCS
     home._topic_pills["fruits"][0].on_click(None)
     srcs = [img.src for img in home._animal_images]
@@ -1225,7 +1228,8 @@ def test_family_body_pools_draw_ten_pairs():
     assert len(labels) == 10 and labels <= {
         "Tête", "Œil", "Nez", "Bouche", "Oreille", "Main", "Pied",
         "Bras", "Jambe", "Cheveux", "Dent", "Doigt", "Épaule",
-        "Genou", "Dos", "Cœur", "Ventre", "Cou", "Coude", "Orteil"}
+        "Genou", "Dos", "Ce sont les sourcils.", "Ventre", "Cou",
+        "Coude", "Orteil"}
 
 
 def test_clothes_shapes_pools_draw_ten_pairs():
@@ -2540,6 +2544,55 @@ def test_countries_rows_notice_and_fruits_singular():
     # Other topics never show the notice.
     controller.start_game("2", "en", "animals")
     assert state.countries_notice_pending is False
+
+def test_difficulty_picks_phrase_complexity():
+    # Arturo, 2026-12-25: Easy activates only short-phrase
+    # topics, Hard only elaborate-phrase ones, Medium all 32;
+    # inactive topics stay visible in grey, nothing removed.
+    # 2 Players (no Robokob) activates everything.
+    from shared.language import (EASY_TOPICS, HARD_TOPICS, TOPICS,
+                                 first_active_topic, topic_active)
+    assert len(TOPICS) == 32
+    assert EASY_TOPICS | HARD_TOPICS == set(TOPICS)
+    assert not (EASY_TOPICS & HARD_TOPICS)
+    assert len(EASY_TOPICS) == 21 and len(HARD_TOPICS) == 11
+    for topic in TOPICS:
+        assert topic_active(topic, "2") is True
+        assert topic_active(topic, "1", vs_robokob=False) is True
+        assert topic_active(topic, "3", vs_robokob=False) is True
+    assert topic_active("animals", "1") and not topic_active("city", "1")
+    assert topic_active("places", "3") and not topic_active("animals", "3")
+    assert first_active_topic("1") == "animals"
+    assert first_active_topic("3") == "phrases"
+
+    home = make_home()  # Vs Robokob, Easy by default
+    assert home.difficulty == "1" and home.topic == "animals"
+    # All 32 pills still shown; hard ones grey and unpickable.
+    assert len(home._topic_pills) == 32
+    assert home._topic_pills["city"][0].bgcolor == ft.Colors.GREY_900
+    assert home._topic_pills["city"][0].opacity == 0.45
+    home._topic_pills["city"][0].on_click(None)
+    assert home.topic == "animals"
+    # Hard: current easy topic falls back to a hard one.
+    home._diff_pills["3"][0].on_click(None)
+    assert home.difficulty == "3" and home.topic == "phrases"
+    assert home._topic_pills["animals"][0].bgcolor == ft.Colors.GREY_900
+    home._topic_pills["places"][0].on_click(None)
+    assert home.topic == "places"
+    # Medium: everything active again, topic kept.
+    home._diff_pills["2"][0].on_click(None)
+    assert home.topic == "places"
+    assert home._topic_pills["animals"][0].opacity == 1.0
+    # 2 Players: difficulty hidden, all topics active even on Hard.
+    home._diff_pills["3"][0].on_click(None)
+    home._mode_pills["two_players"][0].on_click(None)
+    assert home._topic_pills["animals"][0].opacity == 1.0
+    home._topic_pills["animals"][0].on_click(None)
+    assert home.topic == "animals"
+    # Back Vs Robokob on Hard: animals inactive, safe fallback.
+    home._mode_pills["robokob"][0].on_click(None)
+    assert home.topic == "phrases"
+
 
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items())

@@ -1800,6 +1800,43 @@ PLACES = {
 }
 TOPICS["places"] = PLACES
 
+# Difficulty also picks phrase complexity (Arturo, 2026-12-25):
+# Easy activates only the short-phrase topics, Hard only the
+# elaborate-phrase ones, Medium activates all 32. Inactive
+# topics stay visible in grey; nothing is removed. Without
+# Robokob (2 humans) difficulty does not apply and every
+# topic is active. Difficulty values: "1" Easy, "2" Medium,
+# "3" Hard (same values the home pills already send).
+EASY_TOPICS = {
+    "animals", "fruits", "vehicles", "nature", "food", "home",
+    "school", "weather", "music", "colors", "numbers", "family",
+    "body", "clothes", "shapes", "supermarket", "appliances",
+    "kitchen", "vegetables", "letters", "sports",
+}
+HARD_TOPICS = {
+    "verbs", "phrases", "restaurant", "travel", "doctor", "hotel",
+    "shopping", "phonecalls", "countries", "city", "places",
+}
+
+
+def topic_active(topic: str, difficulty: str, vs_robokob: bool = True) -> bool:
+    """Whether a topic can be picked at this difficulty."""
+    if not vs_robokob or difficulty == "2":
+        return True
+    if difficulty == "1":
+        return topic in EASY_TOPICS
+    if difficulty == "3":
+        return topic in HARD_TOPICS
+    return True
+
+
+def first_active_topic(difficulty: str, vs_robokob: bool = True) -> str:
+    """First topic (in TOPICS order) active at this difficulty."""
+    for topic in TOPICS:
+        if topic_active(topic, difficulty, vs_robokob):
+            return topic
+    return "animals"
+
 
 # Backwards-compatible alias (animals were the only topic before
 # 2026-12-08).
