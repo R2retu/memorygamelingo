@@ -1833,9 +1833,39 @@ JOBS = {
 }
 TOPICS["jobs"] = JOBS
 
+# Technology (approved by Arturo 2026-12-26; ACTIVE, topic 34).
+# 20 modern AI/tech scenes, photorealistic and colorful, with
+# elaborate phrases EN/ES/FR (Hard).
+TECHNOLOGY = {
+    "label": "Technology",
+    "items": {
+        "voiceassistant": {"en": "She talks to the voice assistant.", "fr": "Elle parle à l'assistant vocal.", "es": "Ella le habla al asistente de voz."},
+        "selfdrivingcar": {"en": "The car drives itself.", "fr": "La voiture se conduit toute seule.", "es": "El carro se maneja solo."},
+        "drone": {"en": "The drone brings a package.", "fr": "Le drone apporte un colis.", "es": "El dron trae un paquete."},
+        "smartwatch": {"en": "She checks her smart watch.", "fr": "Elle regarde sa montre intelligente.", "es": "Ella mira su reloj inteligente."},
+        "smartglasses": {"en": "He wears smart glasses.", "fr": "Il porte des lunettes intelligentes.", "es": "Él lleva gafas inteligentes."},
+        "printer3d": {"en": "The 3D printer makes a little house.", "fr": "L'imprimante 3D fabrique une petite maison.", "es": "La impresora 3D hace una casita."},
+        "solarpanel": {"en": "The solar panels catch the sun.", "fr": "Les panneaux solaires captent le soleil.", "es": "Los paneles solares recogen el sol."},
+        "electriccar": {"en": "The electric car is charging.", "fr": "La voiture électrique se recharge.", "es": "El carro eléctrico se está cargando."},
+        "foldablephone": {"en": "She opens the foldable phone.", "fr": "Elle ouvre le téléphone pliable.", "es": "Ella abre el teléfono plegable."},
+        "virtualreality": {"en": "She plays in virtual reality.", "fr": "Elle joue en réalité virtuelle.", "es": "Ella juega en realidad virtual."},
+        "translation": {"en": "The phone translates their words.", "fr": "Le téléphone traduit leurs paroles.", "es": "El teléfono traduce sus palabras."},
+        "smarthome": {"en": "He controls the smart home.", "fr": "Il contrôle la maison intelligente.", "es": "Él controla la casa inteligente."},
+        "securitycamera": {"en": "The camera watches the door.", "fr": "La caméra surveille la porte.", "es": "La cámara vigila la puerta."},
+        "robotvacuum": {"en": "The robot vacuum cleans the floor.", "fr": "L'aspirateur robot nettoie le sol.", "es": "La aspiradora robot limpia el piso."},
+        "wirelessearbuds": {"en": "He listens with wireless earbuds.", "fr": "Il écoute avec des écouteurs sans fil.", "es": "Él escucha con audífonos inalámbricos."},
+        "fastcharger": {"en": "The fast charger fills the phone.", "fr": "Le chargeur rapide remplit le téléphone.", "es": "El cargador rápido llena el teléfono."},
+        "touchscreen": {"en": "The children touch the big screen.", "fr": "Les enfants touchent le grand écran.", "es": "Los niños tocan la pantalla grande."},
+        "satellite": {"en": "The satellite flies over the Earth.", "fr": "Le satellite vole au-dessus de la Terre.", "es": "El satélite vuela sobre la Tierra."},
+        "memorygameai": {"en": "She plays the memory game with AI.", "fr": "Elle joue au jeu de mémoire avec l'IA.", "es": "Ella juega al juego de memoria con IA."},
+        "humanoidrobot": {"en": "The humanoid robot says hello.", "fr": "Le robot humanoïde dit bonjour.", "es": "El robot humanoide saluda."},
+    },
+}
+TOPICS["technology"] = TECHNOLOGY
+
 # Difficulty also picks phrase complexity (Arturo, 2026-12-25):
 # Easy activates only the short-phrase topics, Hard only the
-# elaborate-phrase ones, Medium activates all 33. Inactive
+# elaborate-phrase ones, Medium activates all 34. Inactive
 # topics stay visible in grey; nothing is removed. Without
 # Robokob (2 humans) difficulty does not apply and every
 # topic is active. Difficulty values: "1" Easy, "2" Medium,
@@ -1849,7 +1879,7 @@ EASY_TOPICS = {
 HARD_TOPICS = {
     "verbs", "phrases", "restaurant", "travel", "doctor", "hotel",
     "shopping", "phonecalls", "countries", "city", "places",
-    "jobs",
+    "jobs", "technology",
 }
 
 
@@ -4181,6 +4211,67 @@ AUDIO_DURATIONS = {
     "audio/jobs/builder.mp3": 2.18,
     "audio/es/jobs/builder.mp3": 2.83,
     "audio/fr/jobs/builder.mp3": 2.11,
+    # Technology (Arturo, 2026-12-26).
+    "audio/technology/voiceassistant.mp3": 2.47,
+    "audio/es/technology/voiceassistant.mp3": 2.76,
+    "audio/fr/technology/voiceassistant.mp3": 2.33,
+    "audio/technology/selfdrivingcar.mp3": 1.94,
+    "audio/es/technology/selfdrivingcar.mp3": 2.3,
+    "audio/fr/technology/selfdrivingcar.mp3": 2.45,
+    "audio/technology/drone.mp3": 2.18,
+    "audio/es/technology/drone.mp3": 2.18,
+    "audio/fr/technology/drone.mp3": 2.09,
+    "audio/technology/smartwatch.mp3": 2.23,
+    "audio/es/technology/smartwatch.mp3": 2.62,
+    "audio/fr/technology/smartwatch.mp3": 2.66,
+    "audio/technology/smartglasses.mp3": 2.09,
+    "audio/es/technology/smartglasses.mp3": 2.42,
+    "audio/fr/technology/smartglasses.mp3": 2.69,
+    "audio/technology/printer3d.mp3": 2.88,
+    "audio/es/technology/printer3d.mp3": 3.36,
+    "audio/fr/technology/printer3d.mp3": 3.12,
+    "audio/technology/solarpanel.mp3": 2.52,
+    "audio/es/technology/solarpanel.mp3": 2.95,
+    "audio/fr/technology/solarpanel.mp3": 2.74,
+    "audio/technology/electriccar.mp3": 2.38,
+    "audio/es/technology/electriccar.mp3": 2.93,
+    "audio/fr/technology/electriccar.mp3": 2.62,
+    "audio/technology/foldablephone.mp3": 2.47,
+    "audio/es/technology/foldablephone.mp3": 2.64,
+    "audio/fr/technology/foldablephone.mp3": 2.4,
+    "audio/technology/virtualreality.mp3": 2.59,
+    "audio/es/technology/virtualreality.mp3": 2.62,
+    "audio/fr/technology/virtualreality.mp3": 2.35,
+    "audio/technology/translation.mp3": 2.69,
+    "audio/es/technology/translation.mp3": 2.95,
+    "audio/fr/technology/translation.mp3": 2.59,
+    "audio/technology/smarthome.mp3": 2.3,
+    "audio/es/technology/smarthome.mp3": 2.74,
+    "audio/fr/technology/smarthome.mp3": 2.59,
+    "audio/technology/securitycamera.mp3": 2.26,
+    "audio/es/technology/securitycamera.mp3": 2.4,
+    "audio/fr/technology/securitycamera.mp3": 2.4,
+    "audio/technology/robotvacuum.mp3": 2.83,
+    "audio/es/technology/robotvacuum.mp3": 3.02,
+    "audio/fr/technology/robotvacuum.mp3": 2.83,
+    "audio/technology/wirelessearbuds.mp3": 2.81,
+    "audio/es/technology/wirelessearbuds.mp3": 3.19,
+    "audio/fr/technology/wirelessearbuds.mp3": 2.74,
+    "audio/technology/fastcharger.mp3": 2.62,
+    "audio/es/technology/fastcharger.mp3": 3.02,
+    "audio/fr/technology/fastcharger.mp3": 2.95,
+    "audio/technology/touchscreen.mp3": 2.5,
+    "audio/es/technology/touchscreen.mp3": 2.83,
+    "audio/fr/technology/touchscreen.mp3": 2.42,
+    "audio/technology/satellite.mp3": 2.54,
+    "audio/es/technology/satellite.mp3": 2.78,
+    "audio/fr/technology/satellite.mp3": 2.83,
+    "audio/technology/memorygameai.mp3": 2.64,
+    "audio/es/technology/memorygameai.mp3": 3.05,
+    "audio/fr/technology/memorygameai.mp3": 2.54,
+    "audio/technology/humanoidrobot.mp3": 2.71,
+    "audio/es/technology/humanoidrobot.mp3": 2.23,
+    "audio/fr/technology/humanoidrobot.mp3": 2.69,
     # Countries & Capitals spoken notice (Arturo, 2026-12-25).
     "audio/countries/notice.mp3": 5.38,
     "audio/es/countries/notice.mp3": 6.12,
