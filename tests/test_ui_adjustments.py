@@ -1267,7 +1267,7 @@ def test_clothes_shapes_pools_draw_ten_pairs():
     assert len(labels) == 10 and labels <= {
         "Camisa", "Pantalón", "Vestido", "Zapatos", "Sombrero",
         "Chaqueta", "Falda", "Medias", "Guantes", "Bufanda",
-        "Suéter", "Jeans", "Botas", "Pijama", "Traje de baño",
+        "Suéter", "Jeans", "Botas", "Esta es la piyama.", "Traje de baño",
         "Corbata", "Cinturón", "Abrigo", "Pantalón corto", "Blusa"}
     controller.start_game("1", "fr", "shapes")
     assert state.topic == "shapes"
