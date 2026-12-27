@@ -1811,9 +1811,39 @@ PASTVERBS = {
 }
 TOPICS["pastverbs"] = PASTVERBS
 
+# Everyday Expressions (Arturo's list, approved 2026-12-26;
+# ACTIVE, topic 36). 20 everyday expressions with full useful
+# phrases EN/ES/FR (Hard).
+EXPRESSIONS = {
+    "label": "Everyday Expressions",
+    "items": {
+        "iusedto": {"en": "I used to play soccer.", "fr": "Je jouais au football avant.", "es": "Yo solía jugar fútbol."},
+        "anyway": {"en": "Anyway, let's go.", "fr": "Bref, allons-y.", "es": "En fin, vámonos."},
+        "bytheway": {"en": "By the way, I like your shirt.", "fr": "Au fait, j'aime ta chemise.", "es": "A propósito, me gusta tu camisa."},
+        "actually": {"en": "Actually, it is true.", "fr": "En fait, c'est vrai.", "es": "En realidad, es verdad."},
+        "imean": {"en": "I mean, it is easy.", "fr": "Je veux dire, c'est facile.", "es": "Quiero decir, es fácil."},
+        "youknow": {"en": "You know, it is fun.", "fr": "Tu sais, c'est amusant.", "es": "Ya sabes, es divertido."},
+        "iguess": {"en": "I guess so.", "fr": "Je suppose que oui.", "es": "Supongo que sí."},
+        "kindof": {"en": "Kind of, more or less.", "fr": "En quelque sorte, plus ou moins.", "es": "Más o menos."},
+        "ithink": {"en": "I think it is good.", "fr": "Je pense que c'est bien.", "es": "Creo que está bien."},
+        "itdepends": {"en": "It depends on the weather.", "fr": "Ça dépend du temps.", "es": "Depende del clima."},
+        "tobehonest": {"en": "To be honest, I like it.", "fr": "Pour être honnête, j'aime ça.", "es": "Para ser sincero, me gusta."},
+        "asusual": {"en": "As usual, she drinks coffee.", "fr": "Comme d'habitude, elle boit du café.", "es": "Como siempre, ella toma café."},
+        "forsomereason": {"en": "For some reason, I forgot.", "fr": "Pour une raison, j'ai oublié.", "es": "Por alguna razón, lo olvidé."},
+        "atleast": {"en": "At least we have bread.", "fr": "Au moins, nous avons du pain.", "es": "Al menos tenemos pan."},
+        "intheend": {"en": "In the end, she won.", "fr": "À la fin, elle a gagné.", "es": "Al final, ella ganó."},
+        "sofar": {"en": "So far, all is well.", "fr": "Jusqu'ici, tout va bien.", "es": "Hasta ahora, todo va bien."},
+        "onceinawhile": {"en": "Once in a while, she eats ice cream.", "fr": "De temps en temps, elle mange une glace.", "es": "De vez en cuando, ella come helado."},
+        "imusedto": {"en": "I'm used to getting up early.", "fr": "Je suis habitué à me lever tôt.", "es": "Estoy acostumbrado a madrugar."},
+        "thatremindsme": {"en": "That reminds me of home.", "fr": "Ça me rappelle la maison.", "es": "Eso me recuerda a casa."},
+        "nevermind": {"en": "Never mind, it's fine.", "fr": "Ce n'est pas grave, ça va.", "es": "No importa, está bien."},
+    },
+}
+TOPICS["expressions"] = EXPRESSIONS
+
 # Difficulty also picks phrase complexity (Arturo, 2026-12-25):
 # Easy activates only the short-phrase topics, Hard only the
-# elaborate-phrase ones, Medium activates all 35. Inactive
+# elaborate-phrase ones, Medium activates all 36. Inactive
 # topics stay visible in grey; nothing is removed. Without
 # Robokob (2 humans) difficulty does not apply and every
 # topic is active. Difficulty values: "1" Easy, "2" Medium,
@@ -1827,7 +1857,7 @@ EASY_TOPICS = {
 HARD_TOPICS = {
     "verbs", "phrases", "restaurant", "travel", "doctor", "hotel",
     "shopping", "phonecalls", "countries", "city", "places",
-    "jobs", "technology", "pastverbs",
+    "jobs", "technology", "pastverbs", "expressions",
 }
 
 
@@ -4281,6 +4311,66 @@ AUDIO_DURATIONS = {
     "audio/pastverbs/wait.mp3": 2.47,
     "audio/es/pastverbs/wait.mp3": 2.4,
     "audio/fr/pastverbs/wait.mp3": 2.21,
+    "audio/expressions/iusedto.mp3": 2.02,
+    "audio/es/expressions/iusedto.mp3": 2.09,
+    "audio/fr/expressions/iusedto.mp3": 2.04,
+    "audio/expressions/anyway.mp3": 1.75,
+    "audio/es/expressions/anyway.mp3": 1.92,
+    "audio/fr/expressions/anyway.mp3": 1.73,
+    "audio/expressions/bytheway.mp3": 2.42,
+    "audio/es/expressions/bytheway.mp3": 3.07,
+    "audio/fr/expressions/bytheway.mp3": 2.33,
+    "audio/expressions/actually.mp3": 2.02,
+    "audio/es/expressions/actually.mp3": 2.33,
+    "audio/fr/expressions/actually.mp3": 1.82,
+    "audio/expressions/imean.mp3": 1.97,
+    "audio/es/expressions/imean.mp3": 2.33,
+    "audio/fr/expressions/imean.mp3": 2.23,
+    "audio/expressions/youknow.mp3": 2.02,
+    "audio/es/expressions/youknow.mp3": 2.45,
+    "audio/fr/expressions/youknow.mp3": 2.02,
+    "audio/expressions/iguess.mp3": 1.15,
+    "audio/es/expressions/iguess.mp3": 1.49,
+    "audio/fr/expressions/iguess.mp3": 1.46,
+    "audio/expressions/kindof.mp3": 2.35,
+    "audio/es/expressions/kindof.mp3": 1.44,
+    "audio/fr/expressions/kindof.mp3": 2.47,
+    "audio/expressions/ithink.mp3": 1.61,
+    "audio/es/expressions/ithink.mp3": 1.58,
+    "audio/fr/expressions/ithink.mp3": 1.63,
+    "audio/expressions/itdepends.mp3": 2.04,
+    "audio/es/expressions/itdepends.mp3": 1.63,
+    "audio/fr/expressions/itdepends.mp3": 1.37,
+    "audio/expressions/tobehonest.mp3": 2.09,
+    "audio/es/expressions/tobehonest.mp3": 2.64,
+    "audio/fr/expressions/tobehonest.mp3": 2.35,
+    "audio/expressions/asusual.mp3": 2.64,
+    "audio/es/expressions/asusual.mp3": 2.78,
+    "audio/fr/expressions/asusual.mp3": 2.81,
+    "audio/expressions/forsomereason.mp3": 2.26,
+    "audio/es/expressions/forsomereason.mp3": 2.66,
+    "audio/fr/expressions/forsomereason.mp3": 2.4,
+    "audio/expressions/atleast.mp3": 1.82,
+    "audio/es/expressions/atleast.mp3": 1.9,
+    "audio/fr/expressions/atleast.mp3": 2.21,
+    "audio/expressions/intheend.mp3": 1.99,
+    "audio/es/expressions/intheend.mp3": 2.23,
+    "audio/fr/expressions/intheend.mp3": 2.16,
+    "audio/expressions/sofar.mp3": 2.23,
+    "audio/es/expressions/sofar.mp3": 2.52,
+    "audio/fr/expressions/sofar.mp3": 2.09,
+    "audio/expressions/onceinawhile.mp3": 2.93,
+    "audio/es/expressions/onceinawhile.mp3": 2.93,
+    "audio/fr/expressions/onceinawhile.mp3": 2.93,
+    "audio/expressions/imusedto.mp3": 2.09,
+    "audio/es/expressions/imusedto.mp3": 2.4,
+    "audio/fr/expressions/imusedto.mp3": 2.3,
+    "audio/expressions/thatremindsme.mp3": 2.02,
+    "audio/es/expressions/thatremindsme.mp3": 2.16,
+    "audio/fr/expressions/thatremindsme.mp3": 1.87,
+    "audio/expressions/nevermind.mp3": 2.21,
+    "audio/es/expressions/nevermind.mp3": 2.38,
+    "audio/fr/expressions/nevermind.mp3": 2.14,
     # Countries & Capitals spoken notice (Arturo, 2026-12-25).
     "audio/countries/notice.mp3": 5.38,
     "audio/es/countries/notice.mp3": 6.12,

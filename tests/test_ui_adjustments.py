@@ -88,7 +88,7 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector (Arturo, 2026-12-08): label + 35 pills in a
+    # Topic selector (Arturo, 2026-12-08): label + 36 pills in a
     # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
     for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
@@ -110,7 +110,7 @@ def test_home_topic_selector_pills():
                                        "supermarket", "appliances",
                                        "travel", "doctor", "kitchen",
                                        "hotel", "shopping",
-                                       "phonecalls", "countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology", "pastverbs"]
+                                       "phonecalls", "countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology", "pastverbs", "expressions"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -504,7 +504,7 @@ def test_all_topic_assets_resolve():
                                         "supermarket", "appliances",
                                         "travel", "doctor", "kitchen",
                                         "hotel", "shopping",
-                                        "phonecalls", "countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology", "pastverbs"]
+                                        "phonecalls", "countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology", "pastverbs", "expressions"]
     for topic, data in TOPICS.items():
         # 34 topic pools have 20 items; Letters (2026-12-24) has
         # 27 (A-Z + Ñ). Countries & Capitals
@@ -1848,8 +1848,8 @@ def test_countries_capitals_active():
     from services.asset_service import LocalAssetService
 
     assert "countries" in TOPICS
-    assert LocalAssetService().get_categories()[-9:] == ["countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology", "pastverbs"]
-    assert len(TOPICS) == 35
+    assert LocalAssetService().get_categories()[-10:] == ["countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology", "pastverbs", "expressions"]
+    assert len(TOPICS) == 36
     for topic in ("southamerica", "centralamerica", "mexicocaribbean"):
         assert topic not in TOPICS
     fixed, rotating, items = (COUNTRIES["fixed"], COUNTRIES["rotating"],
@@ -2553,15 +2553,15 @@ def test_countries_rows_notice_and_fruits_singular():
 
 def test_difficulty_picks_phrase_complexity():
     # Arturo, 2026-12-25: Easy activates only short-phrase
-    # topics, Hard only elaborate-phrase ones, Medium all 35;
+    # topics, Hard only elaborate-phrase ones, Medium all 36;
     # inactive topics stay visible in grey, nothing removed.
     # 2 Players (no Robokob) activates everything.
     from shared.language import (EASY_TOPICS, HARD_TOPICS, TOPICS,
                                  first_active_topic, topic_active)
-    assert len(TOPICS) == 35
+    assert len(TOPICS) == 36
     assert EASY_TOPICS | HARD_TOPICS == set(TOPICS)
     assert not (EASY_TOPICS & HARD_TOPICS)
-    assert len(EASY_TOPICS) == 21 and len(HARD_TOPICS) == 14
+    assert len(EASY_TOPICS) == 21 and len(HARD_TOPICS) == 15
     for topic in TOPICS:
         assert topic_active(topic, "2") is True
         assert topic_active(topic, "1", vs_robokob=False) is True
@@ -2575,8 +2575,8 @@ def test_difficulty_picks_phrase_complexity():
 
     home = make_home()  # Vs Robokob, Easy by default
     assert home.difficulty == "1" and home.topic == "animals"
-    # All 35 pills still shown; hard ones grey and unpickable.
-    assert len(home._topic_pills) == 35
+    # All 36 pills still shown; hard ones grey and unpickable.
+    assert len(home._topic_pills) == 36
     assert home._topic_pills["city"][0].bgcolor == ft.Colors.GREY_900
     assert home._topic_pills["city"][0].opacity == 0.45
     home._topic_pills["city"][0].on_click(None)
