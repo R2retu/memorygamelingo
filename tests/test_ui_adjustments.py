@@ -88,7 +88,7 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector (Arturo, 2026-12-08): label + 34 pills in a
+    # Topic selector (Arturo, 2026-12-08): label + 35 pills in a
     # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
     for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
@@ -99,7 +99,7 @@ def test_home_topic_selector_pills():
                   "Doctor", "Kitchen", "Hotel", "Shopping",
                   "Phone Calls", "Countries & Capitals",
                   "Vegetables", "Letters", "Sports", "City", "Places", "Jobs",
-                  "Technology"):
+                  "Technology", "Past Verbs"):
         assert label in texts, texts
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
                                        "nature", "food", "home",
@@ -110,7 +110,7 @@ def test_home_topic_selector_pills():
                                        "supermarket", "appliances",
                                        "travel", "doctor", "kitchen",
                                        "hotel", "shopping",
-                                       "phonecalls", "countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology"]
+                                       "phonecalls", "countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology", "pastverbs"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -504,9 +504,9 @@ def test_all_topic_assets_resolve():
                                         "supermarket", "appliances",
                                         "travel", "doctor", "kitchen",
                                         "hotel", "shopping",
-                                        "phonecalls", "countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology"]
+                                        "phonecalls", "countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology", "pastverbs"]
     for topic, data in TOPICS.items():
-        # 33 topic pools have 20 items; Letters (2026-12-24) has
+        # 34 topic pools have 20 items; Letters (2026-12-24) has
         # 27 (A-Z + Ñ). Countries & Capitals
         # (2026-12-20) replaced South America, Central America and
         # Mexico & Caribbean; its capital faces/assets are checked
@@ -1848,8 +1848,8 @@ def test_countries_capitals_active():
     from services.asset_service import LocalAssetService
 
     assert "countries" in TOPICS
-    assert LocalAssetService().get_categories()[-8:] == ["countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology"]
-    assert len(TOPICS) == 34
+    assert LocalAssetService().get_categories()[-9:] == ["countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology", "pastverbs"]
+    assert len(TOPICS) == 35
     for topic in ("southamerica", "centralamerica", "mexicocaribbean"):
         assert topic not in TOPICS
     fixed, rotating, items = (COUNTRIES["fixed"], COUNTRIES["rotating"],
@@ -2553,15 +2553,15 @@ def test_countries_rows_notice_and_fruits_singular():
 
 def test_difficulty_picks_phrase_complexity():
     # Arturo, 2026-12-25: Easy activates only short-phrase
-    # topics, Hard only elaborate-phrase ones, Medium all 34;
+    # topics, Hard only elaborate-phrase ones, Medium all 35;
     # inactive topics stay visible in grey, nothing removed.
     # 2 Players (no Robokob) activates everything.
     from shared.language import (EASY_TOPICS, HARD_TOPICS, TOPICS,
                                  first_active_topic, topic_active)
-    assert len(TOPICS) == 34
+    assert len(TOPICS) == 35
     assert EASY_TOPICS | HARD_TOPICS == set(TOPICS)
     assert not (EASY_TOPICS & HARD_TOPICS)
-    assert len(EASY_TOPICS) == 21 and len(HARD_TOPICS) == 13
+    assert len(EASY_TOPICS) == 21 and len(HARD_TOPICS) == 14
     for topic in TOPICS:
         assert topic_active(topic, "2") is True
         assert topic_active(topic, "1", vs_robokob=False) is True
@@ -2575,8 +2575,8 @@ def test_difficulty_picks_phrase_complexity():
 
     home = make_home()  # Vs Robokob, Easy by default
     assert home.difficulty == "1" and home.topic == "animals"
-    # All 34 pills still shown; hard ones grey and unpickable.
-    assert len(home._topic_pills) == 34
+    # All 35 pills still shown; hard ones grey and unpickable.
+    assert len(home._topic_pills) == 35
     assert home._topic_pills["city"][0].bgcolor == ft.Colors.GREY_900
     assert home._topic_pills["city"][0].opacity == 0.45
     home._topic_pills["city"][0].on_click(None)

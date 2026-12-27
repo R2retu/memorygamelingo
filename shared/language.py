@@ -1781,9 +1781,39 @@ TECHNOLOGY = {
 }
 TOPICS["technology"] = TECHNOLOGY
 
+# Past Verbs (approved by Arturo 2026-12-26; ACTIVE, topic 35).
+# The same 20 verbs as Verbs in the past tense, with useful
+# phrases with yesterday/ayer/hier EN/ES/FR (Hard).
+PASTVERBS = {
+    "label": "Past Verbs",
+    "items": {
+        "be": {"en": "She was happy yesterday.", "fr": "Elle était heureuse hier.", "es": "Ella estaba feliz ayer."},
+        "do": {"en": "He did his homework yesterday.", "fr": "Il a fait ses devoirs hier.", "es": "Él hizo su tarea ayer."},
+        "get": {"en": "She got a package yesterday.", "fr": "Elle a reçu un colis hier.", "es": "Ella recibió un paquete ayer."},
+        "eat": {"en": "She ate a salad yesterday.", "fr": "Elle a mangé une salade hier.", "es": "Ella comió una ensalada ayer."},
+        "drink": {"en": "He drank juice yesterday.", "fr": "Il a bu du jus hier.", "es": "Él bebió jugo ayer."},
+        "sleep": {"en": "She slept well yesterday.", "fr": "Elle a bien dormi hier.", "es": "Ella durmió bien ayer."},
+        "cook": {"en": "She cooked vegetables yesterday.", "fr": "Elle a cuisiné des légumes hier.", "es": "Ella cocinó verduras ayer."},
+        "read": {"en": "She read a book yesterday.", "fr": "Elle a lu un livre hier.", "es": "Ella leyó un libro ayer."},
+        "speak": {"en": "He spoke with friends yesterday.", "fr": "Il a parlé avec des amis hier.", "es": "Él habló con amigos ayer."},
+        "listen": {"en": "She listened to music yesterday.", "fr": "Elle a écouté de la musique hier.", "es": "Ella escuchó música ayer."},
+        "watch": {"en": "They watched a movie yesterday.", "fr": "Ils ont regardé un film hier.", "es": "Ellos vieron una película ayer."},
+        "work": {"en": "He worked yesterday.", "fr": "Il a travaillé hier.", "es": "Él trabajó ayer."},
+        "learn": {"en": "She learned a lot yesterday.", "fr": "Elle a beaucoup appris hier.", "es": "Ella aprendió mucho ayer."},
+        "teach": {"en": "She taught the children yesterday.", "fr": "Elle a enseigné aux enfants hier.", "es": "Ella enseñó a los niños ayer."},
+        "help": {"en": "He helped her yesterday.", "fr": "Il l'a aidée hier.", "es": "Él la ayudó ayer."},
+        "buy": {"en": "She bought fruit yesterday.", "fr": "Elle a acheté des fruits hier.", "es": "Ella compró frutas ayer."},
+        "sell": {"en": "He sold flowers yesterday.", "fr": "Il a vendu des fleurs hier.", "es": "Él vendió flores ayer."},
+        "close": {"en": "He closed the door yesterday.", "fr": "Il a fermé la porte hier.", "es": "Él cerró la puerta ayer."},
+        "swim": {"en": "She swam yesterday.", "fr": "Elle a nagé hier.", "es": "Ella nadó ayer."},
+        "wait": {"en": "He waited for the bus yesterday.", "fr": "Il a attendu le bus hier.", "es": "Él esperó el autobús ayer."},
+    },
+}
+TOPICS["pastverbs"] = PASTVERBS
+
 # Difficulty also picks phrase complexity (Arturo, 2026-12-25):
 # Easy activates only the short-phrase topics, Hard only the
-# elaborate-phrase ones, Medium activates all 34. Inactive
+# elaborate-phrase ones, Medium activates all 35. Inactive
 # topics stay visible in grey; nothing is removed. Without
 # Robokob (2 humans) difficulty does not apply and every
 # topic is active. Difficulty values: "1" Easy, "2" Medium,
@@ -1797,7 +1827,7 @@ EASY_TOPICS = {
 HARD_TOPICS = {
     "verbs", "phrases", "restaurant", "travel", "doctor", "hotel",
     "shopping", "phonecalls", "countries", "city", "places",
-    "jobs", "technology",
+    "jobs", "technology", "pastverbs",
 }
 
 
@@ -4190,6 +4220,67 @@ AUDIO_DURATIONS = {
     "audio/technology/humanoidrobot.mp3": 2.71,
     "audio/es/technology/humanoidrobot.mp3": 2.23,
     "audio/fr/technology/humanoidrobot.mp3": 2.69,
+    # Past Verbs (Arturo, 2026-12-26).
+    "audio/pastverbs/be.mp3": 1.9,
+    "audio/es/pastverbs/be.mp3": 1.99,
+    "audio/fr/pastverbs/be.mp3": 1.7,
+    "audio/pastverbs/do.mp3": 2.42,
+    "audio/es/pastverbs/do.mp3": 2.11,
+    "audio/fr/pastverbs/do.mp3": 2.11,
+    "audio/pastverbs/get.mp3": 2.3,
+    "audio/es/pastverbs/get.mp3": 2.5,
+    "audio/fr/pastverbs/get.mp3": 2.26,
+    "audio/pastverbs/eat.mp3": 2.3,
+    "audio/es/pastverbs/eat.mp3": 2.5,
+    "audio/fr/pastverbs/eat.mp3": 2.33,
+    "audio/pastverbs/drink.mp3": 2.02,
+    "audio/es/pastverbs/drink.mp3": 1.85,
+    "audio/fr/pastverbs/drink.mp3": 2.02,
+    "audio/pastverbs/sleep.mp3": 2.06,
+    "audio/es/pastverbs/sleep.mp3": 1.82,
+    "audio/fr/pastverbs/sleep.mp3": 2.04,
+    "audio/pastverbs/cook.mp3": 2.33,
+    "audio/es/pastverbs/cook.mp3": 2.23,
+    "audio/fr/pastverbs/cook.mp3": 2.47,
+    "audio/pastverbs/read.mp3": 2.14,
+    "audio/es/pastverbs/read.mp3": 2.16,
+    "audio/fr/pastverbs/read.mp3": 1.97,
+    "audio/pastverbs/speak.mp3": 2.42,
+    "audio/es/pastverbs/speak.mp3": 2.26,
+    "audio/fr/pastverbs/speak.mp3": 2.54,
+    "audio/pastverbs/listen.mp3": 2.52,
+    "audio/es/pastverbs/listen.mp3": 2.18,
+    "audio/fr/pastverbs/listen.mp3": 2.5,
+    "audio/pastverbs/watch.mp3": 2.38,
+    "audio/es/pastverbs/watch.mp3": 2.59,
+    "audio/fr/pastverbs/watch.mp3": 2.45,
+    "audio/pastverbs/work.mp3": 1.66,
+    "audio/es/pastverbs/work.mp3": 1.61,
+    "audio/fr/pastverbs/work.mp3": 1.78,
+    "audio/pastverbs/learn.mp3": 2.21,
+    "audio/es/pastverbs/learn.mp3": 2.06,
+    "audio/fr/pastverbs/learn.mp3": 2.02,
+    "audio/pastverbs/teach.mp3": 2.45,
+    "audio/es/pastverbs/teach.mp3": 2.57,
+    "audio/fr/pastverbs/teach.mp3": 2.47,
+    "audio/pastverbs/help.mp3": 1.78,
+    "audio/es/pastverbs/help.mp3": 1.63,
+    "audio/fr/pastverbs/help.mp3": 1.61,
+    "audio/pastverbs/buy.mp3": 1.97,
+    "audio/es/pastverbs/buy.mp3": 2.11,
+    "audio/fr/pastverbs/buy.mp3": 2.26,
+    "audio/pastverbs/sell.mp3": 2.26,
+    "audio/es/pastverbs/sell.mp3": 1.94,
+    "audio/fr/pastverbs/sell.mp3": 2.21,
+    "audio/pastverbs/close.mp3": 2.33,
+    "audio/es/pastverbs/close.mp3": 2.18,
+    "audio/fr/pastverbs/close.mp3": 2.28,
+    "audio/pastverbs/swim.mp3": 1.8,
+    "audio/es/pastverbs/swim.mp3": 1.51,
+    "audio/fr/pastverbs/swim.mp3": 1.66,
+    "audio/pastverbs/wait.mp3": 2.47,
+    "audio/es/pastverbs/wait.mp3": 2.4,
+    "audio/fr/pastverbs/wait.mp3": 2.21,
     # Countries & Capitals spoken notice (Arturo, 2026-12-25).
     "audio/countries/notice.mp3": 5.38,
     "audio/es/countries/notice.mp3": 6.12,
