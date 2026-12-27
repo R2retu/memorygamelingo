@@ -1983,12 +1983,13 @@ TOPICS_BY_DIFFICULTY = (
 
 # Topic cover figure (the Topic thumbnail on Roku; mirrored
 # here so web and Roku stay in sync). Arturo, 2026-12-27:
-# Opposites cover is the train ("fast"), not the elephant.
+# Opposites cover is the train ("fast"), not the elephant;
+# Phrases cover is the coffee cup ("coffee").
 TOPIC_COVERS = {
     "animals": "lion", "fruits": "strawberry", "vehicles": "car",
     "nature": "beach", "food": "pizza", "home": "house",
     "school": "backpack", "weather": "rainbow", "music": "guitar",
-    "phrases": "soccer", "restaurant": "steak", "verbs": "be",
+    "phrases": "coffee", "restaurant": "steak", "verbs": "be",
     "colors": "yellow", "numbers": "seven", "family": "family",
     "body": "eye", "clothes": "shirt", "shapes": "trapezoid",
     "supermarket": "cart", "appliances": "homerobot",

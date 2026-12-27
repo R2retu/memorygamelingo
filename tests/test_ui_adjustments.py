@@ -2780,6 +2780,7 @@ def test_difficulty_picks_phrase_complexity():
     for topic, cover in TOPIC_COVERS.items():
         assert cover in TOPICS[topic]["items"]
     assert TOPIC_COVERS["opposites"] == "fast"
+    assert TOPIC_COVERS["phrases"] == "coffee"
     pos = {t: i for i, t in enumerate(TOPICS_BY_DIFFICULTY)}
     assert pos["technology"] == 21
     assert pos["expressions"] == 31
