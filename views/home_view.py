@@ -5,6 +5,7 @@ import flet as ft
 from shared.language import (
     LANGUAGES,
     TOPICS,
+    TOPICS_BY_DIFFICULTY,
     first_active_topic,
     image_path_for,
     topic_active,
@@ -203,7 +204,10 @@ class HomeView(ft.View):
                 label, value, value == self.game_mode, set_mode, width=132)
         for label, value in DIFFICULTIES:
             self._diff_pills[value] = pill(label, value, value == self.difficulty, set_difficulty)
-        for topic_key, data in TOPICS.items():
+        # Easiest topics first (Arturo, 2026-12-27): Easy pills
+        # before Hard ones; presentation only.
+        for topic_key in TOPICS_BY_DIFFICULTY:
+            data = TOPICS[topic_key]
             self._topic_pills[topic_key] = pill(
                 data["label"], topic_key, topic_key == self.topic, set_topic)
 

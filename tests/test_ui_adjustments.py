@@ -102,16 +102,23 @@ def test_home_topic_selector_pills():
                   "Technology", "Past Verbs", "Everyday Expressions",
                   "Opposites", "Emotions"):
         assert label in texts, texts
+    # Easiest first (Arturo, 2026-12-27): 21 Easy topics, then
+    # the 17 Hard ones.
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
                                        "nature", "food", "home",
                                        "school", "weather", "music",
-                                       "phrases", "restaurant", "verbs",
                                        "colors", "numbers", "family",
                                        "body", "clothes", "shapes",
                                        "supermarket", "appliances",
-                                       "travel", "doctor", "kitchen",
-                                       "hotel", "shopping",
-                                       "phonecalls", "countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology", "pastverbs", "expressions", "opposites", "emotions"]
+                                       "kitchen", "vegetables",
+                                       "letters", "sports",
+                                       "phrases", "restaurant", "verbs",
+                                       "travel", "doctor", "hotel",
+                                       "shopping", "phonecalls",
+                                       "countries", "city", "places",
+                                       "jobs", "technology", "pastverbs",
+                                       "expressions", "opposites",
+                                       "emotions"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -2742,11 +2749,19 @@ def test_difficulty_picks_phrase_complexity():
     # inactive topics stay visible in grey, nothing removed.
     # 2 Players (no Robokob) activates everything.
     from shared.language import (EASY_TOPICS, HARD_TOPICS, TOPICS,
-                                 first_active_topic, topic_active)
+                                 TOPICS_BY_DIFFICULTY, first_active_topic,
+                                 topic_active)
     assert len(TOPICS) == 38
     assert EASY_TOPICS | HARD_TOPICS == set(TOPICS)
     assert not (EASY_TOPICS & HARD_TOPICS)
     assert len(EASY_TOPICS) == 21 and len(HARD_TOPICS) == 17
+    # Arturo, 2026-12-27: topic thumbnails/pills easiest first,
+    # Easy group before Hard group, usual order inside each.
+    assert TOPICS_BY_DIFFICULTY == (
+        [t for t in TOPICS if t in EASY_TOPICS]
+        + [t for t in TOPICS if t in HARD_TOPICS])
+    assert set(TOPICS_BY_DIFFICULTY[:21]) == EASY_TOPICS
+    assert set(TOPICS_BY_DIFFICULTY[21:]) == HARD_TOPICS
     for topic in TOPICS:
         assert topic_active(topic, "2") is True
         assert topic_active(topic, "1", vs_robokob=False) is True
@@ -2760,8 +2775,10 @@ def test_difficulty_picks_phrase_complexity():
 
     home = make_home()  # Vs Robokob, Easy by default
     assert home.difficulty == "1" and home.topic == "animals"
-    # All 38 pills still shown; hard ones grey and unpickable.
+    # All 38 pills still shown, easiest first; hard ones grey
+    # and unpickable.
     assert len(home._topic_pills) == 38
+    assert list(home._topic_pills) == TOPICS_BY_DIFFICULTY
     assert home._topic_pills["city"][0].bgcolor == ft.Colors.GREY_900
     assert home._topic_pills["city"][0].opacity == 0.45
     home._topic_pills["city"][0].on_click(None)

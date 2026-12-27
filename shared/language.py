@@ -1957,6 +1957,16 @@ HARD_TOPICS = {
     "emotions",
 }
 
+# Topic thumbnails/pills are shown easiest first (Arturo,
+# 2026-12-27): the Easy (short-phrase) topics first, then the
+# Hard (elaborate-phrase) ones, keeping the usual order inside
+# each group. Presentation only: classification, active topics
+# per difficulty and game logic do not change.
+TOPICS_BY_DIFFICULTY = (
+    [topic for topic in TOPICS if topic in EASY_TOPICS]
+    + [topic for topic in TOPICS if topic in HARD_TOPICS]
+)
+
 
 def topic_active(topic: str, difficulty: str, vs_robokob: bool = True) -> bool:
     """Whether a topic can be picked at this difficulty."""
