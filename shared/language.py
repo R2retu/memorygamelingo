@@ -1906,26 +1906,11 @@ def opposites_notice_audio_path(language: str) -> str:
 
 
 # Emotions (approved by Arturo 2026-12-27; ACTIVE, topic 38).
-# 10 contrary-emotion pairs, played like Opposites/Countries:
-# first side in the top two rows, its contrary in the bottom
-# two, spoken notice, pick blocking (Robokob too), red X.
-# Both faces share the pair key (the first side's key). Assets:
+# Normal identical pairs like the other topics, with emotion
+# phrases EN/ES/FR (Hard). Assets:
 #   imagesp/emotions/<key>.jpg, audio[/es|/fr]/emotions/<key>.mp3
-EMOTION_PAIRS = [
-    ("happy", "sad"),
-    ("calm", "nervous"),
-    ("excited", "bored"),
-    ("brave", "scared"),
-    ("proud", "shy"),
-    ("grateful", "jealous"),
-    ("hopeful", "worried"),
-    ("energetic", "tired"),
-    ("surprised", "confused"),
-    ("relaxed", "angry"),
-]
 EMOTIONS = {
     "label": "Emotions",
-    "pairs": EMOTION_PAIRS,
     "items": {
         "happy": {"en": "I feel happy when my family is together.", "fr": "Je suis heureux quand ma famille est réunie.", "es": "Me siento feliz cuando mi familia está reunida."},
         "sad": {"en": "She feels sad because her friend moved away.", "fr": "Elle est triste parce que son amie a déménagé.", "es": "Ella se siente triste porque su amiga se mudó."},
@@ -1951,20 +1936,6 @@ EMOTIONS = {
 }
 TOPICS["emotions"] = EMOTIONS
 
-EMOTIONS_NOTICE = {
-    "en": "Emotions are in the top two rows. Their opposites are in the bottom two rows.",
-    "es": "Las emociones están en las dos filas de arriba y sus contrarias en las dos de abajo.",
-    "fr": "Les émotions sont dans les deux rangées du haut et leurs contraires dans les deux du bas.",
-}
-
-
-def emotions_notice_audio_path(language: str) -> str:
-    """Spoken Emotions notice clip, relative to assets/."""
-    if language == "es":
-        return "audio/es/emotions/notice.mp3"
-    if language == "fr":
-        return "audio/fr/emotions/notice.mp3"
-    return "audio/emotions/notice.mp3"
 
 # Difficulty also picks phrase complexity (Arturo, 2026-12-25):
 # Easy activates only the short-phrase topics, Hard only the
@@ -4622,10 +4593,6 @@ AUDIO_DURATIONS = {
     "audio/emotions/angry.mp3": 3.17,
     "audio/es/emotions/angry.mp3": 3.53,
     "audio/fr/emotions/angry.mp3": 3.55,
-    # Emotions spoken notice (Arturo, 2026-12-27).
-    "audio/emotions/notice.mp3": 5.74,
-    "audio/es/emotions/notice.mp3": 6.34,
-    "audio/fr/emotions/notice.mp3": 4.92,
     # Countries & Capitals spoken notice (Arturo, 2026-12-25).
     "audio/countries/notice.mp3": 5.38,
     "audio/es/countries/notice.mp3": 6.12,

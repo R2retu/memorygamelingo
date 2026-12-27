@@ -2649,24 +2649,22 @@ def test_opposites_pairs_rows_notice_blocking_and_red_x():
     assert wrong_pair_card(small, cold) is None
     assert wrong_pair_card(big, small) is None
 
-def test_emotions_contrary_pairs_rows_notice_blocking_and_red_x():
-    # Arturo, 2026-12-27: Emotions (topic 38, Hard) plays like
-    # Opposites/Countries: 10 contrary-emotion pairs, first side
-    # in the top two rows, second side in the bottom two, spoken
-    # notice first, pick blocking for humans and Robokob, red X
-    # on a wrong second card. Same cards / New mix keep the pairs.
+def test_emotions_normal_identical_pairs():
+    # Arturo, 2026-12-27: Emotions (topic 38, Hard) is a normal
+    # topic: identical pairs like the others, no contrary pairs,
+    # no spoken notice, no row blocking and no red X.
     import random as _random
+    from collections import Counter
 
     from controllers.game_controller import GameController, wrong_pair_card
     from controllers.robokob_controller import RobokobController
     from models.card import Card
     from services.asset_service import LocalAssetService
-    from shared.language import (AUDIO_DURATIONS, EMOTIONS,
-                                 EMOTIONS_NOTICE, TOPICS,
-                                 emotions_notice_audio_path, topic_active)
+    from shared.language import (AUDIO_DURATIONS, EMOTIONS, TOPICS,
+                                 topic_active)
 
     assert TOPICS["emotions"]["label"] == "Emotions"
-    assert len(EMOTIONS["pairs"]) == 10
+    assert "pairs" not in EMOTIONS
     assert len(EMOTIONS["items"]) == 20
     assert topic_active("emotions", "3") is True
     assert topic_active("emotions", "1") is False
@@ -2674,18 +2672,18 @@ def test_emotions_contrary_pairs_rows_notice_blocking_and_red_x():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     assets = os.path.join(root, "assets")
     for lang in ("en", "es", "fr"):
-        notice = emotions_notice_audio_path(lang)
-        assert os.path.isfile(os.path.join(assets, notice))
-        assert notice in AUDIO_DURATIONS
-        assert EMOTIONS_NOTICE[lang]
-        for first, second in LocalAssetService().get_emotion_pairs(
-                language=lang):
-            assert first.key in {p[0] for p in EMOTIONS["pairs"]}
-            assert (first.face, second.face) == ("first", "second")
-            for item in (first, second):
-                assert os.path.isfile(os.path.join(assets, item.image_src))
-                assert os.path.isfile(os.path.join(assets, item.audio_src))
-                assert item.audio_src in AUDIO_DURATIONS
+        items = LocalAssetService().get_items("emotions", language=lang)
+        assert [it.key for it in items] == list(EMOTIONS["items"])
+        for item in items:
+            assert item.face == ""
+            assert os.path.isfile(os.path.join(assets, item.image_src))
+            assert os.path.isfile(os.path.join(assets, item.audio_src))
+            assert item.audio_src in AUDIO_DURATIONS
+    for rel in ("audio/emotions/notice.mp3",
+                "audio/es/emotions/notice.mp3",
+                "audio/fr/emotions/notice.mp3"):
+        assert not os.path.exists(os.path.join(assets, rel))
+        assert rel not in AUDIO_DURATIONS
 
     state = GameState()
     controller = GameController(
@@ -2695,51 +2693,48 @@ def test_emotions_contrary_pairs_rows_notice_blocking_and_red_x():
     for seed in range(10):
         _random.seed(seed)
         controller.start_game("3", "es", "emotions")
-        assert state.countries_notice_pending is True
-        assert [c.face for c in state.cards[:10]] == ["first"] * 10
-        assert [c.face for c in state.cards[10:]] == ["second"] * 10
-        assert {c.key for c in state.cards[:10]} == \
-            {c.key for c in state.cards[10:]} == \
-            {p[0] for p in EMOTIONS["pairs"]}
-        assert set(state.last_item_keys) == {p[0] for p in EMOTIONS["pairs"]}
-    controller.on_card_click(0)
-    assert not state.cards[0].is_face_up
-    controller.dismiss_pair_notice()
-    assert state.countries_notice_pending is False
+        assert state.countries_notice_pending is False
+        assert len(state.cards) == 20
+        assert all(c.face == "" for c in state.cards)
+        counts = Counter(c.key for c in state.cards)
+        assert len(counts) == 10 and set(counts.values()) == {2}
+        assert set(state.last_item_keys) == set(counts)
     for c in state.cards:
         c.audio_src = ""
-    controller.on_card_click(10)
-    assert not state.cards[10].is_face_up and not state.flipped_ids
+    # No event loop in this test: swallow the compare task.
+    import controllers.game_controller as _gc
+    _real_create_task = _gc.asyncio.create_task
+    _gc.asyncio.create_task = lambda coro: coro.close()
+    # No row blocking: a bottom-half card can be picked first,
+    # and any second card can follow it.
+    controller.on_card_click(19)
+    assert state.cards[19].is_face_up and state.flipped_ids == [19]
     controller.on_card_click(0)
-    assert state.cards[0].is_face_up and state.flipped_ids == [0]
-    controller.on_card_click(1)
-    assert not state.cards[1].is_face_up and state.flipped_ids == [0]
+    assert state.cards[0].is_face_up and state.flipped_ids == [19, 0]
+    _gc.asyncio.create_task = _real_create_task
+    # Robokob picks freely too.
     robo = RobokobController()
     state.difficulty = "3"
+    for c in state.cards:
+        c.is_face_up = False
+        c.is_matched = False
     for seed in range(20):
         _random.seed(seed)
         a, b = robo.pick_random_two(state)
-        assert state.cards[a].face == "first"
-        assert state.cards[b].face == "second"
-    robo.memory = {state.cards[10].key: [10, next(
-        c.id for c in state.cards[:10] if c.key == state.cards[10].key)]}
-    a, b = robo.pick_pair(state)
-    assert state.cards[a].face == "first"
-    assert state.cards[b].face == "second"
+        assert a != b
+    # Same cards keeps the 10 emotions; New mix redraws 10.
     keys = {c.key for c in state.cards}
     controller.play_again(same_cards=True)
     assert {c.key for c in state.cards} == keys
+    assert state.countries_notice_pending is False
     controller.play_again(same_cards=False)
-    assert {c.key for c in state.cards} == keys
-    def card(key, face):
-        return Card(id=0, key=key, image_src="", audio_src="", face=face)
-    happy, sad = card("happy", "first"), card("happy", "second")
-    calm, nervous = card("calm", "first"), card("calm", "second")
-    assert wrong_pair_card(happy, nervous) is nervous
-    assert wrong_pair_card(nervous, happy) is nervous
-    assert wrong_pair_card(happy, calm) is None
-    assert wrong_pair_card(sad, nervous) is None
-    assert wrong_pair_card(happy, sad) is None
+    counts = Counter(c.key for c in state.cards)
+    assert len(counts) == 10 and set(counts.values()) == {2}
+    # No red X on normal identical-pair cards.
+    def card(key):
+        return Card(id=0, key=key, image_src="", audio_src="")
+    assert wrong_pair_card(card("happy"), card("sad")) is None
+    assert wrong_pair_card(card("happy"), card("happy")) is None
 
 def test_difficulty_picks_phrase_complexity():
     # Arturo, 2026-12-25: Easy activates only short-phrase
