@@ -1937,13 +1937,13 @@ EMOTIONS = {
 TOPICS["emotions"] = EMOTIONS
 
 
-# Difficulty also picks phrase complexity (Arturo, 2026-12-25):
-# Easy activates only the short-phrase topics, Hard only the
-# elaborate-phrase ones, Medium activates all 38. Inactive
-# topics stay visible in grey; nothing is removed. Without
-# Robokob (2 humans) difficulty does not apply and every
-# topic is active. Difficulty values: "1" Easy, "2" Medium,
-# "3" Hard (same values the home pills already send).
+# Phrase difficulty stars (Arturo, 2026-12-27): 1 star =
+# short phrases, 2 = medium phrases, 3 = elaborate phrases.
+# Every topic is playable at every level; Easy/Medium/Hard
+# now only changes Robokob's memory. Without Robokob
+# (2 humans) difficulty does not apply. Difficulty values:
+# "1" Easy, "2" Medium, "3" Hard (same values the home
+# pills already send).
 EASY_TOPICS = {
     "animals", "fruits", "vehicles", "nature", "food", "home",
     "school", "weather", "music", "colors", "numbers", "family",
@@ -1956,35 +1956,44 @@ HARD_TOPICS = {
     "jobs", "technology", "pastverbs", "expressions", "opposites",
     "emotions",
 }
+TOPIC_STARS = {
+    **{topic: 1 for topic in EASY_TOPICS},
+    "technology": 2, "restaurant": 2, "verbs": 2, "travel": 2,
+    "doctor": 2, "hotel": 2, "shopping": 2, "phonecalls": 2,
+    "countries": 2, "jobs": 2,
+    "expressions": 3, "phrases": 3, "city": 3, "places": 3,
+    "opposites": 3, "emotions": 3, "pastverbs": 3,
+}
 
 # Topic thumbnails/pills are shown easiest first (Arturo,
-# 2026-12-27): the Easy (short-phrase) topics first, then the
-# Hard (elaborate-phrase) ones, keeping the usual order inside
-# each group. Presentation only: classification, active topics
-# per difficulty and game logic do not change.
+# 2026-12-27): 1-star topics, then 2-star, then 3-star.
+# Inside the 2- and 3-star groups, the covers that use the
+# face Arturo gave (Technology, Everyday Expressions and
+# Past Verbs) are spread as far apart as the star order
+# allows: Technology opens the 2-star group, Everyday
+# Expressions opens the 3-star group and Past Verbs closes
+# the grid. Presentation only.
 TOPICS_BY_DIFFICULTY = (
-    [topic for topic in TOPICS if topic in EASY_TOPICS]
-    + [topic for topic in TOPICS if topic in HARD_TOPICS]
+    [topic for topic in TOPICS if TOPIC_STARS[topic] == 1]
+    + ["technology", "restaurant", "verbs", "travel", "doctor",
+       "hotel", "shopping", "phonecalls", "countries", "jobs"]
+    + ["expressions", "phrases", "city", "places", "opposites",
+       "emotions", "pastverbs"]
 )
 
 
 def topic_active(topic: str, difficulty: str, vs_robokob: bool = True) -> bool:
-    """Whether a topic can be picked at this difficulty."""
-    if not vs_robokob or difficulty == "2":
-        return True
-    if difficulty == "1":
-        return topic in EASY_TOPICS
-    if difficulty == "3":
-        return topic in HARD_TOPICS
+    """Every topic can be picked at every difficulty.
+
+    Difficulty only changes Robokob's memory (Arturo,
+    2026-12-27); phrase difficulty is shown with stars.
+    """
     return True
 
 
 def first_active_topic(difficulty: str, vs_robokob: bool = True) -> str:
-    """First topic (in TOPICS order) active at this difficulty."""
-    for topic in TOPICS:
-        if topic_active(topic, difficulty, vs_robokob):
-            return topic
-    return "animals"
+    """First topic in the easiest-first display order."""
+    return TOPICS_BY_DIFFICULTY[0]
 
 
 # Backwards-compatible alias (animals were the only topic before

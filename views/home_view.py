@@ -6,6 +6,7 @@ from shared.language import (
     LANGUAGES,
     TOPICS,
     TOPICS_BY_DIFFICULTY,
+    TOPIC_STARS,
     first_active_topic,
     image_path_for,
     topic_active,
@@ -78,7 +79,8 @@ class HomeView(ft.View):
         # --------- pill selectors (language + difficulty) ----------
         # Compact pills (30 px high) so the whole home fits on one
         # phone screen without scrolling.
-        def pill(label: str, value: str, active: bool, on_pick, width: int = 86):
+        def pill(label: str, value: str, active: bool, on_pick, width: int = 86,
+                 stars: int = 0):
             # 2026-12-11 (Arturo): the "Home" topic pill is always light
             # green, distinct from the gold of a selected pill.
             is_home = (value == "home")
@@ -88,6 +90,33 @@ class HomeView(ft.View):
                 size=12,
                 weight=ft.FontWeight.BOLD,
             )
+            content = txt
+            if stars:
+                # Phrase-difficulty stars (Arturo, 2026-12-27):
+                # small gold stars on a dark translucent badge
+                # in the pill's top-left corner.
+                badge = ft.Container(
+                    left=3,
+                    top=3,
+                    bgcolor=ft.Colors.with_opacity(0.55, ft.Colors.BLACK),
+                    border_radius=8,
+                    padding=ft.padding.symmetric(horizontal=4, vertical=1),
+                    content=ft.Text(
+                        "★" * stars, color=Theme.GOLD, size=8,
+                        weight=ft.FontWeight.BOLD,
+                    ),
+                )
+                content = ft.Stack(
+                    [
+                        ft.Container(
+                            content=txt, width=width, height=30,
+                            alignment=ft.Alignment(0, 0),
+                        ),
+                        badge,
+                    ],
+                    width=width,
+                    height=30,
+                )
             box = ft.Container(
                 width=width,
                 height=30,
@@ -96,7 +125,7 @@ class HomeView(ft.View):
                 # Selected pill: gold like the "Smart Choices" letters
                 bgcolor=ft.Colors.GREEN_200 if is_home else (Theme.GOLD if active else ft.Colors.GREY_800),
                 border=ft.border.all(1, ft.Colors.WHITE24),
-                content=txt,
+                content=content,
                 on_click=lambda _: on_pick(value),
             )
             return box, txt
@@ -125,18 +154,11 @@ class HomeView(ft.View):
                 pass
 
         def refresh_topic_pills():
-            # Difficulty also picks phrase complexity (Arturo,
-            # 2026-12-25): Easy = short phrases only, Hard =
-            # elaborate phrases only, Medium = all topics.
-            # Inactive topics stay visible in grey and cannot
-            # be picked; 2 Players activates everything.
-            vs_robokob = (self.game_mode == "robokob")
+            # Every topic is playable at every level (Arturo,
+            # 2026-12-27): difficulty only changes Robokob's
+            # memory, and phrase difficulty is shown with
+            # stars on each pill. Nothing is greyed out.
             for value, (box, txt) in self._topic_pills.items():
-                if not topic_active(value, self.difficulty, vs_robokob):
-                    box.bgcolor = ft.Colors.GREY_900
-                    box.opacity = 0.45
-                    txt.color = ft.Colors.GREY_500
-                    continue
                 box.opacity = 1.0
                 if value == "home":
                     box.bgcolor = ft.Colors.GREEN_200
@@ -147,9 +169,8 @@ class HomeView(ft.View):
                 txt.color = Theme.GOLD_TEXT if active else ft.Colors.WHITE
 
         def ensure_valid_topic():
-            # If the chosen topic turns inactive (difficulty or
-            # mode changed), fall back to the first active one
-            # instead of starting a game that should not run.
+            # All topics stay valid at every difficulty; this
+            # only refreshes the pills after a mode change.
             vs_robokob = (self.game_mode == "robokob")
             if not topic_active(self.topic, self.difficulty, vs_robokob):
                 self.topic = first_active_topic(self.difficulty, vs_robokob)
@@ -184,10 +205,6 @@ class HomeView(ft.View):
                 pass
 
         def set_topic(v: str):
-            # Grey (inactive) topics cannot be picked.
-            if not topic_active(v, self.difficulty,
-                                self.game_mode == "robokob"):
-                return
             self.topic = v
             refresh_topic_pills()
             refresh_figures()
@@ -204,12 +221,14 @@ class HomeView(ft.View):
                 label, value, value == self.game_mode, set_mode, width=132)
         for label, value in DIFFICULTIES:
             self._diff_pills[value] = pill(label, value, value == self.difficulty, set_difficulty)
-        # Easiest topics first (Arturo, 2026-12-27): Easy pills
-        # before Hard ones; presentation only.
+        # Easiest topics first (Arturo, 2026-12-27): 1-star
+        # pills, then 2-star, then 3-star, each with its
+        # gold stars in the corner.
         for topic_key in TOPICS_BY_DIFFICULTY:
             data = TOPICS[topic_key]
             self._topic_pills[topic_key] = pill(
-                data["label"], topic_key, topic_key == self.topic, set_topic)
+                data["label"], topic_key, topic_key == self.topic,
+                set_topic, stars=TOPIC_STARS[topic_key])
 
         lang_row = ft.Row(
             [box for box, _ in self._lang_pills.values()],

@@ -102,8 +102,8 @@ def test_home_topic_selector_pills():
                   "Technology", "Past Verbs", "Everyday Expressions",
                   "Opposites", "Emotions"):
         assert label in texts, texts
-    # Easiest first (Arturo, 2026-12-27): 21 Easy topics, then
-    # the 17 Hard ones.
+    # Easiest first (Arturo, 2026-12-27): 21 one-star topics,
+    # then 10 two-star, then 7 three-star.
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
                                        "nature", "food", "home",
                                        "school", "weather", "music",
@@ -112,13 +112,14 @@ def test_home_topic_selector_pills():
                                        "supermarket", "appliances",
                                        "kitchen", "vegetables",
                                        "letters", "sports",
-                                       "phrases", "restaurant", "verbs",
-                                       "travel", "doctor", "hotel",
-                                       "shopping", "phonecalls",
-                                       "countries", "city", "places",
-                                       "jobs", "technology", "pastverbs",
-                                       "expressions", "opposites",
-                                       "emotions"]
+                                       "technology", "restaurant",
+                                       "verbs", "travel", "doctor",
+                                       "hotel", "shopping",
+                                       "phonecalls", "countries",
+                                       "jobs", "expressions",
+                                       "phrases", "city", "places",
+                                       "opposites", "emotions",
+                                       "pastverbs"]
     assert home._topic_row.scroll == ft.ScrollMode.AUTO
     assert not home._topic_row.wrap
     # Animals selected by default, gold like Language/Difficulty
@@ -2579,7 +2580,7 @@ def test_opposites_pairs_rows_notice_blocking_and_red_x():
     assert len(OPPOSITES["pairs"]) == 10
     assert len(OPPOSITES["items"]) == 20
     assert topic_active("opposites", "3") is True
-    assert topic_active("opposites", "1") is False
+    assert topic_active("opposites", "1") is True
     assert topic_active("opposites", "2") is True
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     assets = os.path.join(root, "assets")
@@ -2674,7 +2675,7 @@ def test_emotions_normal_identical_pairs():
     assert "pairs" not in EMOTIONS
     assert len(EMOTIONS["items"]) == 20
     assert topic_active("emotions", "3") is True
-    assert topic_active("emotions", "1") is False
+    assert topic_active("emotions", "1") is True
     assert topic_active("emotions", "2") is True
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     assets = os.path.join(root, "assets")
@@ -2744,64 +2745,72 @@ def test_emotions_normal_identical_pairs():
     assert wrong_pair_card(card("happy"), card("happy")) is None
 
 def test_difficulty_picks_phrase_complexity():
-    # Arturo, 2026-12-25: Easy activates only short-phrase
-    # topics, Hard only elaborate-phrase ones, Medium all 38;
-    # inactive topics stay visible in grey, nothing removed.
-    # 2 Players (no Robokob) activates everything.
+    # Arturo, 2026-12-27: phrase difficulty is shown with
+    # stars (1 short, 2 medium, 3 elaborate) and every topic
+    # is playable at every level; Easy/Medium/Hard only
+    # changes Robokob's memory. Nothing is greyed out.
     from shared.language import (EASY_TOPICS, HARD_TOPICS, TOPICS,
-                                 TOPICS_BY_DIFFICULTY, first_active_topic,
-                                 topic_active)
+                                 TOPICS_BY_DIFFICULTY, TOPIC_STARS,
+                                 first_active_topic, topic_active)
     assert len(TOPICS) == 38
     assert EASY_TOPICS | HARD_TOPICS == set(TOPICS)
     assert not (EASY_TOPICS & HARD_TOPICS)
     assert len(EASY_TOPICS) == 21 and len(HARD_TOPICS) == 17
-    # Arturo, 2026-12-27: topic thumbnails/pills easiest first,
-    # Easy group before Hard group, usual order inside each.
-    assert TOPICS_BY_DIFFICULTY == (
-        [t for t in TOPICS if t in EASY_TOPICS]
-        + [t for t in TOPICS if t in HARD_TOPICS])
-    assert set(TOPICS_BY_DIFFICULTY[:21]) == EASY_TOPICS
-    assert set(TOPICS_BY_DIFFICULTY[21:]) == HARD_TOPICS
+    # Stars: the 21 short-phrase topics get 1; the elaborate
+    # ones split into 2 (medium) and 3 (most elaborate).
+    assert set(TOPIC_STARS) == set(TOPICS)
+    assert {t for t, n in TOPIC_STARS.items() if n == 1} == EASY_TOPICS
+    assert {t for t, n in TOPIC_STARS.items() if n == 2} == {
+        "technology", "restaurant", "verbs", "travel", "doctor",
+        "hotel", "shopping", "phonecalls", "countries", "jobs"}
+    assert {t for t, n in TOPIC_STARS.items() if n == 3} == {
+        "expressions", "phrases", "city", "places", "opposites",
+        "emotions", "pastverbs"}
+    # Easiest first: 1-star, then 2-star, then 3-star.
+    assert [TOPIC_STARS[t] for t in TOPICS_BY_DIFFICULTY] == (
+        [1] * 21 + [2] * 10 + [3] * 7)
+    assert set(TOPICS_BY_DIFFICULTY) == set(TOPICS)
+    # Covers with the face Arturo gave (Technology, Everyday
+    # Expressions, Past Verbs) spread as far apart as the
+    # star order allows.
+    pos = {t: i for i, t in enumerate(TOPICS_BY_DIFFICULTY)}
+    assert pos["technology"] == 21
+    assert pos["expressions"] == 31
+    assert pos["pastverbs"] == 37
+    # Every topic active at every difficulty, with or
+    # without Robokob.
     for topic in TOPICS:
-        assert topic_active(topic, "2") is True
-        assert topic_active(topic, "1", vs_robokob=False) is True
-        assert topic_active(topic, "3", vs_robokob=False) is True
-    assert topic_active("animals", "1") and not topic_active("city", "1")
-    assert topic_active("places", "3") and not topic_active("animals", "3")
-    assert topic_active("jobs", "3") and not topic_active("jobs", "1")
-    assert topic_active("technology", "3") and not topic_active("technology", "1")
+        for difficulty in ("1", "2", "3"):
+            assert topic_active(topic, difficulty) is True
+            assert topic_active(topic, difficulty,
+                                vs_robokob=False) is True
     assert first_active_topic("1") == "animals"
-    assert first_active_topic("3") == "phrases"
+    assert first_active_topic("3") == "animals"
 
     home = make_home()  # Vs Robokob, Easy by default
     assert home.difficulty == "1" and home.topic == "animals"
-    # All 38 pills still shown, easiest first; hard ones grey
-    # and unpickable.
+    # All 38 pills shown, easiest first, none greyed out;
+    # a 3-star topic is pickable even on Easy.
     assert len(home._topic_pills) == 38
     assert list(home._topic_pills) == TOPICS_BY_DIFFICULTY
-    assert home._topic_pills["city"][0].bgcolor == ft.Colors.GREY_900
-    assert home._topic_pills["city"][0].opacity == 0.45
+    assert home._topic_pills["city"][0].opacity == 1.0
     home._topic_pills["city"][0].on_click(None)
-    assert home.topic == "animals"
-    # Hard: current easy topic falls back to a hard one.
+    assert home.topic == "city"
+    # Hard keeps the chosen topic; a 1-star topic is
+    # pickable even on Hard.
     home._diff_pills["3"][0].on_click(None)
-    assert home.difficulty == "3" and home.topic == "phrases"
-    assert home._topic_pills["animals"][0].bgcolor == ft.Colors.GREY_900
-    home._topic_pills["places"][0].on_click(None)
-    assert home.topic == "places"
-    # Medium: everything active again, topic kept.
-    home._diff_pills["2"][0].on_click(None)
-    assert home.topic == "places"
-    assert home._topic_pills["animals"][0].opacity == 1.0
-    # 2 Players: difficulty hidden, all topics active even on Hard.
-    home._diff_pills["3"][0].on_click(None)
-    home._mode_pills["two_players"][0].on_click(None)
-    assert home._topic_pills["animals"][0].opacity == 1.0
+    assert home.difficulty == "3" and home.topic == "city"
     home._topic_pills["animals"][0].on_click(None)
     assert home.topic == "animals"
-    # Back Vs Robokob on Hard: animals inactive, safe fallback.
+    # Medium and 2 Players keep everything pickable too.
+    home._diff_pills["2"][0].on_click(None)
+    assert home.topic == "animals"
+    home._diff_pills["3"][0].on_click(None)
+    home._mode_pills["two_players"][0].on_click(None)
+    home._topic_pills["pastverbs"][0].on_click(None)
+    assert home.topic == "pastverbs"
     home._mode_pills["robokob"][0].on_click(None)
-    assert home.topic == "phrases"
+    assert home.topic == "pastverbs"
 
 
 if __name__ == "__main__":
