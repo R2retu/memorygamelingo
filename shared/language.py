@@ -1981,6 +1981,27 @@ TOPICS_BY_DIFFICULTY = (
        "emotions", "pastverbs"]
 )
 
+# Topic cover figure (the Topic thumbnail on Roku; mirrored
+# here so web and Roku stay in sync). Arturo, 2026-12-27:
+# Opposites cover is the train ("fast"), not the elephant.
+TOPIC_COVERS = {
+    "animals": "lion", "fruits": "strawberry", "vehicles": "car",
+    "nature": "beach", "food": "pizza", "home": "house",
+    "school": "backpack", "weather": "rainbow", "music": "guitar",
+    "phrases": "soccer", "restaurant": "steak", "verbs": "be",
+    "colors": "yellow", "numbers": "seven", "family": "family",
+    "body": "eye", "clothes": "shirt", "shapes": "trapezoid",
+    "supermarket": "cart", "appliances": "homerobot",
+    "travel": "passport", "doctor": "nurse", "kitchen": "fridge",
+    "hotel": "pool", "shopping": "bag", "phonecalls": "hello",
+    "countries": "colombia", "vegetables": "carrot",
+    "letters": "a", "sports": "soccer", "city": "avenue",
+    "places": "library", "jobs": "firefighter",
+    "technology": "memorygameai", "pastverbs": "be",
+    "expressions": "imean", "opposites": "fast",
+    "emotions": "happy",
+}
+
 
 def topic_active(topic: str, difficulty: str, vs_robokob: bool = True) -> bool:
     """Every topic can be picked at every difficulty.

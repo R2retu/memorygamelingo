@@ -2750,8 +2750,9 @@ def test_difficulty_picks_phrase_complexity():
     # is playable at every level; Easy/Medium/Hard only
     # changes Robokob's memory. Nothing is greyed out.
     from shared.language import (EASY_TOPICS, HARD_TOPICS, TOPICS,
-                                 TOPICS_BY_DIFFICULTY, TOPIC_STARS,
-                                 first_active_topic, topic_active)
+                                 TOPICS_BY_DIFFICULTY, TOPIC_COVERS,
+                                 TOPIC_STARS, first_active_topic,
+                                 topic_active)
     assert len(TOPICS) == 38
     assert EASY_TOPICS | HARD_TOPICS == set(TOPICS)
     assert not (EASY_TOPICS & HARD_TOPICS)
@@ -2773,6 +2774,12 @@ def test_difficulty_picks_phrase_complexity():
     # Covers with the face Arturo gave (Technology, Everyday
     # Expressions, Past Verbs) spread as far apart as the
     # star order allows.
+    # Topic covers mirror the Roku thumbnails; Arturo,
+    # 2026-12-27: Opposites cover is the train ("fast").
+    assert set(TOPIC_COVERS) == set(TOPICS)
+    for topic, cover in TOPIC_COVERS.items():
+        assert cover in TOPICS[topic]["items"]
+    assert TOPIC_COVERS["opposites"] == "fast"
     pos = {t: i for i, t in enumerate(TOPICS_BY_DIFFICULTY)}
     assert pos["technology"] == 21
     assert pos["expressions"] == 31
