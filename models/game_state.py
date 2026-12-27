@@ -29,9 +29,9 @@ class GameState:
     # and the friendly feedback line under it. Never blocks play.
     practice_label: str = ""
     practice_message: str = ""
-    # Countries & Capitals spoken notice (Arturo, 2026-12-25):
-    # True while the short "countries on top, capitals below"
-    # screen is up before the board; tapping OK clears it.
+    # Pair-topic spoken notice (Countries 2026-12-25, Opposites
+    # 2026-12-27): True while the short "first side on top,
+    # second below" screen is up; tapping OK clears it.
     countries_notice_pending: bool = False
 
     # Player entry (Arturo, 2026-12-20): named players get local

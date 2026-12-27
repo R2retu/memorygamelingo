@@ -53,10 +53,13 @@ class RobokobController:
         for key, ids in self.memory.items():
             valid = [cid for cid in ids if not state.cards[cid].is_matched]
             if len(valid) >= 2:
-                if state.topic == "countries":
-                    # Robokob also plays country first (top), then
-                    # capital (below), Arturo 2026-12-25.
-                    valid.sort(key=lambda cid: state.cards[cid].face != "country")
+                if state.topic in ("countries", "opposites"):
+                    # Robokob also plays first side first (top),
+                    # then second side (below), Arturo 2026-12-25.
+                    first_face = ("country" if state.topic == "countries"
+                                  else "first")
+                    valid.sort(key=lambda cid:
+                               state.cards[cid].face != first_face)
                 return valid[0], valid[1]
         return None
 
@@ -64,14 +67,17 @@ class RobokobController:
         """
         Elige dos cartas al azar que no estén matched y que estén face-down (idealmente).
         """
-        if state.topic == "countries":
-            countries = [c.id for c in state.cards
-                         if not c.is_matched and c.face == "country"]
-            capitals = [c.id for c in state.cards
-                        if not c.is_matched and c.face == "capital"]
-            if not countries or not capitals:
+        if state.topic in ("countries", "opposites"):
+            first_face, second_face = (
+                ("country", "capital") if state.topic == "countries"
+                else ("first", "second"))
+            firsts = [c.id for c in state.cards
+                      if not c.is_matched and c.face == first_face]
+            seconds = [c.id for c in state.cards
+                       if not c.is_matched and c.face == second_face]
+            if not firsts or not seconds:
                 return 0, 0
-            return random.choice(countries), random.choice(capitals)
+            return random.choice(firsts), random.choice(seconds)
         candidates = [c.id for c in state.cards if not c.is_matched]
         if len(candidates) < 2:
             return 0, 0

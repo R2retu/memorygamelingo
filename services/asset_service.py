@@ -3,7 +3,8 @@ from dataclasses import dataclass
 from typing import List
 
 from shared.language import (
-    COUNTRIES, TOPICS, audio_path_for, image_path_for, item_name,
+    COUNTRIES, OPPOSITES, TOPICS, audio_path_for, image_path_for,
+    item_name,
 )
 
 
@@ -17,8 +18,9 @@ class AssetItem:
     label: str
     image_src: str
     audio_src: str
-    # Countries & Capitals: "country" or "capital" (both faces of a
-    # pair carry the country key). "" for normal topics.
+    # Pair topics: Countries "country"/"capital", Opposites
+    # "first"/"second" (both faces carry the pair key).
+    # "" for normal topics.
     face: str = ""
 
 
@@ -30,6 +32,9 @@ class AssetService:
         raise NotImplementedError
 
     def get_country_pairs(self, language: str = "en", keys=None):
+        raise NotImplementedError
+
+    def get_opposite_pairs(self, language: str = "en", keys=None):
         raise NotImplementedError
 
     def get_card_back(self) -> str:
@@ -95,6 +100,33 @@ class LocalAssetService(AssetService):
                     label=phrases.get(language) or phrases["en"],
                     image_src=image_path_for("countries", asset_key),
                     audio_src=audio_path_for(asset_key, language, "countries"),
+                    face=face,
+                ))
+            pairs.append((faces[0], faces[1]))
+        return pairs
+
+    def get_opposite_pairs(self, language: str = "en", keys=None):
+        """Opposites pairs: [(first item, opposite item)].
+
+        Both faces carry the pair key (the first side's key), so
+        the board matches opposites by key like Countries.
+        """
+        items = OPPOSITES["items"]
+        chosen = [pair for pair in OPPOSITES["pairs"]
+                  if not keys or pair[0] in keys]
+        pairs = []
+        for first_key, second_key in chosen:
+            faces = []
+            for face, asset_key in (("first", first_key),
+                                    ("second", second_key)):
+                phrases = items[asset_key]
+                faces.append(AssetItem(
+                    category="opposites",
+                    key=first_key,
+                    label=phrases.get(language) or phrases["en"],
+                    image_src=image_path_for("opposites", asset_key),
+                    audio_src=audio_path_for(asset_key, language,
+                                             "opposites"),
                     face=face,
                 ))
             pairs.append((faces[0], faces[1]))

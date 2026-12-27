@@ -10,25 +10,31 @@ from services.asset_service import AssetService
 from services.audio_service import AudioService
 from controllers.robokob_controller import RobokobController
 from services.speech_service import SpeechPracticeService
-from shared.language import (COUNTRIES, choose_country_keys,
-                             countries_notice_audio_path)
+from shared.language import (COUNTRIES, OPPOSITES, choose_country_keys,
+                             countries_notice_audio_path,
+                             opposites_notice_audio_path)
 
 
-def wrong_capital_card(a, b):
-    """Capital card to mark with a red X, or None.
+def wrong_pair_card(a, b):
+    """Second-side card to mark with a red X, or None.
 
-    Arturo, 2026-12-20: in Countries & Capitals, when the two
-    flipped cards are one country and one capital but not a pair,
-    the capital card gets a small red X so the player confirms
-    that is not that country's capital. Country + country,
-    capital + capital and a correct pair get no X. Normal topics
-    have face "" on both cards, so they never get one either.
+    Arturo, 2026-12-20 (Countries) and 2026-12-27 (Opposites):
+    when the two flipped cards are one first-side and one
+    second-side card but not a pair, the second-side card gets
+    a small red X. Same-side picks and a correct pair get no X.
+    Normal topics have face "" on both cards, so never either.
     """
     if a.key == b.key:
         return None
-    if {a.face, b.face} != {"country", "capital"}:
-        return None
-    return a if a.face == "capital" else b
+    if {a.face, b.face} == {"country", "capital"}:
+        return a if a.face == "capital" else b
+    if {a.face, b.face} == {"first", "second"}:
+        return a if a.face == "second" else b
+    return None
+
+
+# Backwards-compatible name (Countries came first).
+wrong_capital_card = wrong_pair_card
 
 
 class GameController:
@@ -81,26 +87,31 @@ class GameController:
         self.state.stats_recorded = False
         self.robokob.reset()
 
-        if self.state.topic == "countries":
-            # Countries & Capitals (approved 2026-12-20, hidden until
-            # figures/audios land): 5 fixed + 5 rotating countries,
-            # each pair is country card + capital card. "Same cards"
-            # redeals the same 10 countries; "New mix" redraws the
-            # rotating five. Match = repeat turn, unchanged.
-            known = COUNTRIES["items"]
-            if item_keys and len(item_keys) == 10 and \
-                    len(set(item_keys)) == 10 and \
-                    all(k in known for k in item_keys):
-                keys = list(item_keys)
+        if self.state.topic in ("countries", "opposites"):
+            # Pair topics: Countries (2026-12-20) deals 5 fixed +
+            # 5 rotating countries; Opposites (2026-12-27) deals
+            # its 10 opposite pairs. "Same cards" redeals the same
+            # 10 pairs; "New mix" redraws (Countries) or reshuffles
+            # (Opposites). Match = repeat turn, unchanged.
+            if self.state.topic == "countries":
+                known = COUNTRIES["items"]
+                if item_keys and len(item_keys) == 10 and \
+                        len(set(item_keys)) == 10 and \
+                        all(k in known for k in item_keys):
+                    keys = list(item_keys)
+                else:
+                    keys = choose_country_keys()
+                pairs = self.assets.get_country_pairs(
+                    language=self.state.language, keys=keys)
             else:
-                keys = choose_country_keys()
-            pairs = self.assets.get_country_pairs(
-                language=self.state.language, keys=keys)
+                keys = [pair[0] for pair in OPPOSITES["pairs"]]
+                pairs = self.assets.get_opposite_pairs(
+                    language=self.state.language, keys=keys)
             self.state.last_item_keys = keys
             self._reset_seen_words()
             self.state.deck = Deck.build_from_pairs(pairs)
-            # Spoken notice first (Arturo, 2026-12-25): countries
-            # on top, capitals below; OK/tap starts the game.
+            # Spoken notice first (Arturo, 2026-12-25/27): first
+            # side on top, second below; OK/tap starts the game.
             self.state.countries_notice_pending = True
             for c in self.state.cards:
                 c.is_face_up = False
@@ -238,19 +249,25 @@ class GameController:
         self.start_game(self.state.difficulty, self.state.language, self.state.topic)
         self.navigate("/")
 
-    def play_countries_notice(self):
-        """Speak the Countries notice in the chosen language."""
+    def play_pair_notice(self):
+        """Speak the pair-topic notice in the chosen language."""
         if not self.state.countries_notice_pending:
             return
-        asyncio.create_task(self.audio.play(
-            countries_notice_audio_path(self.state.language)))
+        path = (opposites_notice_audio_path(self.state.language)
+                if self.state.topic == "opposites"
+                else countries_notice_audio_path(self.state.language))
+        asyncio.create_task(self.audio.play(path))
 
-    def dismiss_countries_notice(self):
-        """OK/tap on the notice: the Countries game starts."""
+    def dismiss_pair_notice(self):
+        """OK/tap on the notice: the pair-topic game starts."""
         if not self.state.countries_notice_pending:
             return
         self.state.countries_notice_pending = False
         self.state.notify()
+
+    # Backwards-compatible names (Countries came first).
+    play_countries_notice = play_pair_notice
+    dismiss_countries_notice = dismiss_pair_notice
 
     def on_card_click(self, card_id: int):
         if self.state.locked or not self.state.deck:
@@ -271,11 +288,14 @@ class GameController:
         card = self.state.cards[card_id]
         if card.is_matched or card.is_face_up:
             return
-        if self.state.topic == "countries":
-            # Arturo, 2026-12-25: first pick must be a country
-            # (top two rows, bottom blocked); second pick must be
-            # a capital (bottom two rows, top blocked).
-            want = "country" if len(self.state.flipped_ids) == 0 else "capital"
+        if self.state.topic in ("countries", "opposites"):
+            # Arturo, 2026-12-25/27: first pick from the top two
+            # rows (bottom blocked); second pick from the bottom
+            # two rows (top blocked).
+            faces = (("country", "capital")
+                     if self.state.topic == "countries"
+                     else ("first", "second"))
+            want = faces[0] if len(self.state.flipped_ids) == 0 else faces[1]
             if card.face != want:
                 return
 
@@ -334,9 +354,9 @@ class GameController:
         self.state.notify()
 
     def _mark_wrong_capital(self, a, b):
-        # Red X on the capital card only (see wrong_capital_card);
+        # Red X on the second-side card only (see wrong_pair_card);
         # shown while both cards stay visible, cleared on flip back.
-        marked = wrong_capital_card(a, b)
+        marked = wrong_pair_card(a, b)
         a.show_wrong_x = marked is a
         b.show_wrong_x = marked is b
         if marked is not None:

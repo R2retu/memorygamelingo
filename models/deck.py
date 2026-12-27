@@ -33,30 +33,31 @@ class Deck:
     @staticmethod
     def build_from_pairs(pairs: List[Tuple[AssetItem, AssetItem]]) -> "Deck":
         """
-        Countries & Capitals: 10 parejas país-capital (20 cartas).
-        Las dos caras comparten key (el país), así que la pareja se
-        reconoce por key igual que en los temas normales.
+        Pair topics (Countries, Opposites): 10 pairs (20 cards).
+        Both faces share the pair key, so a pair is recognised
+        by key exactly like identical pairs.
         """
-        # Arturo, 2026-12-25: the 10 country cards sit in the
-        # top two rows of the board and the 10 capital cards in
-        # the bottom two rows (5 per row), shuffled within each
-        # half. Board order is row-major, so countries first.
-        countries: List[Card] = []
-        capitals: List[Card] = []
-        for country, capital in pairs:
-            assert country.key == capital.key, (country, capital)
-            countries.append(Card(id=0, key=country.key,
-                                  image_src=country.image_src,
-                                  audio_src=country.audio_src,
-                                  label=country.label, face=country.face))
-            capitals.append(Card(id=0, key=capital.key,
-                                 image_src=capital.image_src,
-                                 audio_src=capital.audio_src,
-                                 label=capital.label, face=capital.face))
+        # Arturo, 2026-12-25 (Countries) and 2026-12-27
+        # (Opposites): the 10 first-side cards sit in the top
+        # two rows and the 10 second-side cards in the bottom
+        # two rows (5 per row), shuffled within each half.
+        # Board order is row-major, so first side first.
+        firsts: List[Card] = []
+        seconds: List[Card] = []
+        for first, second in pairs:
+            assert first.key == second.key, (first, second)
+            firsts.append(Card(id=0, key=first.key,
+                               image_src=first.image_src,
+                               audio_src=first.audio_src,
+                               label=first.label, face=first.face))
+            seconds.append(Card(id=0, key=second.key,
+                                image_src=second.image_src,
+                                audio_src=second.audio_src,
+                                label=second.label, face=second.face))
 
-        random.shuffle(countries)
-        random.shuffle(capitals)
-        cards = countries + capitals
+        random.shuffle(firsts)
+        random.shuffle(seconds)
+        cards = firsts + seconds
 
         for i, c in enumerate(cards):
             c.id = i

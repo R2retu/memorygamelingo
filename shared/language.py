@@ -1841,9 +1841,72 @@ EXPRESSIONS = {
 }
 TOPICS["expressions"] = EXPRESSIONS
 
+# Opposites (approved by Arturo 2026-12-27; ACTIVE, topic 37).
+# 10 opposite pairs, played like Countries & Capitals: the
+# first side sits in the top two rows, its opposite in the
+# bottom two, with a spoken notice, pick blocking (Robokob
+# too) and a red X on a wrong second card. Both faces share
+# the pair key (the first side's key), so matching and
+# Robokob's memory work unchanged. Assets:
+#   imagesp/opposites/<key>.jpg, audio[/es|/fr]/opposites/<key>.mp3
+OPPOSITE_PAIRS = [
+    ("big", "small"),
+    ("hot", "cold"),
+    ("fast", "slow"),
+    ("open", "closed"),
+    ("wet", "dry"),
+    ("full", "empty"),
+    ("clean", "dirty"),
+    ("near", "far"),
+    ("loud", "quiet"),
+    ("day", "night"),
+]
+OPPOSITES = {
+    "label": "Opposites",
+    "pairs": OPPOSITE_PAIRS,
+    "items": {
+        "big": {"en": "The elephant is big and strong.", "fr": "L'éléphant est grand et fort.", "es": "El elefante es grande y fuerte."},
+        "small": {"en": "The mouse is small and quick.", "fr": "La souris est petite et rapide.", "es": "El ratón es pequeño y rápido."},
+        "hot": {"en": "The soup is hot, be careful.", "fr": "La soupe est chaude, fais attention.", "es": "La sopa está caliente, ten cuidado."},
+        "cold": {"en": "The ice cream is cold and sweet.", "fr": "La glace est froide et douce.", "es": "El helado está frío y dulce."},
+        "fast": {"en": "The train is fast and modern.", "fr": "Le train est rapide et moderne.", "es": "El tren es rápido y moderno."},
+        "slow": {"en": "The turtle is slow but steady.", "fr": "La tortue est lente mais régulière.", "es": "La tortuga es lenta pero constante."},
+        "open": {"en": "The door is open, come in.", "fr": "La porte est ouverte, entre.", "es": "La puerta está abierta, entra."},
+        "closed": {"en": "The shop is closed on Sundays.", "fr": "Le magasin est fermé le dimanche.", "es": "La tienda está cerrada los domingos."},
+        "wet": {"en": "My clothes are wet from the rain.", "fr": "Mes vêtements sont mouillés par la pluie.", "es": "Mi ropa está mojada por la lluvia."},
+        "dry": {"en": "The towel is dry and soft.", "fr": "La serviette est sèche et douce.", "es": "La toalla está seca y suave."},
+        "full": {"en": "The glass is full of water.", "fr": "Le verre est plein d'eau.", "es": "El vaso está lleno de agua."},
+        "empty": {"en": "The bottle is empty now.", "fr": "La bouteille est vide maintenant.", "es": "La botella está vacía ahora."},
+        "clean": {"en": "The kitchen is clean and bright.", "fr": "La cuisine est propre et lumineuse.", "es": "La cocina está limpia y brillante."},
+        "dirty": {"en": "The shoes are dirty after the game.", "fr": "Les chaussures sont sales après le match.", "es": "Los zapatos están sucios después del partido."},
+        "near": {"en": "The school is near my house.", "fr": "L'école est près de ma maison.", "es": "La escuela está cerca de mi casa."},
+        "far": {"en": "The mountains are far from here.", "fr": "Les montagnes sont loin d'ici.", "es": "Las montañas están lejos de aquí."},
+        "loud": {"en": "The drum is loud and fun.", "fr": "Le tambour est bruyant et amusant.", "es": "El tambor es ruidoso y divertido."},
+        "quiet": {"en": "The library is quiet and peaceful.", "fr": "La bibliothèque est silencieuse et paisible.", "es": "La biblioteca está en silencio y en paz."},
+        "day": {"en": "During the day, the sun shines bright.", "fr": "Pendant la journée, le soleil brille fort.", "es": "Durante el día, el sol brilla fuerte."},
+        "night": {"en": "At night, the stars come out.", "fr": "La nuit, les étoiles sortent.", "es": "En la noche salen las estrellas."},
+    },
+}
+TOPICS["opposites"] = OPPOSITES
+
+OPPOSITES_NOTICE = {
+    "en": "Opposites are in the top two rows. Their pairs are in the bottom two rows.",
+    "es": "Los opuestos están en las dos filas de arriba y sus parejas en las dos de abajo.",
+    "fr": "Les contraires sont dans les deux rangées du haut et leurs paires dans les deux du bas.",
+}
+
+
+def opposites_notice_audio_path(language: str) -> str:
+    """Spoken Opposites notice clip, relative to assets/."""
+    if language == "es":
+        return "audio/es/opposites/notice.mp3"
+    if language == "fr":
+        return "audio/fr/opposites/notice.mp3"
+    return "audio/opposites/notice.mp3"
+
 # Difficulty also picks phrase complexity (Arturo, 2026-12-25):
 # Easy activates only the short-phrase topics, Hard only the
-# elaborate-phrase ones, Medium activates all 36. Inactive
+# elaborate-phrase ones, Medium activates all 37. Inactive
 # topics stay visible in grey; nothing is removed. Without
 # Robokob (2 humans) difficulty does not apply and every
 # topic is active. Difficulty values: "1" Easy, "2" Medium,
@@ -1857,7 +1920,7 @@ EASY_TOPICS = {
 HARD_TOPICS = {
     "verbs", "phrases", "restaurant", "travel", "doctor", "hotel",
     "shopping", "phonecalls", "countries", "city", "places",
-    "jobs", "technology", "pastverbs", "expressions",
+    "jobs", "technology", "pastverbs", "expressions", "opposites",
 }
 
 
@@ -4371,6 +4434,70 @@ AUDIO_DURATIONS = {
     "audio/expressions/nevermind.mp3": 2.21,
     "audio/es/expressions/nevermind.mp3": 2.38,
     "audio/fr/expressions/nevermind.mp3": 2.14,
+    "audio/opposites/big.mp3": 2.45,
+    "audio/es/opposites/big.mp3": 2.71,
+    "audio/fr/opposites/big.mp3": 2.28,
+    "audio/opposites/small.mp3": 2.21,
+    "audio/es/opposites/small.mp3": 2.69,
+    "audio/fr/opposites/small.mp3": 2.47,
+    "audio/opposites/hot.mp3": 2.38,
+    "audio/es/opposites/hot.mp3": 3.22,
+    "audio/fr/opposites/hot.mp3": 2.69,
+    "audio/opposites/cold.mp3": 2.45,
+    "audio/es/opposites/cold.mp3": 2.59,
+    "audio/fr/opposites/cold.mp3": 2.26,
+    "audio/opposites/fast.mp3": 2.35,
+    "audio/es/opposites/fast.mp3": 2.52,
+    "audio/fr/opposites/fast.mp3": 2.38,
+    "audio/opposites/slow.mp3": 2.45,
+    "audio/es/opposites/slow.mp3": 3.05,
+    "audio/fr/opposites/slow.mp3": 2.66,
+    "audio/opposites/open.mp3": 2.4,
+    "audio/es/opposites/open.mp3": 2.86,
+    "audio/fr/opposites/open.mp3": 2.5,
+    "audio/opposites/closed.mp3": 2.64,
+    "audio/es/opposites/closed.mp3": 2.98,
+    "audio/fr/opposites/closed.mp3": 2.62,
+    "audio/opposites/wet.mp3": 2.45,
+    "audio/es/opposites/wet.mp3": 2.78,
+    "audio/fr/opposites/wet.mp3": 2.45,
+    "audio/opposites/dry.mp3": 2.3,
+    "audio/es/opposites/dry.mp3": 2.66,
+    "audio/fr/opposites/dry.mp3": 2.5,
+    "audio/opposites/full.mp3": 2.21,
+    "audio/es/opposites/full.mp3": 2.42,
+    "audio/fr/opposites/full.mp3": 1.75,
+    "audio/opposites/empty.mp3": 2.09,
+    "audio/es/opposites/empty.mp3": 2.59,
+    "audio/fr/opposites/empty.mp3": 2.16,
+    "audio/opposites/clean.mp3": 2.21,
+    "audio/es/opposites/clean.mp3": 2.88,
+    "audio/fr/opposites/clean.mp3": 2.57,
+    "audio/opposites/dirty.mp3": 2.57,
+    "audio/es/opposites/dirty.mp3": 3.5,
+    "audio/fr/opposites/dirty.mp3": 2.66,
+    "audio/opposites/near.mp3": 2.3,
+    "audio/es/opposites/near.mp3": 2.78,
+    "audio/fr/opposites/near.mp3": 2.06,
+    "audio/opposites/far.mp3": 2.33,
+    "audio/es/opposites/far.mp3": 2.69,
+    "audio/fr/opposites/far.mp3": 2.26,
+    "audio/opposites/loud.mp3": 2.23,
+    "audio/es/opposites/loud.mp3": 2.81,
+    "audio/fr/opposites/loud.mp3": 2.62,
+    "audio/opposites/quiet.mp3": 2.74,
+    "audio/es/opposites/quiet.mp3": 3.38,
+    "audio/fr/opposites/quiet.mp3": 3.17,
+    "audio/opposites/day.mp3": 2.78,
+    "audio/es/opposites/day.mp3": 3.29,
+    "audio/fr/opposites/day.mp3": 3.17,
+    "audio/opposites/night.mp3": 2.28,
+    "audio/es/opposites/night.mp3": 2.62,
+    "audio/fr/opposites/night.mp3": 2.54,
+    # Opposites spoken notice (Arturo, 2026-12-27).
+    "audio/opposites/notice.mp3": 5.47,
+    "audio/es/opposites/notice.mp3": 6.05,
+    "audio/fr/opposites/notice.mp3": 4.66,
     # Countries & Capitals spoken notice (Arturo, 2026-12-25).
     "audio/countries/notice.mp3": 5.38,
     "audio/es/countries/notice.mp3": 6.12,

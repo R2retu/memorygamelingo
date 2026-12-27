@@ -2,7 +2,7 @@ import asyncio
 
 import flet as ft
 
-from shared.language import COUNTRIES_NOTICE
+from shared.language import COUNTRIES_NOTICE, OPPOSITES_NOTICE
 
 
 class GameView(ft.View):
@@ -167,7 +167,7 @@ class GameView(ft.View):
             handler()
 
     def _dismiss_notice(self):
-        handler = getattr(self.controller, "dismiss_countries_notice", None)
+        handler = getattr(self.controller, "dismiss_pair_notice", None)
         if handler is not None:
             handler()
 
@@ -189,7 +189,7 @@ class GameView(ft.View):
         w = self.page_ref.width or 850
         h = self.page_ref.height or 950
 
-        if getattr(self.state, "topic", "") == "countries":
+        if getattr(self.state, "topic", "") in ("countries", "opposites"):
             cols = 5
             rows = 4
         else:
@@ -325,20 +325,25 @@ class GameView(ft.View):
         else:
             self.turn_asterisk.color = ft.Colors.GREEN
 
-        # Countries notice screen instead of the board until OK.
+        # Pair-topic notice screen instead of the board until OK.
         notice_pending = bool(
             getattr(self.state, "countries_notice_pending", False))
         self.notice_area.visible = notice_pending
         self.grid_row.visible = not notice_pending
         if notice_pending:
             lang = getattr(self.state, "language", "en")
-            self.notice_text.value = COUNTRIES_NOTICE.get(
-                lang, COUNTRIES_NOTICE["en"])
+            if getattr(self.state, "topic", "") == "opposites":
+                self.notice_title.value = "Opposites"
+                notice = OPPOSITES_NOTICE
+            else:
+                self.notice_title.value = "Countries & Capitals"
+                notice = COUNTRIES_NOTICE
+            self.notice_text.value = notice.get(lang, notice["en"])
             self.practice_area.visible = False
             if not self._notice_spoken:
                 self._notice_spoken = True
                 play = getattr(
-                    self.controller, "play_countries_notice", None)
+                    self.controller, "play_pair_notice", None)
                 if play is not None:
                     try:
                         play()
@@ -448,7 +453,7 @@ class GameView(ft.View):
         # Grid as the original
         self.grid = ft.GridView(
             expand=False,
-            runs_count=5 if getattr(self.state, "topic", "") == "countries" else 4,
+            runs_count=5 if getattr(self.state, "topic", "") in ("countries", "opposites") else 4,
             max_extent=110,
             spacing=10,
             run_spacing=10,
