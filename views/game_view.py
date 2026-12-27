@@ -2,7 +2,8 @@ import asyncio
 
 import flet as ft
 
-from shared.language import COUNTRIES_NOTICE, OPPOSITES_NOTICE
+from shared.language import (COUNTRIES_NOTICE, EMOTIONS_NOTICE,
+                             OPPOSITES_NOTICE)
 
 
 class GameView(ft.View):
@@ -189,7 +190,7 @@ class GameView(ft.View):
         w = self.page_ref.width or 850
         h = self.page_ref.height or 950
 
-        if getattr(self.state, "topic", "") in ("countries", "opposites"):
+        if getattr(self.state, "topic", "") in ("countries", "opposites", "emotions"):
             cols = 5
             rows = 4
         else:
@@ -335,6 +336,9 @@ class GameView(ft.View):
             if getattr(self.state, "topic", "") == "opposites":
                 self.notice_title.value = "Opposites"
                 notice = OPPOSITES_NOTICE
+            elif getattr(self.state, "topic", "") == "emotions":
+                self.notice_title.value = "Emotions"
+                notice = EMOTIONS_NOTICE
             else:
                 self.notice_title.value = "Countries & Capitals"
                 notice = COUNTRIES_NOTICE
@@ -453,7 +457,7 @@ class GameView(ft.View):
         # Grid as the original
         self.grid = ft.GridView(
             expand=False,
-            runs_count=5 if getattr(self.state, "topic", "") in ("countries", "opposites") else 4,
+            runs_count=5 if getattr(self.state, "topic", "") in ("countries", "opposites", "emotions") else 4,
             max_extent=110,
             spacing=10,
             run_spacing=10,

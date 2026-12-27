@@ -53,7 +53,7 @@ class RobokobController:
         for key, ids in self.memory.items():
             valid = [cid for cid in ids if not state.cards[cid].is_matched]
             if len(valid) >= 2:
-                if state.topic in ("countries", "opposites"):
+                if state.topic in ("countries", "opposites", "emotions"):
                     # Robokob also plays first side first (top),
                     # then second side (below), Arturo 2026-12-25.
                     first_face = ("country" if state.topic == "countries"
@@ -67,7 +67,7 @@ class RobokobController:
         """
         Elige dos cartas al azar que no estén matched y que estén face-down (idealmente).
         """
-        if state.topic in ("countries", "opposites"):
+        if state.topic in ("countries", "opposites", "emotions"):
             first_face, second_face = (
                 ("country", "capital") if state.topic == "countries"
                 else ("first", "second"))

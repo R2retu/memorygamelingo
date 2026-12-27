@@ -3,7 +3,8 @@ from dataclasses import dataclass
 from typing import List
 
 from shared.language import (
-    COUNTRIES, OPPOSITES, TOPICS, audio_path_for, image_path_for,
+    COUNTRIES, EMOTIONS, OPPOSITES, TOPICS, audio_path_for,
+    image_path_for,
     item_name,
 )
 
@@ -35,6 +36,9 @@ class AssetService:
         raise NotImplementedError
 
     def get_opposite_pairs(self, language: str = "en", keys=None):
+        raise NotImplementedError
+
+    def get_emotion_pairs(self, language: str = "en", keys=None):
         raise NotImplementedError
 
     def get_card_back(self) -> str:
@@ -105,14 +109,14 @@ class LocalAssetService(AssetService):
             pairs.append((faces[0], faces[1]))
         return pairs
 
-    def get_opposite_pairs(self, language: str = "en", keys=None):
-        """Opposites pairs: [(first item, opposite item)].
+    def _get_contrary_pairs(self, topic_key, topic, language, keys):
+        """Contrary pairs: [(first item, contrary item)].
 
         Both faces carry the pair key (the first side's key), so
-        the board matches opposites by key like Countries.
+        the board matches contraries by key like Countries.
         """
-        items = OPPOSITES["items"]
-        chosen = [pair for pair in OPPOSITES["pairs"]
+        items = topic["items"]
+        chosen = [pair for pair in topic["pairs"]
                   if not keys or pair[0] in keys]
         pairs = []
         for first_key, second_key in chosen:
@@ -121,16 +125,26 @@ class LocalAssetService(AssetService):
                                     ("second", second_key)):
                 phrases = items[asset_key]
                 faces.append(AssetItem(
-                    category="opposites",
+                    category=topic_key,
                     key=first_key,
                     label=phrases.get(language) or phrases["en"],
-                    image_src=image_path_for("opposites", asset_key),
+                    image_src=image_path_for(topic_key, asset_key),
                     audio_src=audio_path_for(asset_key, language,
-                                             "opposites"),
+                                             topic_key),
                     face=face,
                 ))
             pairs.append((faces[0], faces[1]))
         return pairs
+
+    def get_opposite_pairs(self, language: str = "en", keys=None):
+        """Opposites pairs (Arturo, 2026-12-27)."""
+        return self._get_contrary_pairs("opposites", OPPOSITES,
+                                        language, keys)
+
+    def get_emotion_pairs(self, language: str = "en", keys=None):
+        """Emotions contrary pairs (Arturo, 2026-12-27)."""
+        return self._get_contrary_pairs("emotions", EMOTIONS,
+                                        language, keys)
 
     def get_card_back(self) -> str:
         return self._card_back

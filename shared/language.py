@@ -1904,9 +1904,71 @@ def opposites_notice_audio_path(language: str) -> str:
         return "audio/fr/opposites/notice.mp3"
     return "audio/opposites/notice.mp3"
 
+
+# Emotions (approved by Arturo 2026-12-27; ACTIVE, topic 38).
+# 10 contrary-emotion pairs, played like Opposites/Countries:
+# first side in the top two rows, its contrary in the bottom
+# two, spoken notice, pick blocking (Robokob too), red X.
+# Both faces share the pair key (the first side's key). Assets:
+#   imagesp/emotions/<key>.jpg, audio[/es|/fr]/emotions/<key>.mp3
+EMOTION_PAIRS = [
+    ("happy", "sad"),
+    ("calm", "nervous"),
+    ("excited", "bored"),
+    ("brave", "scared"),
+    ("proud", "shy"),
+    ("grateful", "jealous"),
+    ("hopeful", "worried"),
+    ("energetic", "tired"),
+    ("surprised", "confused"),
+    ("relaxed", "angry"),
+]
+EMOTIONS = {
+    "label": "Emotions",
+    "pairs": EMOTION_PAIRS,
+    "items": {
+        "happy": {"en": "I feel happy when my family is together.", "fr": "Je suis heureux quand ma famille est réunie.", "es": "Me siento feliz cuando mi familia está reunida."},
+        "sad": {"en": "She feels sad because her friend moved away.", "fr": "Elle est triste parce que son amie a déménagé.", "es": "Ella se siente triste porque su amiga se mudó."},
+        "calm": {"en": "I feel calm when I walk by the sea.", "fr": "Je me sens calme quand je marche près de la mer.", "es": "Me siento en calma cuando camino junto al mar."},
+        "nervous": {"en": "He gets nervous before speaking in public.", "fr": "Il devient nerveux avant de parler en public.", "es": "Él se pone nervioso antes de hablar en público."},
+        "excited": {"en": "The children are excited about the trip.", "fr": "Les enfants sont excités par le voyage.", "es": "Los niños están emocionados por el viaje."},
+        "bored": {"en": "He is bored waiting in the long line.", "fr": "Il s'ennuie en attendant dans la longue file.", "es": "Él está aburrido esperando en la fila larga."},
+        "brave": {"en": "She is brave crossing the bridge.", "fr": "Elle est courageuse en traversant le pont.", "es": "Ella es valiente cruzando el puente."},
+        "scared": {"en": "The child is scared of the loud thunder.", "fr": "L'enfant a peur du tonnerre fort.", "es": "El niño tiene miedo del trueno fuerte."},
+        "proud": {"en": "She is proud of her diploma.", "fr": "Elle est fière de son diplôme.", "es": "Ella está orgullosa de su diploma."},
+        "shy": {"en": "The girl is shy when she meets new people.", "fr": "La fille est timide quand elle rencontre de nouvelles personnes.", "es": "La niña es tímida cuando conoce gente nueva."},
+        "grateful": {"en": "I am grateful for my good friends.", "fr": "Je suis reconnaissant pour mes bons amis.", "es": "Estoy agradecido por mis buenos amigos."},
+        "jealous": {"en": "The dog is jealous of the new puppy.", "fr": "Le chien est jaloux du nouveau chiot.", "es": "El perro está celoso del cachorro nuevo."},
+        "hopeful": {"en": "She is hopeful about the new job.", "fr": "Elle a de l'espoir pour le nouveau travail.", "es": "Ella tiene esperanza con el trabajo nuevo."},
+        "worried": {"en": "He is worried about the exam tomorrow.", "fr": "Il est inquiet pour l'examen de demain.", "es": "Él está preocupado por el examen de mañana."},
+        "energetic": {"en": "He feels energetic in the morning.", "fr": "Il se sent plein d'énergie le matin.", "es": "Él se siente con energía en la mañana."},
+        "tired": {"en": "He is tired after working all day.", "fr": "Il est fatigué après avoir travaillé toute la journée.", "es": "Él está cansado después de trabajar todo el día."},
+        "surprised": {"en": "We were surprised by the birthday party.", "fr": "Nous avons été surpris par la fête d'anniversaire.", "es": "Nos sorprendió la fiesta de cumpleaños."},
+        "confused": {"en": "He is confused by these directions.", "fr": "Il est confus avec ces indications.", "es": "Él está confundido con estas direcciones."},
+        "relaxed": {"en": "She feels relaxed in the hammock.", "fr": "Elle se sent détendue dans le hamac.", "es": "Ella se siente relajada en la hamaca."},
+        "angry": {"en": "He is angry because the traffic is terrible.", "fr": "Il est en colère parce que la circulation est terrible.", "es": "Él está enojado porque el tráfico es terrible."},
+    },
+}
+TOPICS["emotions"] = EMOTIONS
+
+EMOTIONS_NOTICE = {
+    "en": "Emotions are in the top two rows. Their opposites are in the bottom two rows.",
+    "es": "Las emociones están en las dos filas de arriba y sus contrarias en las dos de abajo.",
+    "fr": "Les émotions sont dans les deux rangées du haut et leurs contraires dans les deux du bas.",
+}
+
+
+def emotions_notice_audio_path(language: str) -> str:
+    """Spoken Emotions notice clip, relative to assets/."""
+    if language == "es":
+        return "audio/es/emotions/notice.mp3"
+    if language == "fr":
+        return "audio/fr/emotions/notice.mp3"
+    return "audio/emotions/notice.mp3"
+
 # Difficulty also picks phrase complexity (Arturo, 2026-12-25):
 # Easy activates only the short-phrase topics, Hard only the
-# elaborate-phrase ones, Medium activates all 37. Inactive
+# elaborate-phrase ones, Medium activates all 38. Inactive
 # topics stay visible in grey; nothing is removed. Without
 # Robokob (2 humans) difficulty does not apply and every
 # topic is active. Difficulty values: "1" Easy, "2" Medium,
@@ -1921,6 +1983,7 @@ HARD_TOPICS = {
     "verbs", "phrases", "restaurant", "travel", "doctor", "hotel",
     "shopping", "phonecalls", "countries", "city", "places",
     "jobs", "technology", "pastverbs", "expressions", "opposites",
+    "emotions",
 }
 
 
@@ -4498,6 +4561,71 @@ AUDIO_DURATIONS = {
     "audio/opposites/notice.mp3": 5.47,
     "audio/es/opposites/notice.mp3": 6.05,
     "audio/fr/opposites/notice.mp3": 4.66,
+    # Emotions (Arturo, 2026-12-27).
+    "audio/emotions/happy.mp3": 3.05,
+    "audio/es/emotions/happy.mp3": 3.6,
+    "audio/fr/emotions/happy.mp3": 2.64,
+    "audio/emotions/sad.mp3": 3.22,
+    "audio/es/emotions/sad.mp3": 3.43,
+    "audio/fr/emotions/sad.mp3": 3.17,
+    "audio/emotions/calm.mp3": 2.74,
+    "audio/es/emotions/calm.mp3": 3.34,
+    "audio/fr/emotions/calm.mp3": 3.14,
+    "audio/emotions/nervous.mp3": 3.14,
+    "audio/es/emotions/nervous.mp3": 3.53,
+    "audio/fr/emotions/nervous.mp3": 3.02,
+    "audio/emotions/excited.mp3": 2.69,
+    "audio/es/emotions/excited.mp3": 3.22,
+    "audio/fr/emotions/excited.mp3": 2.9,
+    "audio/emotions/bored.mp3": 2.71,
+    "audio/es/emotions/bored.mp3": 3.34,
+    "audio/fr/emotions/bored.mp3": 2.78,
+    "audio/emotions/brave.mp3": 2.57,
+    "audio/es/emotions/brave.mp3": 2.93,
+    "audio/fr/emotions/brave.mp3": 2.66,
+    "audio/emotions/scared.mp3": 2.78,
+    "audio/es/emotions/scared.mp3": 3.05,
+    "audio/fr/emotions/scared.mp3": 2.54,
+    "audio/emotions/proud.mp3": 2.18,
+    "audio/es/emotions/proud.mp3": 2.78,
+    "audio/fr/emotions/proud.mp3": 2.16,
+    "audio/emotions/shy.mp3": 2.98,
+    "audio/es/emotions/shy.mp3": 3.58,
+    "audio/fr/emotions/shy.mp3": 3.67,
+    "audio/emotions/grateful.mp3": 2.64,
+    "audio/es/emotions/grateful.mp3": 3.24,
+    "audio/fr/emotions/grateful.mp3": 2.54,
+    "audio/emotions/jealous.mp3": 2.66,
+    "audio/es/emotions/jealous.mp3": 3.22,
+    "audio/fr/emotions/jealous.mp3": 2.45,
+    "audio/emotions/hopeful.mp3": 2.5,
+    "audio/es/emotions/hopeful.mp3": 3.24,
+    "audio/fr/emotions/hopeful.mp3": 2.81,
+    "audio/emotions/worried.mp3": 2.83,
+    "audio/es/emotions/worried.mp3": 3.41,
+    "audio/fr/emotions/worried.mp3": 2.5,
+    "audio/emotions/energetic.mp3": 2.57,
+    "audio/es/emotions/energetic.mp3": 2.95,
+    "audio/fr/emotions/energetic.mp3": 2.54,
+    "audio/emotions/tired.mp3": 2.69,
+    "audio/es/emotions/tired.mp3": 3.77,
+    "audio/fr/emotions/tired.mp3": 3.5,
+    "audio/emotions/surprised.mp3": 2.9,
+    "audio/es/emotions/surprised.mp3": 3.12,
+    "audio/fr/emotions/surprised.mp3": 3.43,
+    "audio/emotions/confused.mp3": 2.88,
+    "audio/es/emotions/confused.mp3": 3.34,
+    "audio/fr/emotions/confused.mp3": 2.5,
+    "audio/emotions/relaxed.mp3": 2.52,
+    "audio/es/emotions/relaxed.mp3": 2.88,
+    "audio/fr/emotions/relaxed.mp3": 2.47,
+    "audio/emotions/angry.mp3": 3.17,
+    "audio/es/emotions/angry.mp3": 3.53,
+    "audio/fr/emotions/angry.mp3": 3.55,
+    # Emotions spoken notice (Arturo, 2026-12-27).
+    "audio/emotions/notice.mp3": 5.74,
+    "audio/es/emotions/notice.mp3": 6.34,
+    "audio/fr/emotions/notice.mp3": 4.92,
     # Countries & Capitals spoken notice (Arturo, 2026-12-25).
     "audio/countries/notice.mp3": 5.38,
     "audio/es/countries/notice.mp3": 6.12,

@@ -10,8 +10,10 @@ from services.asset_service import AssetService
 from services.audio_service import AudioService
 from controllers.robokob_controller import RobokobController
 from services.speech_service import SpeechPracticeService
-from shared.language import (COUNTRIES, OPPOSITES, choose_country_keys,
+from shared.language import (COUNTRIES, EMOTIONS, OPPOSITES,
+                             choose_country_keys,
                              countries_notice_audio_path,
+                             emotions_notice_audio_path,
                              opposites_notice_audio_path)
 
 
@@ -87,7 +89,7 @@ class GameController:
         self.state.stats_recorded = False
         self.robokob.reset()
 
-        if self.state.topic in ("countries", "opposites"):
+        if self.state.topic in ("countries", "opposites", "emotions"):
             # Pair topics: Countries (2026-12-20) deals 5 fixed +
             # 5 rotating countries; Opposites (2026-12-27) deals
             # its 10 opposite pairs. "Same cards" redeals the same
@@ -103,9 +105,13 @@ class GameController:
                     keys = choose_country_keys()
                 pairs = self.assets.get_country_pairs(
                     language=self.state.language, keys=keys)
-            else:
+            elif self.state.topic == "opposites":
                 keys = [pair[0] for pair in OPPOSITES["pairs"]]
                 pairs = self.assets.get_opposite_pairs(
+                    language=self.state.language, keys=keys)
+            else:
+                keys = [pair[0] for pair in EMOTIONS["pairs"]]
+                pairs = self.assets.get_emotion_pairs(
                     language=self.state.language, keys=keys)
             self.state.last_item_keys = keys
             self._reset_seen_words()
@@ -253,9 +259,12 @@ class GameController:
         """Speak the pair-topic notice in the chosen language."""
         if not self.state.countries_notice_pending:
             return
-        path = (opposites_notice_audio_path(self.state.language)
-                if self.state.topic == "opposites"
-                else countries_notice_audio_path(self.state.language))
+        if self.state.topic == "opposites":
+            path = opposites_notice_audio_path(self.state.language)
+        elif self.state.topic == "emotions":
+            path = emotions_notice_audio_path(self.state.language)
+        else:
+            path = countries_notice_audio_path(self.state.language)
         asyncio.create_task(self.audio.play(path))
 
     def dismiss_pair_notice(self):
@@ -288,7 +297,7 @@ class GameController:
         card = self.state.cards[card_id]
         if card.is_matched or card.is_face_up:
             return
-        if self.state.topic in ("countries", "opposites"):
+        if self.state.topic in ("countries", "opposites", "emotions"):
             # Arturo, 2026-12-25/27: first pick from the top two
             # rows (bottom blocked); second pick from the bottom
             # two rows (top blocked).
