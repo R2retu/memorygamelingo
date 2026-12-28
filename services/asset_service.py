@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import List
 
 from shared.language import (
-    COUNTRIES, OPPOSITES, TOPICS, audio_path_for,
+    ARITHMETIC, COUNTRIES, OPPOSITES, TOPICS, audio_path_for,
     image_path_for,
     item_name,
 )
@@ -36,6 +36,9 @@ class AssetService:
         raise NotImplementedError
 
     def get_opposite_pairs(self, language: str = "en", keys=None):
+        raise NotImplementedError
+
+    def get_arithmetic_pairs(self, language: str = "en", keys=None):
         raise NotImplementedError
 
     def get_card_back(self) -> str:
@@ -136,6 +139,11 @@ class LocalAssetService(AssetService):
     def get_opposite_pairs(self, language: str = "en", keys=None):
         """Opposites pairs (Arturo, 2026-12-27)."""
         return self._get_contrary_pairs("opposites", OPPOSITES,
+                                        language, keys)
+
+    def get_arithmetic_pairs(self, language: str = "en", keys=None):
+        """Arithmetic pairs: operation + result (Arturo, 2026-12-27)."""
+        return self._get_contrary_pairs("arithmetic", ARITHMETIC,
                                         language, keys)
 
     def get_card_back(self) -> str:

@@ -10,7 +10,8 @@ from services.asset_service import AssetService
 from services.audio_service import AudioService
 from controllers.robokob_controller import RobokobController
 from services.speech_service import SpeechPracticeService
-from shared.language import (COUNTRIES, OPPOSITES,
+from shared.language import (ARITHMETIC, COUNTRIES, OPPOSITES,
+                             arithmetic_notice_audio_path,
                              choose_country_keys,
                              countries_notice_audio_path,
                              opposites_notice_audio_path)
@@ -88,7 +89,7 @@ class GameController:
         self.state.stats_recorded = False
         self.robokob.reset()
 
-        if self.state.topic in ("countries", "opposites"):
+        if self.state.topic in ("countries", "opposites", "arithmetic"):
             # Pair topics: Countries (2026-12-20) deals 5 fixed +
             # 5 rotating countries; Opposites (2026-12-27) deals
             # its 10 opposite pairs. "Same cards" redeals the same
@@ -104,9 +105,13 @@ class GameController:
                     keys = choose_country_keys()
                 pairs = self.assets.get_country_pairs(
                     language=self.state.language, keys=keys)
-            else:
+            elif self.state.topic == "opposites":
                 keys = [pair[0] for pair in OPPOSITES["pairs"]]
                 pairs = self.assets.get_opposite_pairs(
+                    language=self.state.language, keys=keys)
+            else:
+                keys = [pair[0] for pair in ARITHMETIC["pairs"]]
+                pairs = self.assets.get_arithmetic_pairs(
                     language=self.state.language, keys=keys)
             self.state.last_item_keys = keys
             self._reset_seen_words()
@@ -256,6 +261,8 @@ class GameController:
             return
         if self.state.topic == "opposites":
             path = opposites_notice_audio_path(self.state.language)
+        elif self.state.topic == "arithmetic":
+            path = arithmetic_notice_audio_path(self.state.language)
         else:
             path = countries_notice_audio_path(self.state.language)
         asyncio.create_task(self.audio.play(path))
@@ -290,7 +297,7 @@ class GameController:
         card = self.state.cards[card_id]
         if card.is_matched or card.is_face_up:
             return
-        if self.state.topic in ("countries", "opposites"):
+        if self.state.topic in ("countries", "opposites", "arithmetic"):
             # Arturo, 2026-12-25/27: first pick from the top two
             # rows (bottom blocked); second pick from the bottom
             # two rows (top blocked).

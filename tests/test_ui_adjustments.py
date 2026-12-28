@@ -88,7 +88,7 @@ def test_home_language_label_only():
 def test_home_topic_selector_pills():
     home = make_home()
     texts = visible_texts(home)
-    # Topic selector (Arturo, 2026-12-08): label + 38 pills in a
+    # Topic selector (Arturo, 2026-12-08): label + 39 pills in a
     # horizontally scrollable row ("que los topics se deslicen")
     assert "Topic" in texts
     for label in ("Animals", "Fruits", "Vehicles", "Nature", "Food",
@@ -100,9 +100,9 @@ def test_home_topic_selector_pills():
                   "Phone Calls", "Countries & Capitals",
                   "Vegetables", "Letters", "Sports", "City", "Places", "Jobs",
                   "Technology", "Past Verbs", "Everyday Expressions",
-                  "Opposites", "Emotions"):
+                  "Opposites", "Emotions", "Arithmetic"):
         assert label in texts, texts
-    # Easiest first (Arturo, 2026-12-27): 21 one-star topics,
+    # Easiest first (Arturo, 2026-12-27): 22 one-star topics,
     # then 10 two-star, then 7 three-star.
     assert list(home._topic_pills) == ["animals", "fruits", "vehicles",
                                        "nature", "food", "home",
@@ -112,6 +112,7 @@ def test_home_topic_selector_pills():
                                        "supermarket", "appliances",
                                        "kitchen", "vegetables",
                                        "letters", "sports",
+                                       "arithmetic",
                                        "technology", "restaurant",
                                        "verbs", "travel", "doctor",
                                        "hotel", "shopping",
@@ -513,7 +514,7 @@ def test_all_topic_assets_resolve():
                                         "supermarket", "appliances",
                                         "travel", "doctor", "kitchen",
                                         "hotel", "shopping",
-                                        "phonecalls", "countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology", "pastverbs", "expressions", "opposites", "emotions"]
+                                        "phonecalls", "countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology", "pastverbs", "expressions", "opposites", "emotions", "arithmetic"]
     for topic, data in TOPICS.items():
         # 34 topic pools have 20 items; Letters (2026-12-24) has
         # 27 (A-Z + Ñ). Countries & Capitals
@@ -1857,8 +1858,8 @@ def test_countries_capitals_active():
     from services.asset_service import LocalAssetService
 
     assert "countries" in TOPICS
-    assert LocalAssetService().get_categories()[-12:] == ["countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology", "pastverbs", "expressions", "opposites", "emotions"]
-    assert len(TOPICS) == 38
+    assert LocalAssetService().get_categories()[-13:] == ["countries", "vegetables", "letters", "sports", "city", "places", "jobs", "technology", "pastverbs", "expressions", "opposites", "emotions", "arithmetic"]
+    assert len(TOPICS) == 39
     for topic in ("southamerica", "centralamerica", "mexicocaribbean"):
         assert topic not in TOPICS
     fixed, rotating, items = (COUNTRIES["fixed"], COUNTRIES["rotating"],
@@ -2657,6 +2658,107 @@ def test_opposites_pairs_rows_notice_blocking_and_red_x():
     assert wrong_pair_card(small, cold) is None
     assert wrong_pair_card(big, small) is None
 
+
+def test_arithmetic_pairs_rows_notice_blocking_and_red_x():
+    # Arturo, 2026-12-27: Arithmetic (topic 39, 1 star) plays
+    # like Countries/Opposites: 10 sums, operations in the top
+    # two rows, results in the bottom two, spoken notice first,
+    # pick blocking for humans and Robokob, red X on a wrong
+    # second card. Same cards / New mix keep the same 10 pairs.
+    import random as _random
+
+    from controllers.game_controller import GameController, wrong_pair_card
+    from controllers.robokob_controller import RobokobController
+    from models.card import Card
+    from services.asset_service import LocalAssetService
+    from shared.language import (ARITHMETIC, ARITHMETIC_NOTICE,
+                                 AUDIO_DURATIONS, TOPICS, TOPIC_STARS,
+                                 arithmetic_notice_audio_path,
+                                 topic_active)
+
+    assert TOPICS["arithmetic"]["label"] == "Arithmetic"
+    assert TOPIC_STARS["arithmetic"] == 1
+    assert ARITHMETIC["pairs"] == [(f"op{n}", f"res{n}")
+                                    for n in range(1, 11)]
+    assert len(ARITHMETIC["items"]) == 20
+    for difficulty in ("1", "2", "3"):
+        assert topic_active("arithmetic", difficulty) is True
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    assets = os.path.join(root, "assets")
+    for lang in ("en", "es", "fr"):
+        notice = arithmetic_notice_audio_path(lang)
+        assert os.path.isfile(os.path.join(assets, notice))
+        assert notice in AUDIO_DURATIONS
+        assert ARITHMETIC_NOTICE[lang]
+        pairs = LocalAssetService().get_arithmetic_pairs(language=lang)
+        assert len(pairs) == 10
+        for first, second in pairs:
+            assert (first.face, second.face) == ("first", "second")
+            assert first.key == second.key
+            for item in (first, second):
+                assert os.path.isfile(os.path.join(assets, item.image_src))
+                assert os.path.isfile(os.path.join(assets, item.audio_src))
+                assert item.audio_src in AUDIO_DURATIONS
+
+    state = GameState()
+    controller = GameController(
+        state=state, asset_service=LocalAssetService(),
+        audio_service=SimpleNamespace(), robokob=RobokobController(),
+        navigate=lambda path: None)
+    for seed in range(10):
+        _random.seed(seed)
+        controller.start_game("1", "es", "arithmetic")
+        assert state.countries_notice_pending is True
+        assert [c.face for c in state.cards[:10]] == ["first"] * 10
+        assert [c.face for c in state.cards[10:]] == ["second"] * 10
+        assert {c.key for c in state.cards[:10]} == \
+            {c.key for c in state.cards[10:]} == \
+            {p[0] for p in ARITHMETIC["pairs"]}
+        assert set(state.last_item_keys) == {p[0] for p in ARITHMETIC["pairs"]}
+    # Taps blocked while notice is up; OK dismisses it.
+    controller.on_card_click(0)
+    assert not state.cards[0].is_face_up
+    controller.dismiss_pair_notice()
+    assert state.countries_notice_pending is False
+    # Blocking: first pick top only, second pick bottom only.
+    for c in state.cards:
+        c.audio_src = ""
+    controller.on_card_click(10)
+    assert not state.cards[10].is_face_up and not state.flipped_ids
+    controller.on_card_click(0)
+    assert state.cards[0].is_face_up and state.flipped_ids == [0]
+    controller.on_card_click(1)
+    assert not state.cards[1].is_face_up and state.flipped_ids == [0]
+    # Robokob: random and remembered pairs play top first.
+    robo = RobokobController()
+    state.difficulty = "3"
+    for seed in range(20):
+        _random.seed(seed)
+        a, b = robo.pick_random_two(state)
+        assert state.cards[a].face == "first"
+        assert state.cards[b].face == "second"
+    robo.memory = {state.cards[10].key: [10, next(
+        c.id for c in state.cards[:10] if c.key == state.cards[10].key)]}
+    a, b = robo.pick_pair(state)
+    assert state.cards[a].face == "first"
+    assert state.cards[b].face == "second"
+    # Same cards and New mix both keep the 10 sums.
+    keys = {c.key for c in state.cards}
+    controller.play_again(same_cards=True)
+    assert {c.key for c in state.cards} == keys
+    controller.play_again(same_cards=False)
+    assert {c.key for c in state.cards} == keys
+    # Red X: wrong second card only.
+    def card(key, face):
+        return Card(id=0, key=key, image_src="", audio_src="", face=face)
+    op5, res5 = card("op5", "first"), card("op5", "second")
+    op6, res6 = card("op6", "first"), card("op6", "second")
+    assert wrong_pair_card(op5, res6) is res6
+    assert wrong_pair_card(res6, op5) is res6
+    assert wrong_pair_card(op5, op6) is None
+    assert wrong_pair_card(res5, res6) is None
+    assert wrong_pair_card(op5, res5) is None
+
 def test_emotions_normal_identical_pairs():
     # Arturo, 2026-12-27: Emotions (topic 38, Hard) is a normal
     # topic: identical pairs like the others, no contrary pairs,
@@ -2753,11 +2855,11 @@ def test_difficulty_picks_phrase_complexity():
                                  TOPICS_BY_DIFFICULTY, TOPIC_COVERS,
                                  TOPIC_STARS, first_active_topic,
                                  topic_active)
-    assert len(TOPICS) == 38
+    assert len(TOPICS) == 39
     assert EASY_TOPICS | HARD_TOPICS == set(TOPICS)
     assert not (EASY_TOPICS & HARD_TOPICS)
-    assert len(EASY_TOPICS) == 21 and len(HARD_TOPICS) == 17
-    # Stars: the 21 short-phrase topics get 1; the elaborate
+    assert len(EASY_TOPICS) == 22 and len(HARD_TOPICS) == 17
+    # Stars: the 22 short-phrase topics get 1; the elaborate
     # ones split into 2 (medium) and 3 (most elaborate).
     assert set(TOPIC_STARS) == set(TOPICS)
     assert {t for t, n in TOPIC_STARS.items() if n == 1} == EASY_TOPICS
@@ -2769,7 +2871,7 @@ def test_difficulty_picks_phrase_complexity():
         "emotions", "pastverbs"}
     # Easiest first: 1-star, then 2-star, then 3-star.
     assert [TOPIC_STARS[t] for t in TOPICS_BY_DIFFICULTY] == (
-        [1] * 21 + [2] * 10 + [3] * 7)
+        [1] * 22 + [2] * 10 + [3] * 7)
     assert set(TOPICS_BY_DIFFICULTY) == set(TOPICS)
     # Covers with the face Arturo gave (Technology, Everyday
     # Expressions, Past Verbs) spread as far apart as the
@@ -2781,10 +2883,11 @@ def test_difficulty_picks_phrase_complexity():
         assert cover in TOPICS[topic]["items"]
     assert TOPIC_COVERS["opposites"] == "fast"
     assert TOPIC_COVERS["phrases"] == "coffee"
+    assert TOPIC_COVERS["arithmetic"] == "op5"
     pos = {t: i for i, t in enumerate(TOPICS_BY_DIFFICULTY)}
-    assert pos["technology"] == 21
-    assert pos["expressions"] == 31
-    assert pos["pastverbs"] == 37
+    assert pos["technology"] == 22
+    assert pos["expressions"] == 32
+    assert pos["pastverbs"] == 38
     # Every topic active at every difficulty, with or
     # without Robokob.
     for topic in TOPICS:
@@ -2797,9 +2900,9 @@ def test_difficulty_picks_phrase_complexity():
 
     home = make_home()  # Vs Robokob, Easy by default
     assert home.difficulty == "1" and home.topic == "animals"
-    # All 38 pills shown, easiest first, none greyed out;
+    # All 39 pills shown, easiest first, none greyed out;
     # a 3-star topic is pickable even on Easy.
-    assert len(home._topic_pills) == 38
+    assert len(home._topic_pills) == 39
     assert list(home._topic_pills) == TOPICS_BY_DIFFICULTY
     assert home._topic_pills["city"][0].opacity == 1.0
     home._topic_pills["city"][0].on_click(None)
